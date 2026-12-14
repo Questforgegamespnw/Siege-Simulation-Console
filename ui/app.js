@@ -3,20 +3,48 @@
 const $=id=>document.getElementById(id);
 async function load(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error(path+' '+r.status);return r.json()}
 try {
-const [S,T]=await Promise.all([load('/api/state'),load('/api/topology')]);
+let [S,T]=await Promise.all([load('/api/state'),load('/api/topology')]);
 const sectors=['west-wall','gatehouse','east-wall','residential','dawnstone','deep-barracks'];
 const names=Object.fromEntries(S.sectors.map(s=>[s.id,s.label]));
 const positions=S.positions;
+const hostNodeIds=new Set((T.host.nodes??T.host.hostNodes??[]).map(n=>n.id));
 const labels={'swarmer':'Swarmers','harpy':'Harpies','wraith':'Wraiths','black-knight':'Black Knights','archer':'Archers','men-at-arms':'Men-at-Arms','spearman':'Spearmen','brazier-keeper':'Brazier Keepers','chevron-commander':'Chevron Commander','dragon':'Dragon','thurible-priest':'Thurible Priest','shroud-archer':'Shroud Archers'};
 const units=S.units.map(u=>({...u,f:u.faction,loc:u.locationId,type:labels[u.typeId]||u.typeId,coh:u.cohesion}));
-const orders=S.standingOrders.map(o=>({id:o.id,f:o.faction,type:o.verb,ids:o.unitIds,target:o.targetId??'Current positions',state:o.status}));
+const orderLabels={'hold-position':'Hold','assault-east-wall':'Assault','reinforce':'Reinforce','withdraw':'Withdraw','rotate':'Rotate'};
+const readOrders=()=>S.standingOrders.map(o=>({id:o.id,f:o.faction,type:orderLabels[o.verb]||o.verb,ids:o.unitIds,target:o.targetId??(o.verb==='rotate'?'Exchange positions':'Current positions'),state:o.status}));
+let orders=readOrders(),busy=false;
 const logs=S.events.map(e=>JSON.stringify(e));const brief=[];let ack=new Set(),selected=new Set(),anchor=null,active='east-wall',expanded=new Set(['zone:east-wall:outer','pool:host:Swarmers','pool:coalition:Archers']);
 $('phase').textContent=String(S.phase).padStart(2,'0');
-function issue(){modal('Orders unavailable','<p>Selection is functional. Live order registration arrives in UI v0.2B. No engine state has changed.</p>')}
-function inspectOrder(id){const o=orders.find(o=>String(o.id)===String(id));if(o)modal('Assignment',`<p>${esc(o.type)} · ${esc(o.target)}</p><p>${esc(o.ids.join(', '))}</p>`)}
-function summary(){modal('Phase '+S.phase+' · Current state','<p>No phase has been resolved by this dashboard. Phase resolution arrives in v0.2C.</p>')}
+async function submitCommand(command){
+ if(busy)return;busy=true;
+ const buttons=[...$('modalBody').querySelectorAll('button,select')];buttons.forEach(b=>b.disabled=true);
+ $('closeModal').disabled=true;
+ try{
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)});
+  const result=await r.json();if(!r.ok)throw Error(result.error||'Command rejected');
+  S=result;orders=readOrders();render();$('modal').close();status('Assignment updated · Phase '+S.phase+' unchanged');
+ }catch(e){$('commandError').textContent=e.message+' · Refresh state if connection was interrupted.';}
+ finally{busy=false;buttons.forEach(b=>b.disabled=false);$('closeModal').disabled=false;}
+}
+function issue(){
+ if(!selected.size||busy)return;
+ const ids=[...selected],us=ids.map(unit),faction=us[0].f;
+ const choices=['hold-position'];
+ if(faction==='host'&&us.every(u=>u.typeId==='swarmer'))choices.push('assault-east-wall');
+ if(faction==='coalition'){choices.push('reinforce','withdraw');if(ids.length===2)choices.push('rotate');}
+ const replaced=ids.filter(id=>orderFor(id)).length;
+ modal('Issue '+faction+' order',`<form id="commandForm" class="form-grid"><p>${esc(ids.join(', '))}</p><label>Order<select id="verb">${choices.map(v=>`<option value="${v}">${orderLabels[v]}${v==='assault-east-wall'?' · East Wall':''}</option>`).join('')}</select></label><div id="targetFields"></div><div class="notice">${replaced?replaced+' selected companies have assignments that this command will replace. ':''}Registers intent only. Movement and combat remain disabled until v0.2C.</div><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button type="submit" class="primary">Register order</button></div></form>`);
+ function targetFields(){const v=$('verb').value;if(v==='reinforce'||v==='withdraw'){
+ const ps=positions.filter(p=>!hostNodeIds.has(p.id));
+ $('targetFields').innerHTML=`<label>Destination position<select id="target" required><option value="">Choose a position</option>${ps.map(p=>`<option value="${esc(p.id)}">${esc(names[p.sectorId]||p.sectorId)} · ${esc(p.id)} · ${esc(p.label)}</option>`).join('')}</select></label><small>Destinations are not guaranteed reachable. The phase planner will evaluate legality.</small>`;
+ }else $('targetFields').innerHTML=v==='rotate'?'<p>Exchange the two selected companies’ positions, subject to phase-time legality.</p>':'';}
+ $('verb').onchange=targetFields;targetFields();
+ $('commandForm').onsubmit=e=>{e.preventDefault();submitCommand({action:'issue',faction,unitIds:ids,verb:$('verb').value,targetId:$('target')?.value});};
+}
+function inspectOrder(id){const o=orders.find(o=>String(o.id)===String(id));if(!o||busy)return;modal('Assignment',`<p>${esc(o.type)} · ${esc(o.target)} · ${esc(o.state)}</p><p>${esc(o.ids.join(', '))}</p><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button id="replaceOrder">Select companies / replace</button><button id="cancelOrder">Cancel assignment</button></div>`);$('replaceOrder').onclick=()=>{selected=new Set(o.ids);anchor=null;render();issue()};$('cancelOrder').onclick=()=>submitCommand({action:'cancel',id:o.id});}
+function summary(){modal('Phase '+S.phase+' · Current state','<p>No phase has been resolved by this dashboard. Active assignments: '+orders.filter(o=>o.state==='active').length+'. Phase resolution arrives in v0.2C.</p>')}
 function showBrief(){modal('Narrative briefing','<p>No phase narration is available. Dynamic narration arrives in v0.2E.</p>')}
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const unit=id=>units.find(u=>u.id===id), orderFor=id=>orders.find(o=>o.ids.includes(id)), sectorOf=u=>positions.find(p=>p.id===u.loc)?.sectorId; const status=s=>$('status').textContent=s;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const unit=id=>units.find(u=>u.id===id), orderFor=id=>orders.find(o=>o.state==='active'&&o.ids.includes(id)), sectorOf=u=>positions.find(p=>p.id===u.loc)?.sectorId; const status=s=>$('status').textContent=s;
 function unitHTML(u){let o=orderFor(u.id);return `<button class="unit ${u.f==='host'?'h':'c'} ${selected.has(u.id)?'selected':''}" data-unit="${u.id}" aria-pressed="${selected.has(u.id)}" title="${esc(u.type+' · '+u.loc+' · Base CP: '+(u.baseCP??'TBD')+' · Nominal size: '+(u.nominalSize??'Unspecified')+' · '+(o?.type||'Unassigned'))}"><span class="mark">${selected.has(u.id)?'■':'□'}</span><span><b>${u.id} · ${esc(u.type)}</b><small>${esc(o?o.type+' · '+o.state:'Unassigned')}${u.coh<=S.breakThreshold?' · Broken':''} · Base CP ${u.baseCP??'TBD'}</small></span><span class="cohesion ${u.coh<=S.breakThreshold?'broken':''}">${u.coh}%<span class="bar"><i style="width:${u.coh}%"></i></span></span></button>`}
 function group(key,title,sub,body){return `<details data-key="${key}" ${expanded.has(key)?'open':''}><summary>${esc(title)}<span class="muted">${esc(sub)}</span></summary><div class="contents">${body}</div></details>`}
 function poolHTML(f){let loc=f==='host'?'HN':'DB', list=units.filter(u=>u.f===f&&u.loc===loc&&u.coh>0), types=[...new Set(list.map(u=>u.type))];let assigned=list.filter(u=>orderFor(u.id)).length;return `<p class="muted">${list.length-assigned} available · ${assigned} assigned at reserve</p>`+types.map(t=>{let us=list.filter(u=>u.type===t), avail=us.filter(u=>!orderFor(u.id)).length;return group('pool:'+f+':'+t,t,`${avail} / ${us.length} free`,`<button class="group-all" data-group="${us.map(u=>u.id).join(',')}">Select group</button>`+us.map(unitHTML).join(''))}).join('')+(f==='coalition'?`<div class="transit"><h3>In transit</h3>${units.filter(u=>u.loc==='transit').map(unitHTML).join('')}<small>No transit data is present in the initial state.</small></div>`:'')}
@@ -33,8 +61,8 @@ function modal(title,html){$('modalTitle').textContent=title;$('modalBody').inne
 function showLog(){modal('Detailed battle log',`<label>Filter <input id="logFilter" placeholder="Company, event, text" style="margin:0 0 10px 8px;background:#27333d;color:inherit;border:1px solid #52616a;padding:6px"></label><div id="logRows"></div>`);function draw(){let q=$('logFilter').value.toLowerCase();$('logRows').innerHTML=logs.filter(l=>l.toLowerCase().includes(q)).map(l=>`<div class="log-row">${esc(l)}</div>`).join('')||'<p>No engine events to display.</p>'}$('logFilter').oninput=draw;draw()}
 function routes(){modal('Macro route inspection',`<div class="notice">Topology loaded from engine scenario data. Connections do not imply current legality or availability.</div><div class="route-list"><div><h3>Surface</h3>${T.macro.surfaceEdges.map(([a,b])=>`<p>${names[a]} ↔ ${names[b]}</p>`).join('')}</div><div><h3>Tunnels</h3>${T.macro.tunnelSpokes.map(a=>`<p>Deep Barracks ↔ ${names[a]}</p>`).join('')}</div></div>`)}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-unit],[data-sector],[data-group],[data-order]');if(!b)return;if(b.dataset.unit)select(b.dataset.unit,e);else if(b.dataset.sector){active=b.dataset.sector;let p=positions.find(p=>p.sectorId===active);if(p)expanded.add('zone:'+active+':'+p.zone);render()}else if(b.dataset.group){selected=new Set(b.dataset.group.split(','));anchor=null;render()}else if(b.dataset.order)inspectOrder(b.dataset.order)});
-document.addEventListener('contextmenu',e=>{let b=e.target.closest('[data-unit]');if(!b)return;e.preventDefault();if(!selected.has(b.dataset.unit))select(b.dataset.unit);issue()});document.addEventListener('toggle',e=>{let k=e.target.dataset?.key;if(k&&e.target.isConnected)e.target.open?expanded.add(k):expanded.delete(k)},true);document.addEventListener('change',e=>{if(e.target.dataset.ack!==undefined){let i=Number(e.target.dataset.ack);e.target.checked?ack.add(i):ack.delete(i);render();if($('modal').open&&$('modalTitle').textContent.includes('Narrative briefing'))showBrief()}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){selected.clear();anchor=null;render()}});
-$('clear').onclick=()=>{selected.clear();anchor=null;render()};$('collapse').onclick=()=>{active=null;render()};$('issue').onclick=issue;$('closeModal').onclick=()=>$('modal').close();$('context').onchange=render;$('brief').onclick=showBrief;$('log').onclick=showLog;$('routes').onclick=routes;$('resolve').onclick=summary;$('save').disabled=true;$('reset').onclick=()=>location.reload();render();status('Authoritative starting state loaded · read-only');
+document.addEventListener('contextmenu',e=>{let b=e.target.closest('[data-unit]');if(!b)return;e.preventDefault();if(!selected.has(b.dataset.unit))select(b.dataset.unit);issue()});document.addEventListener('toggle',e=>{let k=e.target.dataset?.key;if(k&&e.target.isConnected)e.target.open?expanded.add(k):expanded.delete(k)},true);document.addEventListener('change',e=>{if(e.target.dataset.ack!==undefined){let i=Number(e.target.dataset.ack);e.target.checked?ack.add(i):ack.delete(i);render();if($('modal').open&&$('modalTitle').textContent.includes('Narrative briefing'))showBrief()}});$('modal').addEventListener('cancel',e=>{if(busy)e.preventDefault()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){selected.clear();anchor=null;render()}});
+$('clear').onclick=()=>{selected.clear();anchor=null;render()};$('collapse').onclick=()=>{active=null;render()};$('issue').onclick=issue;$('closeModal').onclick=()=>$('modal').close();$('context').onchange=render;$('brief').onclick=showBrief;$('log').onclick=showLog;$('routes').onclick=routes;$('resolve').onclick=summary;$('save').disabled=true;$('reset').onclick=()=>{if(!busy)location.reload()};render();status('Authoritative state loaded · live orders enabled');
 
 }catch(e){console.error(e);$("status").textContent="State unavailable: "+e.message+". Launch using npm start; no demo fallback.";$("board").textContent="Could not load authoritative engine state.";}
 })();

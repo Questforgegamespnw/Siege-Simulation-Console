@@ -1,0 +1,848 @@
+{
+  "unopposedMuster": {
+    "rows": [
+      {
+        "phase": 1,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1_APP",
+          "HO_SWM_02": "EWOP_2_APP",
+          "HO_SWM_03": "EWOP_3_APP",
+          "HO_SWM_04": "HN",
+          "HO_SWM_05": "HN",
+          "HO_SWM_06": "HN",
+          "HO_SWM_07": "HN",
+          "HO_SWM_08": "HN",
+          "HO_SWM_09": "HN",
+          "HO_SWM_10": "HN",
+          "HO_SWM_11": "HN"
+        },
+        "events": [],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 2,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1_CLM",
+          "HO_SWM_02": "EWOP_2_CLM",
+          "HO_SWM_03": "EWOP_3_CLM",
+          "HO_SWM_04": "EWOP_1_APP",
+          "HO_SWM_05": "EWOP_2_APP",
+          "HO_SWM_06": "EWOP_3_APP",
+          "HO_SWM_07": "HN",
+          "HO_SWM_08": "HN",
+          "HO_SWM_09": "HN",
+          "HO_SWM_10": "HN",
+          "HO_SWM_11": "HN"
+        },
+        "events": [],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 3,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "EWOP_3",
+          "HO_SWM_04": "EWOP_1_CLM",
+          "HO_SWM_05": "EWOP_2_CLM",
+          "HO_SWM_06": "EWOP_3_CLM",
+          "HO_SWM_07": "EWOP_1_APP",
+          "HO_SWM_08": "EWOP_2_APP",
+          "HO_SWM_09": "EWOP_3_APP",
+          "HO_SWM_10": "HN",
+          "HO_SWM_11": "HN"
+        },
+        "events": [],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 4,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "EWOP_3",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "EWOP_3",
+          "HO_SWM_07": "EWOP_1_CLM",
+          "HO_SWM_08": "EWOP_2_CLM",
+          "HO_SWM_09": "EWOP_3_CLM",
+          "HO_SWM_10": "EWOP_1_APP",
+          "HO_SWM_11": "EWOP_2_APP"
+        },
+        "events": [
+          {
+            "phase": 4,
+            "kind": "position-claimed",
+            "positionId": "EWOP_3",
+            "unitId": "HO_SWM_03",
+            "faction": "host"
+          }
+        ],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 5,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "EWIP_1",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "EWIP_2",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EWOP_3",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 6,
+        "orders": [
+          {
+            "kind": "zone-move",
+            "unitId": "HO_SWM_03",
+            "to": "DSP_1",
+            "route": "surface",
+            "assault": false
+          },
+          {
+            "kind": "zone-move",
+            "unitId": "HO_SWM_06",
+            "to": "GHIP_1",
+            "route": "surface",
+            "assault": false
+          }
+        ],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "EN_ROUTE:HO_SWM_03",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "EN_ROUTE:HO_SWM_06",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EWIP_3",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 6,
+            "kind": "zone-departure",
+            "unitId": "HO_SWM_03",
+            "from": "EWIP_1",
+            "to": "DSP_1",
+            "fromZone": "east-wall",
+            "toZone": "dawnstone",
+            "route": "surface"
+          },
+          {
+            "phase": 6,
+            "kind": "zone-departure",
+            "unitId": "HO_SWM_06",
+            "from": "EWIP_2",
+            "to": "GHIP_1",
+            "fromZone": "east-wall",
+            "toZone": "gatehouse",
+            "route": "surface"
+          }
+        ],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 7,
+        "orders": [
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_09",
+            "to": "EWMP"
+          }
+        ],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EWMP",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 7,
+            "kind": "zone-arrival",
+            "unitId": "HO_SWM_03",
+            "from": "EWIP_1",
+            "to": "DSP_1",
+            "route": "surface"
+          },
+          {
+            "phase": 7,
+            "kind": "zone-arrival",
+            "unitId": "HO_SWM_06",
+            "from": "EWIP_2",
+            "to": "GHIP_1",
+            "route": "surface"
+          }
+        ],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 8,
+        "orders": [
+          {
+            "kind": "zone-move",
+            "unitId": "HO_SWM_09",
+            "to": "DB",
+            "route": "tunnel",
+            "assault": true
+          }
+        ],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EN_ROUTE:HO_SWM_09",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 8,
+            "kind": "zone-departure",
+            "unitId": "HO_SWM_09",
+            "from": "EWMP",
+            "to": "DB",
+            "fromZone": "east-wall",
+            "toZone": "deep-barracks",
+            "route": "tunnel"
+          },
+          {
+            "phase": 8,
+            "kind": "position-claimed",
+            "positionId": "GHIP_1",
+            "unitId": "HO_SWM_06",
+            "faction": "host"
+          }
+        ],
+        "brokenCoalition": 1
+      },
+      {
+        "phase": 9,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 9,
+            "kind": "zone-assault-contact",
+            "unitId": "HO_SWM_09",
+            "from": "EWMP",
+            "to": "DB",
+            "route": "tunnel"
+          },
+          {
+            "phase": 9,
+            "kind": "position-claimed",
+            "positionId": "EWOP_1",
+            "unitId": "HO_SWM_01",
+            "faction": "host"
+          }
+        ],
+        "brokenCoalition": 1
+      },
+      {
+        "phase": 10,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWIP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWIP_2",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWOP_1",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [],
+        "brokenCoalition": 1
+      },
+      {
+        "phase": 11,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWIP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWIP_2",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWOP_1",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 12,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWIP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWIP_2",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWOP_1",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 12,
+            "kind": "position-claimed",
+            "positionId": "EWIP_1",
+            "unitId": "HO_SWM_01",
+            "faction": "host"
+          },
+          {
+            "phase": 12,
+            "kind": "position-claimed",
+            "positionId": "EWOP_2",
+            "unitId": "HO_SWM_02",
+            "faction": "host"
+          },
+          {
+            "phase": 12,
+            "kind": "position-claimed",
+            "positionId": "EWIP_2",
+            "unitId": "HO_SWM_04",
+            "faction": "host"
+          },
+          {
+            "phase": 12,
+            "kind": "position-claimed",
+            "positionId": "EWIP_3",
+            "unitId": "HO_SWM_07",
+            "faction": "host"
+          }
+        ],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 13,
+        "orders": [
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_01",
+            "to": "EWMP"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_02",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_04",
+            "to": "EWMP"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_05",
+            "to": "EWIP_2"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_08",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_10",
+            "to": "EWIP_2"
+          }
+        ],
+        "positions": {
+          "HO_SWM_01": "EWMP",
+          "HO_SWM_02": "EWIP_1",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWMP",
+          "HO_SWM_05": "EWIP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWIP_1",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWIP_2",
+          "HO_SWM_11": "EWOP_2"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 14,
+        "orders": [
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_11",
+            "to": "EWIP_3"
+          }
+        ],
+        "positions": {
+          "HO_SWM_01": "EWMP",
+          "HO_SWM_02": "EWIP_1",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWMP",
+          "HO_SWM_05": "EWIP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWIP_1",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWIP_2",
+          "HO_SWM_11": "EWIP_3"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 15,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWMP",
+          "HO_SWM_02": "EWIP_1",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWMP",
+          "HO_SWM_05": "EWIP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWIP_1",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWIP_2",
+          "HO_SWM_11": "EWIP_3"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 16,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWMP",
+          "HO_SWM_02": "EWIP_1",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWMP",
+          "HO_SWM_05": "EWIP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWIP_1",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWIP_2",
+          "HO_SWM_11": "EWIP_3"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 17,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWMP",
+          "HO_SWM_02": "EWIP_1",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWMP",
+          "HO_SWM_05": "EWIP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWIP_1",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWIP_2",
+          "HO_SWM_11": "EWIP_3"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 18,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWMP",
+          "HO_SWM_02": "EWIP_1",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWMP",
+          "HO_SWM_05": "EWIP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWIP_1",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWIP_2",
+          "HO_SWM_11": "EWIP_3"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 19,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWMP",
+          "HO_SWM_02": "EWIP_1",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWMP",
+          "HO_SWM_05": "EWIP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWIP_1",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWIP_2",
+          "HO_SWM_11": "EWIP_3"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      },
+      {
+        "phase": 20,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWMP",
+          "HO_SWM_02": "EWIP_1",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWMP",
+          "HO_SWM_05": "EWIP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWIP_3",
+          "HO_SWM_08": "EWIP_1",
+          "HO_SWM_09": "DB",
+          "HO_SWM_10": "EWIP_2",
+          "HO_SWM_11": "EWIP_3"
+        },
+        "events": [],
+        "brokenCoalition": 5
+      }
+    ],
+    "assigned": {
+      "HO_SWM_03": "DSP_1",
+      "HO_SWM_06": "GHIP_1",
+      "HO_SWM_09": "DB"
+    }
+  },
+  "reinforcedMuster": {
+    "rows": [
+      {
+        "phase": 1,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1_APP",
+          "HO_SWM_02": "EWOP_2_APP",
+          "HO_SWM_03": "EWOP_3_APP",
+          "HO_SWM_04": "HN",
+          "HO_SWM_05": "HN",
+          "HO_SWM_06": "HN",
+          "HO_SWM_07": "HN",
+          "HO_SWM_08": "HN",
+          "HO_SWM_09": "HN",
+          "HO_SWM_10": "HN",
+          "HO_SWM_11": "HN"
+        },
+        "events": [],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 2,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1_CLM",
+          "HO_SWM_02": "EWOP_2_CLM",
+          "HO_SWM_03": "EWOP_3_CLM",
+          "HO_SWM_04": "EWOP_1_APP",
+          "HO_SWM_05": "EWOP_2_APP",
+          "HO_SWM_06": "EWOP_3_APP",
+          "HO_SWM_07": "HN",
+          "HO_SWM_08": "HN",
+          "HO_SWM_09": "HN",
+          "HO_SWM_10": "HN",
+          "HO_SWM_11": "HN"
+        },
+        "events": [],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 3,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "EWOP_3",
+          "HO_SWM_04": "EWOP_1_CLM",
+          "HO_SWM_05": "EWOP_2_CLM",
+          "HO_SWM_06": "EWOP_3_CLM",
+          "HO_SWM_07": "EWOP_1_APP",
+          "HO_SWM_08": "EWOP_2_APP",
+          "HO_SWM_09": "EWOP_3_APP",
+          "HO_SWM_10": "HN",
+          "HO_SWM_11": "HN"
+        },
+        "events": [],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 4,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "EWOP_3",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "EWOP_3",
+          "HO_SWM_07": "EWOP_1_CLM",
+          "HO_SWM_08": "EWOP_2_CLM",
+          "HO_SWM_09": "EWOP_3_CLM",
+          "HO_SWM_10": "EWOP_1_APP",
+          "HO_SWM_11": "EWOP_2_APP"
+        },
+        "events": [
+          {
+            "phase": 4,
+            "kind": "position-claimed",
+            "positionId": "EWOP_3",
+            "unitId": "HO_SWM_03",
+            "faction": "host"
+          }
+        ],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 5,
+        "orders": [
+          {
+            "kind": "zone-move",
+            "unitId": "CO_ARC_04",
+            "to": "EWMP",
+            "route": "tunnel"
+          }
+        ],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "EWIP_1",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "EWIP_2",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EWOP_3",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 5,
+            "kind": "zone-departure",
+            "unitId": "CO_ARC_04",
+            "from": "DB",
+            "to": "EWMP",
+            "fromZone": "deep-barracks",
+            "toZone": "east-wall",
+            "route": "tunnel"
+          }
+        ],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 6,
+        "orders": [
+          {
+            "kind": "zone-move",
+            "unitId": "HO_SWM_03",
+            "to": "DSP_1",
+            "route": "surface",
+            "assault": false
+          },
+          {
+            "kind": "zone-move",
+            "unitId": "HO_SWM_06",
+            "to": "GHIP_1",
+            "route": "surface",
+            "assault": false
+          }
+        ],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "EN_ROUTE:HO_SWM_03",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "EN_ROUTE:HO_SWM_06",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EWIP_3",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 6,
+            "kind": "zone-arrival",
+            "unitId": "CO_ARC_04",
+            "from": "DB",
+            "to": "EWMP",
+            "route": "tunnel"
+          },
+          {
+            "phase": 6,
+            "kind": "zone-departure",
+            "unitId": "HO_SWM_03",
+            "from": "EWIP_1",
+            "to": "DSP_1",
+            "fromZone": "east-wall",
+            "toZone": "dawnstone",
+            "route": "surface"
+          },
+          {
+            "phase": 6,
+            "kind": "zone-departure",
+            "unitId": "HO_SWM_06",
+            "from": "EWIP_2",
+            "to": "GHIP_1",
+            "fromZone": "east-wall",
+            "toZone": "gatehouse",
+            "route": "surface"
+          }
+        ],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 7,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EWIP_3",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 7,
+            "kind": "zone-arrival",
+            "unitId": "HO_SWM_03",
+            "from": "EWIP_1",
+            "to": "DSP_1",
+            "route": "surface"
+          },
+          {
+            "phase": 7,
+            "kind": "zone-arrival",
+            "unitId": "HO_SWM_06",
+            "from": "EWIP_2",
+            "to": "GHIP_1",
+            "route": "surface"
+          }
+        ],
+        "brokenCoalition": 0
+      },
+      {
+        "phase": 8,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EWIP_3",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 8,
+            "kind": "position-claimed",
+            "positionId": "GHIP_1",
+            "unitId": "HO_SWM_06",
+            "faction": "host"
+          }
+        ],
+        "brokenCoalition": 1
+      },
+      {
+        "phase": 9,
+        "orders": [],
+        "positions": {
+          "HO_SWM_01": "EWOP_1",
+          "HO_SWM_02": "EWOP_2",
+          "HO_SWM_03": "DSP_1",
+          "HO_SWM_04": "EWOP_1",
+          "HO_SWM_05": "EWOP_2",
+          "HO_SWM_06": "GHIP_1",
+          "HO_SWM_07": "EWOP_1",
+          "HO_SWM_08": "EWOP_2",
+          "HO_SWM_09": "EWIP_3",
+          "HO_SWM_10": "EWOP_1_CLM",
+          "HO_SWM_11": "EWOP_2_CLM"
+        },
+        "events": [
+          {
+            "phase": 9,
+            "kind": "position-claimed",
+            "positionId": "EWOP_1",
+            "unitId": "HO_SWM_01",
+            "faction": "host"
+          }
+        ],
+        "brokenCoalition": 2
+      }
+    ],
+    "assigned": {
+      "HO_SWM_03": "DSP_1",
+      "HO_SWM_06": "GHIP_1"
+    }
+  }
+}

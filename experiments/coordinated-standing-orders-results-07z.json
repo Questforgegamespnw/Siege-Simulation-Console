@@ -1,0 +1,2635 @@
+{
+  "scenario": "18 host swarmers assault east wall, coalition strict hold, macro reinforcement, phase-4 rotation, phase-8 withdrawal",
+  "phases": 16,
+  "error": null,
+  "rows": [
+    {
+      "phase": 1,
+      "planned": [
+        {
+          "kind": "zone-move",
+          "unitId": "CO_MAA_03",
+          "to": "EWMP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_01",
+          "to": "EWOP_1_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_02",
+          "to": "EWOP_2_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_03",
+          "to": "EWOP_3_APP"
+        }
+      ],
+      "blocked": [],
+      "events": [
+        {
+          "phase": 1,
+          "kind": "zone-departure",
+          "unitId": "CO_MAA_03",
+          "from": "DB",
+          "to": "EWMP",
+          "fromZone": "deep-barracks",
+          "toZone": "east-wall",
+          "route": "tunnel"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_SPR_01",
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWOP_1",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWIP_1",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EN_ROUTE:CO_MAA_03",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 100
+        }
+      ],
+      "hostOuter": 0,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 2,
+      "planned": [
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_01",
+          "to": "EWOP_1_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_02",
+          "to": "EWOP_2_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_03",
+          "to": "EWOP_3_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_04",
+          "to": "EWOP_1_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_05",
+          "to": "EWOP_2_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_06",
+          "to": "EWOP_3_APP"
+        }
+      ],
+      "blocked": [],
+      "events": [
+        {
+          "phase": 2,
+          "kind": "zone-arrival",
+          "unitId": "CO_MAA_03",
+          "from": "DB",
+          "to": "EWMP",
+          "route": "tunnel"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_SPR_01",
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWOP_1",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWIP_1",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 100
+        }
+      ],
+      "hostOuter": 0,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 3,
+      "planned": [
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_01",
+          "to": "EWOP_1"
+        },
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_02",
+          "to": "EWOP_2"
+        },
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_03",
+          "to": "EWOP_3"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_04",
+          "to": "EWOP_1_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_05",
+          "to": "EWOP_2_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_06",
+          "to": "EWOP_3_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_07",
+          "to": "EWOP_1_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_08",
+          "to": "EWOP_2_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_09",
+          "to": "EWOP_3_APP"
+        }
+      ],
+      "blocked": [
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 3,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_10",
+          "amount": 15
+        },
+        {
+          "phase": 3,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_10",
+          "amount": 15
+        },
+        {
+          "phase": 3,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_10",
+          "amount": 15
+        },
+        {
+          "phase": 3,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_SPR_01",
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWOP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWIP_1",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 99
+        }
+      ],
+      "hostOuter": 3,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 4,
+      "planned": [
+        {
+          "kind": "local-swap",
+          "unitId": "CO_MAA_01",
+          "to": null
+        },
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_04",
+          "to": "EWOP_1"
+        },
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_05",
+          "to": "EWOP_2"
+        },
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_06",
+          "to": "EWOP_3"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_07",
+          "to": "EWOP_1_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_08",
+          "to": "EWOP_2_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_09",
+          "to": "EWOP_3_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_10",
+          "to": "EWOP_1_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_11",
+          "to": "EWOP_2_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_12",
+          "to": "EWOP_3_APP"
+        }
+      ],
+      "blocked": [
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 4,
+          "kind": "local-swap",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ],
+          "from": [
+            "EWOP_1",
+            "EWIP_1"
+          ],
+          "to": [
+            "EWIP_1",
+            "EWOP_1"
+          ],
+          "paths": [
+            [
+              "EWOP_1",
+              "EWIP_1"
+            ],
+            [
+              "EWIP_1",
+              "EWOP_1"
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 4,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 4,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 4,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 4,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 4,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 4,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01",
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 95.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 96.5
+        }
+      ],
+      "hostOuter": 6,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 5,
+      "planned": [
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_07",
+          "to": "EWOP_1"
+        },
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_08",
+          "to": "EWOP_2"
+        },
+        {
+          "kind": "host-assault-contact",
+          "unitId": "HO_SWM_09",
+          "to": "EWOP_3"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_10",
+          "to": "EWOP_1_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_11",
+          "to": "EWOP_2_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_12",
+          "to": "EWOP_3_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_13",
+          "to": "EWOP_1_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_14",
+          "to": "EWOP_2_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_15",
+          "to": "EWOP_3_APP"
+        }
+      ],
+      "blocked": [
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_07",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_16",
+          "amount": 10
+        },
+        {
+          "phase": 5,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01",
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 86.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 91.5
+        }
+      ],
+      "hostOuter": 9,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 6,
+      "planned": [
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_13",
+          "to": "EWOP_1_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_14",
+          "to": "EWOP_2_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_15",
+          "to": "EWOP_3_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_16",
+          "to": "EWOP_1_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_17",
+          "to": "EWOP_2_APP"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_18",
+          "to": "EWOP_3_APP"
+        }
+      ],
+      "blocked": [
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_07",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_19",
+          "amount": 10
+        },
+        {
+          "phase": 6,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01",
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 77.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 86.5
+        }
+      ],
+      "hostOuter": 9,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 7,
+      "planned": [
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_16",
+          "to": "EWOP_1_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_17",
+          "to": "EWOP_2_CLM"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_18",
+          "to": "EWOP_3_CLM"
+        }
+      ],
+      "blocked": [
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_10",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_10",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_07",
+          "donorId": "HO_SWM_10",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 7,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01",
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 68.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 81.5
+        }
+      ],
+      "hostOuter": 9,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 8,
+      "planned": [],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_10",
+          "amount": 8.333333333333334
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_10",
+          "amount": 8.333333333333334
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_07",
+          "donorId": "HO_SWM_10",
+          "amount": 8.333333333333334
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_13",
+          "amount": 1.6666666666666659
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_13",
+          "amount": 1.6666666666666659
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_07",
+          "donorId": "HO_SWM_13",
+          "amount": 1.6666666666666659
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 8,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 8,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 8,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 59.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 76.5
+        }
+      ],
+      "hostOuter": 9,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 9,
+      "planned": [],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_07",
+          "donorId": "HO_SWM_13",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_11",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_12",
+          "amount": 10
+        },
+        {
+          "phase": 9,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 9,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 50.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 71.5
+        }
+      ],
+      "hostOuter": 9,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 10,
+      "planned": [],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_13",
+          "amount": 1.6666666666666667
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_13",
+          "amount": 1.6666666666666667
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_07",
+          "donorId": "HO_SWM_13",
+          "amount": 1.6666666666666667
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_01",
+          "donorId": "HO_SWM_16",
+          "amount": 3.333333333333334
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_04",
+          "donorId": "HO_SWM_16",
+          "amount": 3.333333333333334
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_07",
+          "donorId": "HO_SWM_16",
+          "amount": 3.333333333333334
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_11",
+          "amount": 3.3333333333333335
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_11",
+          "amount": 3.3333333333333335
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_11",
+          "amount": 3.3333333333333335
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_14",
+          "amount": 6.666666666666666
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_14",
+          "amount": 6.666666666666666
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_14",
+          "amount": 6.666666666666666
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_12",
+          "amount": 3.3333333333333335
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_12",
+          "amount": 3.3333333333333335
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_12",
+          "amount": 3.3333333333333335
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_15",
+          "amount": 6.666666666666666
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_15",
+          "amount": 6.666666666666666
+        },
+        {
+          "phase": 10,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_15",
+          "amount": 6.666666666666666
+        },
+        {
+          "phase": 10,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 10,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 41.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 66.5
+        }
+      ],
+      "hostOuter": 9,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 11,
+      "planned": [],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 11,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_14",
+          "amount": 10
+        },
+        {
+          "phase": 11,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_14",
+          "amount": 10
+        },
+        {
+          "phase": 11,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_14",
+          "amount": 10
+        },
+        {
+          "phase": 11,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_15",
+          "amount": 10
+        },
+        {
+          "phase": 11,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_15",
+          "amount": 10
+        },
+        {
+          "phase": 11,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_15",
+          "amount": 10
+        },
+        {
+          "phase": 11,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 11,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 32.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 61.5
+        }
+      ],
+      "hostOuter": 9,
+      "hostInner": 0,
+      "captures": []
+    },
+    {
+      "phase": 12,
+      "planned": [
+        {
+          "kind": "host-capture",
+          "unitId": "HO_SWM_03",
+          "to": "EWOP_3"
+        }
+      ],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 12,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_14",
+          "amount": 10
+        },
+        {
+          "phase": 12,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_14",
+          "amount": 10
+        },
+        {
+          "phase": 12,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_14",
+          "amount": 10
+        },
+        {
+          "phase": 12,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_03",
+          "donorId": "HO_SWM_15",
+          "amount": 10
+        },
+        {
+          "phase": 12,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_06",
+          "donorId": "HO_SWM_15",
+          "amount": 10
+        },
+        {
+          "phase": 12,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_09",
+          "donorId": "HO_SWM_15",
+          "amount": 10
+        },
+        {
+          "phase": 12,
+          "kind": "position-claimed",
+          "positionId": "EWOP_3",
+          "unitId": "HO_SWM_03",
+          "faction": "host"
+        },
+        {
+          "phase": 12,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 12,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 98.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 23.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 56.5
+        }
+      ],
+      "hostOuter": 9,
+      "hostInner": 0,
+      "captures": [
+        "EWOP_3"
+      ]
+    },
+    {
+      "phase": 13,
+      "planned": [
+        {
+          "kind": "host-capture",
+          "unitId": "HO_SWM_01",
+          "to": "EWOP_1"
+        },
+        {
+          "kind": "local-assault",
+          "unitId": "HO_SWM_03",
+          "to": "EWIP_1"
+        },
+        {
+          "kind": "local-assault",
+          "unitId": "HO_SWM_06",
+          "to": "EWIP_2"
+        },
+        {
+          "kind": "local-assault",
+          "unitId": "HO_SWM_09",
+          "to": "EWIP_3"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_15",
+          "to": "EWOP_3"
+        },
+        {
+          "kind": "host-step",
+          "unitId": "HO_SWM_18",
+          "to": "EWOP_3"
+        }
+      ],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 13,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_14",
+          "amount": 6.666666666666667
+        },
+        {
+          "phase": 13,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_14",
+          "amount": 6.666666666666667
+        },
+        {
+          "phase": 13,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_14",
+          "amount": 6.666666666666667
+        },
+        {
+          "phase": 13,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_17",
+          "amount": 3.333333333333333
+        },
+        {
+          "phase": 13,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_17",
+          "amount": 3.333333333333333
+        },
+        {
+          "phase": 13,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_17",
+          "amount": 3.333333333333333
+        },
+        {
+          "phase": 13,
+          "kind": "position-claimed",
+          "positionId": "EWOP_1",
+          "unitId": "HO_SWM_01",
+          "faction": "host"
+        },
+        {
+          "phase": 13,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 13,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "active",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 89.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 14.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 51.5
+        }
+      ],
+      "hostOuter": 8,
+      "hostInner": 3,
+      "captures": [
+        "EWOP_1"
+      ]
+    },
+    {
+      "phase": 14,
+      "planned": [],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 14,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 14,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 14,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 14,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 14,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "exhausted",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 80.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 5.5
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 46.5
+        }
+      ],
+      "hostOuter": 8,
+      "hostInner": 3,
+      "captures": []
+    },
+    {
+      "phase": 15,
+      "planned": [],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 15,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 15,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 15,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 15,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 15,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "exhausted",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 71.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 0
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 41.5
+        }
+      ],
+      "hostOuter": 8,
+      "hostInner": 3,
+      "captures": []
+    },
+    {
+      "phase": 16,
+      "planned": [],
+      "blocked": [
+        {
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "events": [
+        {
+          "phase": 16,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_02",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 16,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_05",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 16,
+          "kind": "swarmer-replacement",
+          "frontlineId": "HO_SWM_08",
+          "donorId": "HO_SWM_17",
+          "amount": 10
+        },
+        {
+          "phase": 16,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_SPR_01",
+          "reason": "route-not-legal"
+        },
+        {
+          "phase": 16,
+          "kind": "standing-order-blocked",
+          "unitId": "CO_MAA_03",
+          "reason": "route-not-legal"
+        }
+      ],
+      "orders": [
+        {
+          "id": "host-east-assault",
+          "status": "active",
+          "unitIds": [
+            "HO_SWM_01",
+            "HO_SWM_02",
+            "HO_SWM_03",
+            "HO_SWM_04",
+            "HO_SWM_05",
+            "HO_SWM_06",
+            "HO_SWM_07",
+            "HO_SWM_08",
+            "HO_SWM_09",
+            "HO_SWM_10",
+            "HO_SWM_11",
+            "HO_SWM_12",
+            "HO_SWM_13",
+            "HO_SWM_14",
+            "HO_SWM_15",
+            "HO_SWM_16",
+            "HO_SWM_17",
+            "HO_SWM_18"
+          ]
+        },
+        {
+          "id": "coalition-front-hold",
+          "status": "exhausted",
+          "unitIds": [
+            "CO_ARC_01"
+          ]
+        },
+        {
+          "id": "coalition-reinforce",
+          "status": "active",
+          "unitIds": [
+            "CO_MAA_03"
+          ]
+        },
+        {
+          "id": "coalition-rotate",
+          "status": "fulfilled",
+          "unitIds": [
+            "CO_MAA_01",
+            "CO_MAA_02"
+          ]
+        },
+        {
+          "id": "coalition-withdraw",
+          "status": "active",
+          "unitIds": [
+            "CO_SPR_01"
+          ]
+        }
+      ],
+      "coalition": [
+        {
+          "id": "CO_MAA_01",
+          "location": "EWIP_1",
+          "cohesion": 62.2
+        },
+        {
+          "id": "CO_MAA_02",
+          "location": "EWOP_1",
+          "cohesion": 0
+        },
+        {
+          "id": "CO_MAA_03",
+          "location": "EWMP",
+          "cohesion": 100
+        },
+        {
+          "id": "CO_SPR_01",
+          "location": "EWOP_2",
+          "cohesion": 36.5
+        }
+      ],
+      "hostOuter": 8,
+      "hostInner": 3,
+      "captures": []
+    }
+  ]
+}

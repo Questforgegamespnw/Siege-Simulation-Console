@@ -1,0 +1,1260 @@
+[
+  {
+    "label": "defended",
+    "rows": [
+      {
+        "phase": 1,
+        "orders": [
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_01",
+            "to": "EWOP_1_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_02",
+            "to": "EWOP_2_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_03",
+            "to": "EWOP_3_APP"
+          }
+        ],
+        "atApproach": 3,
+        "atClimb": 0,
+        "atWall": 0,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 8,
+        "eastThirdController": "coalition",
+        "hostCP": 0,
+        "coalitionCP": 0,
+        "ratio": null,
+        "broken": [],
+        "events": []
+      },
+      {
+        "phase": 2,
+        "orders": [
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_01",
+            "to": "EWOP_1_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_02",
+            "to": "EWOP_2_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_03",
+            "to": "EWOP_3_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_04",
+            "to": "EWOP_1_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_05",
+            "to": "EWOP_2_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_06",
+            "to": "EWOP_3_APP"
+          }
+        ],
+        "atApproach": 3,
+        "atClimb": 3,
+        "atWall": 0,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 5,
+        "eastThirdController": "coalition",
+        "hostCP": 0,
+        "coalitionCP": 0,
+        "ratio": null,
+        "broken": [],
+        "events": []
+      },
+      {
+        "phase": 3,
+        "orders": [
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_01",
+            "to": "EWOP_1"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_02",
+            "to": "EWOP_2"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_03",
+            "to": "EWOP_3"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_04",
+            "to": "EWOP_1_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_05",
+            "to": "EWOP_2_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_06",
+            "to": "EWOP_3_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_07",
+            "to": "EWOP_1_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_08",
+            "to": "EWOP_2_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_09",
+            "to": "EWOP_3_APP"
+          }
+        ],
+        "atApproach": 3,
+        "atClimb": 3,
+        "atWall": 3,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 2,
+        "eastThirdController": "coalition",
+        "hostCP": 279,
+        "coalitionCP": 480,
+        "ratio": 0.58125,
+        "broken": [],
+        "events": [
+          {
+            "phase": 3,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_01",
+            "positionId": "EWOP_1"
+          },
+          {
+            "phase": 3,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_02",
+            "positionId": "EWOP_2"
+          },
+          {
+            "phase": 3,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_03",
+            "positionId": "EWOP_3"
+          }
+        ]
+      },
+      {
+        "phase": 4,
+        "orders": [
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_04",
+            "to": "EWOP_1"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_05",
+            "to": "EWOP_2"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_06",
+            "to": "EWOP_3"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_07",
+            "to": "EWOP_1_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_08",
+            "to": "EWOP_2_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_09",
+            "to": "EWOP_3_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_10",
+            "to": "EWOP_1_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_11",
+            "to": "EWOP_2_APP"
+          }
+        ],
+        "atApproach": 2,
+        "atClimb": 3,
+        "atWall": 6,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 0,
+        "eastThirdController": "coalition",
+        "hostCP": 543,
+        "coalitionCP": 467.5,
+        "ratio": 1.1614973262032084,
+        "broken": [],
+        "events": [
+          {
+            "phase": 4,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_04",
+            "positionId": "EWOP_1"
+          },
+          {
+            "phase": 4,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_05",
+            "positionId": "EWOP_2"
+          },
+          {
+            "phase": 4,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_06",
+            "positionId": "EWOP_3"
+          }
+        ]
+      },
+      {
+        "phase": 5,
+        "orders": [
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_07",
+            "to": "EWOP_1"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_08",
+            "to": "EWOP_2"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_09",
+            "to": "EWOP_3"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_10",
+            "to": "EWOP_1_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_11",
+            "to": "EWOP_2_CLM"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 9,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 0,
+        "eastThirdController": "coalition",
+        "hostCP": 783,
+        "coalitionCP": 442.5,
+        "ratio": 1.769491525423729,
+        "broken": [],
+        "events": [
+          {
+            "phase": 5,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_07",
+            "positionId": "EWOP_1"
+          },
+          {
+            "phase": 5,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_08",
+            "positionId": "EWOP_2"
+          },
+          {
+            "phase": 5,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_09",
+            "positionId": "EWOP_3"
+          }
+        ]
+      },
+      {
+        "phase": 6,
+        "orders": [],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 9,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 0,
+        "eastThirdController": "coalition",
+        "hostCP": 738,
+        "coalitionCP": 392.5,
+        "ratio": 1.8802547770700637,
+        "broken": [],
+        "events": []
+      },
+      {
+        "phase": 7,
+        "orders": [],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 9,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 0,
+        "eastThirdController": "coalition",
+        "hostCP": 693,
+        "coalitionCP": 342.5,
+        "ratio": 2.0233576642335764,
+        "broken": [
+          "CO_ARC_01"
+        ],
+        "events": []
+      },
+      {
+        "phase": 8,
+        "orders": [
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_03",
+            "to": "EWOP_3"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 9,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 619,
+        "coalitionCP": 280,
+        "ratio": 2.210714285714286,
+        "broken": [
+          "CO_MAA_01",
+          "CO_ARC_01"
+        ],
+        "events": [
+          {
+            "phase": 8,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_03",
+            "positionId": "EWOP_3"
+          },
+          {
+            "phase": 8,
+            "kind": "position-claimed",
+            "positionId": "EWOP_3",
+            "unitId": "HO_SWM_03",
+            "faction": "host"
+          }
+        ]
+      },
+      {
+        "phase": 9,
+        "orders": [
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_01",
+            "to": "EWOP_1"
+          },
+          {
+            "kind": "local-assault",
+            "unitId": "HO_SWM_03",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "local-assault",
+            "unitId": "HO_SWM_06",
+            "to": "EWIP_2"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_09",
+            "to": "EWIP_3"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 6,
+        "atPassage": 0,
+        "atInner": 3,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 576.5,
+        "coalitionCP": 180.5,
+        "ratio": 3.193905817174515,
+        "broken": [
+          "CO_MAA_01",
+          "CO_ARC_01"
+        ],
+        "events": [
+          {
+            "phase": 9,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_01",
+            "positionId": "EWOP_1"
+          },
+          {
+            "phase": 9,
+            "kind": "position-claimed",
+            "positionId": "EWOP_1",
+            "unitId": "HO_SWM_01",
+            "faction": "host"
+          }
+        ]
+      },
+      {
+        "phase": 10,
+        "orders": [
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_09",
+            "to": "EWIP_3"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_01",
+            "to": "EWIP_3"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_04",
+            "to": "EWIP_3"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_10",
+            "to": "EWOP_1"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 1,
+        "atWall": 5,
+        "atPassage": 0,
+        "atInner": 5,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 620.5,
+        "coalitionCP": 102.25,
+        "ratio": 6.068459657701712,
+        "broken": [
+          "CO_MAA_01",
+          "CO_SPR_01",
+          "CO_ARC_01",
+          "CO_ARC_02",
+          "CO_ARC_03"
+        ],
+        "events": [
+          {
+            "phase": 10,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_09",
+            "positionId": "EWIP_3"
+          },
+          {
+            "phase": 10,
+            "kind": "position-claimed",
+            "positionId": "EWIP_3",
+            "unitId": "HO_SWM_09",
+            "faction": "host"
+          }
+        ]
+      },
+      {
+        "phase": 11,
+        "orders": [
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_02",
+            "to": "EWOP_2"
+          },
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_03",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_06",
+            "to": "EWIP_2"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_01",
+            "to": "EWMP"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_04",
+            "to": "EWMP"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_07",
+            "to": "EWIP_3"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_10",
+            "to": "EWIP_3"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 1,
+        "atWall": 3,
+        "atPassage": 0,
+        "atInner": 5,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 435,
+        "coalitionCP": 32.25,
+        "ratio": 13.488372093023257,
+        "broken": [
+          "CO_MAA_01",
+          "CO_SPR_01",
+          "CO_ARC_01",
+          "CO_ARC_02",
+          "CO_ARC_03"
+        ],
+        "events": [
+          {
+            "phase": 11,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_02",
+            "positionId": "EWOP_2"
+          },
+          {
+            "phase": 11,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_03",
+            "positionId": "EWIP_1"
+          },
+          {
+            "phase": 11,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_06",
+            "positionId": "EWIP_2"
+          },
+          {
+            "phase": 11,
+            "kind": "position-claimed",
+            "positionId": "EWOP_2",
+            "unitId": "HO_SWM_02",
+            "faction": "host"
+          },
+          {
+            "phase": 11,
+            "kind": "position-claimed",
+            "positionId": "EWIP_1",
+            "unitId": "HO_SWM_03",
+            "faction": "host"
+          },
+          {
+            "phase": 11,
+            "kind": "position-claimed",
+            "positionId": "EWIP_2",
+            "unitId": "HO_SWM_06",
+            "faction": "host"
+          }
+        ]
+      },
+      {
+        "phase": 12,
+        "orders": [
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_02",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_05",
+            "to": "EWIP_2"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_08",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_11",
+            "to": "EWOP_2"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 0,
+        "atWall": 1,
+        "atPassage": 0,
+        "atInner": 8,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 567,
+        "coalitionCP": 0,
+        "ratio": null,
+        "broken": [
+          "CO_MAA_01",
+          "CO_SPR_01",
+          "CO_ARC_01",
+          "CO_ARC_02",
+          "CO_ARC_03"
+        ],
+        "events": []
+      }
+    ]
+  },
+  {
+    "label": "open",
+    "rows": [
+      {
+        "phase": 1,
+        "orders": [
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_01",
+            "to": "EWOP_1_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_02",
+            "to": "EWOP_2_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_03",
+            "to": "EWOP_3_APP"
+          }
+        ],
+        "atApproach": 3,
+        "atClimb": 0,
+        "atWall": 0,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 8,
+        "eastThirdController": "coalition",
+        "hostCP": 0,
+        "coalitionCP": 0,
+        "ratio": null,
+        "broken": [],
+        "events": []
+      },
+      {
+        "phase": 2,
+        "orders": [
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_01",
+            "to": "EWOP_1_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_02",
+            "to": "EWOP_2_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_03",
+            "to": "EWOP_3_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_04",
+            "to": "EWOP_1_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_05",
+            "to": "EWOP_2_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_06",
+            "to": "EWOP_3_APP"
+          }
+        ],
+        "atApproach": 3,
+        "atClimb": 3,
+        "atWall": 0,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 5,
+        "eastThirdController": "coalition",
+        "hostCP": 0,
+        "coalitionCP": 0,
+        "ratio": null,
+        "broken": [],
+        "events": []
+      },
+      {
+        "phase": 3,
+        "orders": [
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_01",
+            "to": "EWOP_1"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_02",
+            "to": "EWOP_2"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_03",
+            "to": "EWOP_3"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_04",
+            "to": "EWOP_1_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_05",
+            "to": "EWOP_2_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_06",
+            "to": "EWOP_3_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_07",
+            "to": "EWOP_1_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_08",
+            "to": "EWOP_2_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_09",
+            "to": "EWOP_3_APP"
+          }
+        ],
+        "atApproach": 3,
+        "atClimb": 3,
+        "atWall": 3,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 2,
+        "eastThirdController": "coalition",
+        "hostCP": 300,
+        "coalitionCP": 500,
+        "ratio": 0.6,
+        "broken": [],
+        "events": [
+          {
+            "phase": 3,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_01",
+            "positionId": "EWOP_1"
+          },
+          {
+            "phase": 3,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_02",
+            "positionId": "EWOP_2"
+          },
+          {
+            "phase": 3,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_03",
+            "positionId": "EWOP_3"
+          }
+        ]
+      },
+      {
+        "phase": 4,
+        "orders": [
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_03",
+            "to": "EWOP_3"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_04",
+            "to": "EWOP_1"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_05",
+            "to": "EWOP_2"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_06",
+            "to": "EWOP_3"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_07",
+            "to": "EWOP_1_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_08",
+            "to": "EWOP_2_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_09",
+            "to": "EWOP_3_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_10",
+            "to": "EWOP_1_APP"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_11",
+            "to": "EWOP_2_APP"
+          }
+        ],
+        "atApproach": 2,
+        "atClimb": 3,
+        "atWall": 6,
+        "atPassage": 0,
+        "atInner": 0,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 525,
+        "coalitionCP": 490.5,
+        "ratio": 1.070336391437309,
+        "broken": [],
+        "events": [
+          {
+            "phase": 4,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_03",
+            "positionId": "EWOP_3"
+          },
+          {
+            "phase": 4,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_04",
+            "positionId": "EWOP_1"
+          },
+          {
+            "phase": 4,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_05",
+            "positionId": "EWOP_2"
+          },
+          {
+            "phase": 4,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_06",
+            "positionId": "EWOP_3"
+          },
+          {
+            "phase": 4,
+            "kind": "position-claimed",
+            "positionId": "EWOP_3",
+            "unitId": "HO_SWM_03",
+            "faction": "host"
+          }
+        ]
+      },
+      {
+        "phase": 5,
+        "orders": [
+          {
+            "kind": "local-assault",
+            "unitId": "HO_SWM_03",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "local-assault",
+            "unitId": "HO_SWM_06",
+            "to": "EWIP_2"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_07",
+            "to": "EWOP_1"
+          },
+          {
+            "kind": "host-assault-contact",
+            "unitId": "HO_SWM_08",
+            "to": "EWOP_2"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_09",
+            "to": "EWOP_3"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_10",
+            "to": "EWOP_1_CLM"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_11",
+            "to": "EWOP_2_CLM"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 7,
+        "atPassage": 0,
+        "atInner": 2,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 810,
+        "coalitionCP": 431.5,
+        "ratio": 1.877172653534183,
+        "broken": [],
+        "events": [
+          {
+            "phase": 5,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_07",
+            "positionId": "EWOP_1"
+          },
+          {
+            "phase": 5,
+            "kind": "assault-contact",
+            "unitId": "HO_SWM_08",
+            "positionId": "EWOP_2"
+          }
+        ]
+      },
+      {
+        "phase": 6,
+        "orders": [
+          {
+            "kind": "local-assault",
+            "unitId": "HO_SWM_09",
+            "to": "EWIP_3"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 6,
+        "atPassage": 0,
+        "atInner": 3,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 765,
+        "coalitionCP": 349.5,
+        "ratio": 2.188841201716738,
+        "broken": [],
+        "events": []
+      },
+      {
+        "phase": 7,
+        "orders": [],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 6,
+        "atPassage": 0,
+        "atInner": 3,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 720,
+        "coalitionCP": 257,
+        "ratio": 2.801556420233463,
+        "broken": [
+          "CO_MAA_01"
+        ],
+        "events": []
+      },
+      {
+        "phase": 8,
+        "orders": [
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_01",
+            "to": "EWOP_1"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 2,
+        "atWall": 6,
+        "atPassage": 0,
+        "atInner": 3,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 642.5,
+        "coalitionCP": 164.5,
+        "ratio": 3.905775075987842,
+        "broken": [
+          "CO_MAA_01",
+          "CO_ARC_01",
+          "CO_ARC_02",
+          "CO_ARC_03"
+        ],
+        "events": [
+          {
+            "phase": 8,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_01",
+            "positionId": "EWOP_1"
+          },
+          {
+            "phase": 8,
+            "kind": "position-claimed",
+            "positionId": "EWOP_1",
+            "unitId": "HO_SWM_01",
+            "faction": "host"
+          }
+        ]
+      },
+      {
+        "phase": 9,
+        "orders": [
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_03",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_06",
+            "to": "EWIP_2"
+          },
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_09",
+            "to": "EWIP_3"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_01",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_04",
+            "to": "EWIP_2"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_07",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_10",
+            "to": "EWOP_1"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 1,
+        "atWall": 4,
+        "atPassage": 0,
+        "atInner": 6,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 625,
+        "coalitionCP": 47.25,
+        "ratio": 13.227513227513228,
+        "broken": [
+          "CO_MAA_01",
+          "CO_SPR_01",
+          "CO_ARC_01",
+          "CO_ARC_02",
+          "CO_ARC_03"
+        ],
+        "events": [
+          {
+            "phase": 9,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_03",
+            "positionId": "EWIP_1"
+          },
+          {
+            "phase": 9,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_06",
+            "positionId": "EWIP_2"
+          },
+          {
+            "phase": 9,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_09",
+            "positionId": "EWIP_3"
+          },
+          {
+            "phase": 9,
+            "kind": "position-claimed",
+            "positionId": "EWIP_1",
+            "unitId": "HO_SWM_03",
+            "faction": "host"
+          },
+          {
+            "phase": 9,
+            "kind": "position-claimed",
+            "positionId": "EWIP_2",
+            "unitId": "HO_SWM_06",
+            "faction": "host"
+          },
+          {
+            "phase": 9,
+            "kind": "position-claimed",
+            "positionId": "EWIP_3",
+            "unitId": "HO_SWM_09",
+            "faction": "host"
+          }
+        ]
+      },
+      {
+        "phase": 10,
+        "orders": [
+          {
+            "kind": "host-capture",
+            "unitId": "HO_SWM_02",
+            "to": "EWOP_2"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_01",
+            "to": "EWMP"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_03",
+            "to": "EWMP"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_10",
+            "to": "EWIP_1"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 1,
+        "atWall": 3,
+        "atPassage": 0,
+        "atInner": 5,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 542.5,
+        "coalitionCP": 19.25,
+        "ratio": 28.181818181818183,
+        "broken": [
+          "CO_MAA_01",
+          "CO_SPR_01",
+          "CO_ARC_01",
+          "CO_ARC_02",
+          "CO_ARC_03"
+        ],
+        "events": [
+          {
+            "phase": 10,
+            "kind": "capture-committed",
+            "unitId": "HO_SWM_02",
+            "positionId": "EWOP_2"
+          },
+          {
+            "phase": 10,
+            "kind": "position-claimed",
+            "positionId": "EWOP_2",
+            "unitId": "HO_SWM_02",
+            "faction": "host"
+          }
+        ]
+      },
+      {
+        "phase": 11,
+        "orders": [
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_02",
+            "to": "EWIP_3"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_05",
+            "to": "EWIP_1"
+          },
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_08",
+            "to": "EWIP_2"
+          },
+          {
+            "kind": "host-step",
+            "unitId": "HO_SWM_11",
+            "to": "EWOP_2"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 0,
+        "atWall": 1,
+        "atPassage": 0,
+        "atInner": 8,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 630,
+        "coalitionCP": 0,
+        "ratio": null,
+        "broken": [
+          "CO_MAA_01",
+          "CO_SPR_01",
+          "CO_ARC_01",
+          "CO_ARC_02",
+          "CO_ARC_03"
+        ],
+        "events": []
+      },
+      {
+        "phase": 12,
+        "orders": [
+          {
+            "kind": "local-move",
+            "unitId": "HO_SWM_11",
+            "to": "EWIP_3"
+          }
+        ],
+        "atApproach": 0,
+        "atClimb": 0,
+        "atWall": 0,
+        "atPassage": 0,
+        "atInner": 9,
+        "atNexus": 0,
+        "eastThirdController": "host",
+        "hostCP": 630,
+        "coalitionCP": 0,
+        "ratio": null,
+        "broken": [
+          "CO_MAA_01",
+          "CO_SPR_01",
+          "CO_ARC_01",
+          "CO_ARC_02",
+          "CO_ARC_03"
+        ],
+        "events": []
+      }
+    ]
+  }
+]

@@ -1,13 +1,20 @@
-# Hold Until Dawn — UI shell v0.1
+# Hold Until Dawn — UI v0.2A
 
-Open `index.html` directly in a desktop browser after extracting the entire folder. No npm install or server is needed. For repository placement, copy the folder into `ui/` (or `prototypes/ui-v0.1/`). No engine files are modified.
+Read-only engine integration. Run `npm.cmd start` from repository root on Windows (or `npm start` on other platforms) and visit http://127.0.0.1:3000. Node 20+; no additional packages. Stop with Ctrl+C. `PORT` may override the default port. Direct file opening is no longer supported. The server listens only on loopback.
 
-## Try it
-- Click a sector header, then expand position groups. Click a company; Ctrl-click adds/removes, Shift-click selects a range within the visible group. Right-click opens the order dialog; the Issue order button is an alternative. Mixed-faction selection is prevented.
-- Preview and register an illustrative command. Existing assignments for affected companies are replaced in the demo; physical positions do not change. Rotate requires a selected company and partner, but legality is not evaluated.
-- Inspect, replace, or cancel persistent orders. Assigned reserves remain physically at their reserve location, but their availability is distinguished.
-- Check off narration, toggle mechanical context, open the expanded briefing, inspect routes, or filter the separate technical log dialog.
-- Review phase displays a fixed sample report, not a simulation. Save UI stores demo orders and acknowledgments locally where browser storage is available; Reset demo restores the fixture.
+## Authority
+The server loads the existing scenario JSON and calls `createInitialState`. The adapter exposes the actual roster, position state from `positionState`, and East/West condition from `getEastWestSectorCondition`. Base CP is archetype CP, not engaged or effective CP; missing stats remain unspecified. The initial scenario has 124 Host formations and 30 Coalition formations, all at their respective reserve nodes. All 34 defensive positions are Coalition-controlled and empty. No phase is resolved and no combat power totals or narrative events are invented. Other condition mappings remain unrated. The UI fetches topology instead of loading the old static topology.js (which may remain in the repository unused).
 
-## Boundaries
-This is a standalone design prototype, not engine integration. Topology is copied from the uploaded v0.8.1 repository's fortress, host-topology and macro-topology JSON. Company identifiers, deployments, cohesion, event log, CP, narrative and orders are illustrative fixtures. Roster counts for the displayed unit types follow planned counts in the repository; not all special enemy types are represented. Non-wall condition scores are deliberately unrated because their engine mappings are TBD. Route display is topology only; no legality, CP, attrition, movement, state advancement, player intelligence, or real save/load is implemented. The phase 08 narrative and review report are fixed sample content. No dependencies or network calls.
+## API
+- GET / serves the existing dashboard layout.
+- GET /api/state returns a read-only state projection.
+- GET /api/topology returns fortress, Host and macro topology.
+- All non-GET methods are rejected with HTTP 405. Only listed static assets are served.
+
+Selection, expandable groups, sector inspection and route inspection work. The order button and right-click explain the pending integration; no fake orders are registered. Review shows current phase only; save is disabled; no previous phase briefing exists yet. Refresh refetches the starting state. Live order registration (0.2B), phase resolution (0.2C), event processing, narrative and save/load remain deferred. This milestone is not a general projection of all future movement/transit and override states; these need integration as their corresponding features are enabled.
+
+## Installation
+Overlay the supplied patch ZIP at the repository root, preserving existing engine files and data. It contains only the server, adapter, new tests, updated package.json, and revised UI files. Review package.json if you have changed it locally; the only intended change is adding the `start` script. Run `npm.cmd test` before launch. No changes to core simulation files, scenario JSON or existing tests.
+
+## Validation
+On the uploaded v0.8.1 repository plus accepted UI v0.1 shell: 152 baseline tests and 3 new tests passed (155 total). Browser interaction smoke checks used real adapter output injected as fetch responses because the sandbox blocked browser navigation; actual HTTP endpoints were independently tested with Node fetch. Verify full browser-to-localhost workflow on your desktop before committing.

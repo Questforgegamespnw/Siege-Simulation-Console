@@ -6,7 +6,8 @@
   "description": "A lightweight siege and mass-combat simulator for D&D 5e.",
   "scripts": {
     "test": "node --test",
-    "simulate": "node src/cli/simulate.js"
+    "simulate": "node src/cli/simulate.js",
+    "start": "node server.js"
   },
   "engines": {
     "node": ">=20"

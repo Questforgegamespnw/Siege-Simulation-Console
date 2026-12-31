@@ -26,7 +26,7 @@ export function allocateFormationTargets(state,config,standings){
   }else for(const id of o.unitIds)reserve(id,o.targetId);
  }
  if(!Object.keys(allocated).length)return {allocated,slots:new Map()};
- const graph=localNetwork(config.fortress);
+ const graph=localNetwork(config.fortress,config.routes);
  for(const o of standings.filter(o=>o.status==='active'&&isFormation(o))){
   const anchor=positions.get(o.targetId);if(!formationLine(anchor))continue;
   const line=state.positions.filter(p=>p.sectorId===anchor.sectorId&&p.zone===anchor.zone);
@@ -64,15 +64,19 @@ export function allocateFormationTargets(state,config,standings){
 // Exclude the moving company itself. Regular positions and two-space musters
 // must not be filled by overlapping formation transit reservations.
 export function formationRouteAvailable(state,u,order,accepted,slots){
- if(order.assault||order.kind==='local-assault')return false;
  const target=state.positions.find(p=>p.id===order.to);if(!target)return false;
  const status=positionState(state,target.id);
- if(target.controller==='host'||status.contested||status.controlChallenge||status.effectiveDenial.includes('host'))return false;
+ // Muster is a transit entrance, not a reserved defensive-line slot.
+ // Formation troops can fight their way into it without assaulting their
+ // assigned line position. Ordinary destination capacity still applies.
+ const musterContact=target.zone==='muster'&&(order.kind==='zone-move'||order.kind==='local-assault'||order.kind==='local-move');
+ if(status.controlChallenge)return false;
+ if(!musterContact&&(order.assault||order.kind==='local-assault'||target.controller==='host'||status.contested||status.effectiveDenial.includes('host')))return false;
  const assigned=new Set(slots.get(target.id)??[]);
  for(const other of state.units)if(regular(other)&&other.locationId===target.id)assigned.add(other.id);
  for(const p of state.pendingOrders??[])if(p.to===target.id&&regular(state.units.find(x=>x.id===p.unitId)))assigned.add(p.unitId);
  for(const a of accepted){
-  if(a.kind==='local-move'||a.kind==='zone-move'){
+  if(a.kind==='local-move'||a.kind==='local-assault'||a.kind==='zone-move'){
    const other=state.units.find(x=>x.id===a.unitId);
    if(regular(other)&&other.locationId===target.id)assigned.delete(other.id);
    if(regular(other)&&a.to===target.id)assigned.add(other.id);

@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 const root = new URL('../../data/rules/', import.meta.url);
 const read = name => JSON.parse(readFileSync(new URL(name, root), 'utf8'));
 export const defaultRules = Object.freeze({combat:read('combat.json'), modifiers:read('modifiers.json'), control:read('control.json'), movement:read('movement.json')});
+export const defaultAbilities = Object.freeze(JSON.parse(readFileSync(new URL('../../data/units/abilities.json',import.meta.url),'utf8')));
 const positive = (n,label) => {if(typeof n!=='number'||!Number.isFinite(n)||n<0)throw new Error(`Invalid rule ${label}`);};
 export function validateRules(rules) {
   if(!rules?.combat||!rules?.modifiers||!rules?.control||!rules?.movement)throw new Error('Incomplete ruleset');

@@ -1,3 +1,4 @@
+import {shroudVerbs,isShroudArcher,isWraith,activeMarks,canFireShroudArrow} from '../lib/shroud.js';
 import {airVerbs,isFlier,isAirborne,airborneTarget,surfacePosition} from '../lib/flight.js';
 import {planFlight,flightComplete} from './flight-planner.js';
 import {resolveSiegePhase} from './phase-resolver.js';
@@ -6,11 +7,12 @@ import {resolveMovementPhase} from './movement-resolver.js';
 import {assaultTargets,isAssaultVerb,assaultTarget,planSectorAssault} from './sector-assault-planner.js';
 import {allocateFormationTargets,formationLine,isFormation,formationRouteAvailable} from './formation-deployment.js';
 import {planHostStaging,stagingComplete} from './host-staging-planner.js';
-import {canGroundAssault,isSupportTeam} from '../lib/unit-capabilities.js';
+import {canGroundAssault,isSupportTeam,ordinaryCombatProfile} from '../lib/unit-capabilities.js';
+import {positionState} from '../lib/position-state.js';
 import {routeCandidates} from './standing-route-planner.js';
 
 // Commands express intent. Only the movement resolver can authorize an action.
-const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate',...airVerbs]);
+const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate',...airVerbs,...shroudVerbs]);
 const company=(s,id)=>s.units.find(u=>u.id===id);
 // Translate authoritative resolver failures into stable, actionable diagnostics.
 function movementRejection(error){
@@ -40,11 +42,15 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
   for(const unitId of unitIds){
     const u=company(next,unitId);
     if(!u||u.faction!==faction)throw Error(`Order company/faction mismatch: ${unitId}`);
+    if(verb==='shroud-arrow'&&!isShroudArcher(u))throw Error('Shroud arrow requires Shroud Archer');
+    if(verb==='wraith-leap'&&!isWraith(u))throw Error('Wraith leap requires Wraith');
     if(airVerbs.has(verb)&&!isFlier(u))throw Error('Flight commands require flying units');
     if(verb==='capture-ground'&&(isAirborne(u)||!next.positions.some(p=>p.id===u.locationId&&surfacePosition(p))))throw Error('Ground capture requires a landed unit at a defensive position');
     if(isAirborne(u)&&!['hold-position','fly-to','land'].includes(verb))throw Error('Airborne unit must land before ground action');
     if(isAssaultVerb(verb)&&!canGroundAssault(u))throw Error('Unit cannot execute ordinary ground assault');
   }
+  if(verb==='shroud-arrow'&&!(company(next,targetId)?.faction==='coalition'&&company(next,targetId)?.cohesion>0))throw Error('Living Coalition target required');
+  if(verb==='wraith-leap'&&!next.positions.some(p=>p.id===targetId&&surfacePosition(p)))throw Error('Valid surface leap target required');
   if(verb==='fly-to'&&!airborneTarget(next,targetId))throw Error('Valid surface flight target required');
   if(['deploy-sector','return-nexus'].includes(verb)){
     if(faction!=='host')throw Error('Host staging requires Host units');
@@ -103,6 +109,20 @@ export function planPersistentOrders(state,config){
     const eligible=standing.unitIds.filter(id=>!assigned.has(id)&&!(id in (state.companyOverrides??{}))&&company(state,id)?.cohesion>0);
     if(standing.verb==='hold-position'){
       for(const id of eligible)if(company(state,id).locationId!==standing.anchors[id])blocked.push({unitId:id,reason:'hold-anchor-displaced'});
+    }else if(shroudVerbs.has(standing.verb)){
+      for(const id of eligible){
+        const u=company(state,id);
+        if(standing.verb==='wraith-leap'&&u.locationId===standing.targetId)continue;
+        if(standing.verb==='shroud-arrow'&&company(state,standing.targetId)?.cohesion<=0)continue;
+        if(standing.verb==='wraith-leap'&&!activeMarks(state).some(m=>m.positionId===standing.targetId)){
+          blocked.push({unitId:id,reason:'shroud-mark-required'});continue;
+        }
+        if(standing.verb==='shroud-arrow'&&(!ordinaryCombatProfile(u,config)||!ordinaryCombatProfile(company(state,standing.targetId),config))){blocked.push({unitId:id,reason:'combat-profile-incomplete'});continue;}
+        if(standing.verb==='shroud-arrow'&&!canFireShroudArrow(state,u,company(state,standing.targetId))){
+          blocked.push({unitId:id,reason:'shroud-arrow-out-of-coverage'});continue;
+        }
+        if(!accept({kind:standing.verb,unitId:id,to:standing.targetId}))blocked.push({unitId:id,reason:lastRejection??'movement-rejected'});
+      }
     }else if(airVerbs.has(standing.verb)){
       blocked.push(...planFlight(state,config,standing,eligible,{accept,lastReason:()=>lastRejection}));
     }else if(isAssaultVerb(standing.verb)){
@@ -115,6 +135,11 @@ export function planPersistentOrders(state,config){
       const stage=state.positions.find(p=>p.sectorId===anchor?.sectorId&&p.zone==='muster');
       const allAllocatedArrived=Object.values(allocated).every(map=>Object.entries(map).every(([id,to])=>
         state.positions.find(p=>p.id===to)?.sectorId!==anchor?.sectorId||company(state,id)?.locationId===to));
+      // Even a fully fallen line can be approached at its muster. With no
+      // reservations to service, hostile muster contact may use both slots.
+      const stageContact=stage&&positionState(state,stage.id,config.controlRules).occupants.some(u=>u.faction==='host');
+      const noLineReservations=Object.values(allocated).every(map=>Object.values(map).every(to=>state.positions.find(p=>p.id===to)?.sectorId!==anchor?.sectorId));
+      const contestedStaging=stageContact&&noLineReservations;
       const stageOverflowAllowed=stage&&allAllocatedArrived&&!standings.some(o=>o.status==='active'&&!isFormation(o)&&['reinforce','withdraw'].includes(o.verb)&&state.positions.find(p=>p.id===o.targetId)?.sectorId===anchor?.sectorId&&o.unitIds.some(id=>company(state,id)?.cohesion>0&&company(state,id)?.locationId!==o.targetId));
       // Assigned line members move first. Overflow can stage only when it will
       // not consume the muster capacity needed by the assigned companies.
@@ -125,8 +150,7 @@ export function planPersistentOrders(state,config){
         const final=formation?targets[id]:standing.targetId;
         const overflow=formation&&!final;
         const targetId=overflow?(stageOverflowAllowed?stage?.id:null):final;
-        if(overflow)blocked.push({unitId:id,reason:'formation-line-full'});
-        if(!targetId||u.locationId===targetId)continue;
+        if(!targetId||u.locationId===targetId){if(overflow)blocked.push({unitId:id,reason:'formation-line-full'});continue;}
         const destination=state.positions.find(p=>p.id===targetId),origin=state.positions.find(p=>p.id===u.locationId);
         lastRejection=null;
         if(!origin||!destination){if(!overflow)blocked.push({unitId:id,reason:'route-not-legal'});continue;}
@@ -135,8 +159,9 @@ export function planPersistentOrders(state,config){
           if(formation){
             if(overflow&&o.to===stage?.id){
               const staged=state.units.filter(x=>x.faction==='coalition'&&!isSupportTeam(x)&&x.cohesion>0&&x.locationId===stage.id).length+
-                (state.pendingOrders??[]).filter(p=>p.to===stage.id).length+accepted.filter(a=>a.to===stage.id).length;
-              if(staged>=Math.max(0,stage.capacity-1))return false;
+                (state.pendingOrders??[]).filter(p=>p.to===stage.id&&company(state,p.unitId)?.faction==='coalition'&&!isSupportTeam(company(state,p.unitId))).length+
+                accepted.filter(a=>a.to===stage.id&&company(state,a.unitId)?.faction==='coalition'&&!isSupportTeam(company(state,a.unitId))).length;
+              if(staged>=Math.max(0,stage.capacity-(contestedStaging?0:1)))return false;
             }
             return formationRouteAvailable(state,u,o,accepted,slots);
           }
@@ -146,8 +171,8 @@ export function planPersistentOrders(state,config){
           return !reserved||formationRouteAvailable(state,u,o,accepted,slots);
         };
         const options=candidates.filter(eligibleCandidate);
-        if(!options.some(accept)&&!overflow)
-          blocked.push({unitId:id,reason:formation?'formation-route-wait':candidates.length&&!options.length?'formation-slot-reserved':lastRejection??'no-route-candidate'});
+        if(!options.some(accept))
+          blocked.push({unitId:id,reason:overflow?'formation-line-full':formation?'formation-route-wait':candidates.length&&!options.length?'formation-slot-reserved':lastRejection??'no-route-candidate'});
       }
     }else if(standing.verb==='rotate'){
       for(const [a,b] of standing.pairs){
@@ -182,6 +207,8 @@ export function resolveOrderedSiegePhase(state,config){
       if(!visited.includes(event.fromZone))standing.routeVisited[event.unitId]=[...visited,event.fromZone];
     }
     if(standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0)){standing.status='exhausted';continue;}
+    if(standing.verb==='wraith-leap'&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===standing.targetId))standing.status='fulfilled';
+    if(standing.verb==='shroud-arrow'&&company(result.state,standing.targetId)?.cohesion<=0)standing.status='fulfilled';
     if(airVerbs.has(standing.verb)&&standing.unitIds.every(id=>{const u=company(result.state,id);return u.cohesion<=0||flightComplete(standing,u)||(standing.verb==='capture-ground'&&result.state.positions.find(p=>p.id===u.locationId)?.controller==='host');}))standing.status='fulfilled';
     if(['reinforce','withdraw'].includes(standing.verb)&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===(isFormation(standing)?standing.formationTargets[id]:standing.targetId)))standing.status='fulfilled';
     if(['deploy-sector','return-nexus'].includes(standing.verb)&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||stagingComplete(result.state,standing,company(result.state,id))))standing.status='fulfilled';

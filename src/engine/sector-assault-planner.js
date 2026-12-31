@@ -1,3 +1,4 @@
+import {leapFrontageExempt} from '../lib/shroud.js';
 import {canGroundAssault,isSingleEntity,ordinaryCombatProfile} from '../lib/unit-capabilities.js';
 import {localNetwork,positionOccupancy} from '../lib/local-network.js';
 import {securedHostPosition} from '../lib/position-state.js';
@@ -17,7 +18,7 @@ export function planSectorAssault(state,config,standing,eligible,{accept,accepte
  const sector=assaultTarget(standing),topology=config.hostTopology,nexus=topology.nexusId;
  const positions=new Map(state.positions.map(p=>[p.id,p]));
  const nodes=new Map(topology.nodes.map(n=>[n.id,n]));
- const graph=localNetwork(config.fortress);
+ const graph=localNetwork(config.fortress,config.routes);
  const unitById=new Map(state.units.map(u=>[u.id,u]));
  const units=state.units.filter(u=>eligible.includes(u.id)&&canGroundAssault(u)
    &&u.cohesion>0&&!state.pendingOrders?.some(o=>o.unitId===u.id)&&!u.locationId.startsWith('EN_ROUTE:'));
@@ -31,9 +32,9 @@ export function planSectorAssault(state,config,standing,eligible,{accept,accepte
  const order=(u,kind,to)=>({unitId:u.id,kind,to});
  const edges=(from,kind)=>topology.edges.filter(e=>e.from===from&&e.kind===kind);
  const approaches=edges(nexus,'exterior-approach').map(e=>e.to).filter(id=>nodes.get(id)?.sectorId===sector);
- const occupancy=id=>state.units.filter(u=>u.faction==='host'&&!isSingleEntity(u,config.hostTypes)&&u.locationId===id).length
-   +accepted.filter(o=>o.to===id&&o.kind!=='host-capture'&&o.kind!=='zone-move').length
-   -accepted.filter(o=>unitById.get(o.unitId)?.locationId===id&&o.kind!=='host-capture').length;
+ const occupancy=id=>state.units.filter(u=>u.faction==='host'&&!isSingleEntity(u,config.hostTypes)&&!leapFrontageExempt(u)&&u.locationId===id).length
+   +accepted.filter(o=>o.to===id&&o.kind!=='host-capture'&&o.kind!=='zone-move'&&o.kind!=='wraith-leap'&&!isSingleEntity(unitById.get(o.unitId),config.hostTypes)).length
+   -accepted.filter(o=>unitById.get(o.unitId)?.locationId===id&&o.kind!=='host-capture'&&!leapFrontageExempt(unitById.get(o.unitId))&&!isSingleEntity(unitById.get(o.unitId),config.hostTypes)).length;
  const byOccupancy=ids=>[...ids].sort((a,b)=>occupancy(a)-occupancy(b));
  const laneLoad=approach=>occupancy(approach)+edges(approach,'climb').reduce((n,e)=>
   n+occupancy(e.to)+edges(e.to,'assault-entry').reduce((m,w)=>m+occupancy(w.to),0),0);
@@ -59,29 +60,46 @@ export function planSectorAssault(state,config,standing,eligible,{accept,accepte
   const choices=anchor?routeCandidates(state,u,anchor.id,config,{avoidZones:standing.routeVisited?.[u.id]??[]}):[];
   if(!tryOrders(u,choices))block(u,choices.length?(lastReason()??'no-route-candidate'):'no-route-candidate');
  }
- // Local priorities keep attack frontage separate from waiting reinforcements:
- // outer -> inner, secured inner -> muster, muster -> unsecured inner/single.
- // Gatehouse/residential outer access is deliberately not assumed.
+ // Pursue uncaptured positions through the existing local graph, not surplus
+ // occupied frontage. East/West 4/5 are accessible via the existing muster
+ // connections, never by an invented direct outer entry. The resolver checks
+ // every intermediate node for effective enemy denial.
+ const wall=sector==='east-wall'||sector==='west-wall';
+ const unclaimed=zone=>state.positions.filter(p=>p.sectorId===sector&&p.zone===zone&&p.controller!=='host').map(p=>p.id);
+ const remainingInner=unclaimed('inner'),remainingOuter=unclaimed('outer');
  for(const u of units){
   if(done.has(u.id))continue;
   const from=positions.get(u.locationId);
   if(from?.sectorId!==sector)continue;
-  let targets=[];
+  const adjacent=[...(graph.get(from.id)??[])];
+  const muster=adjacent.filter(id=>positions.get(id)?.zone==='muster');
+  let priorityGroups=[];
   if(from.zone==='outer'&&(from.controller==='host'||!positionOccupancy(state,from.id).defendedBy.includes('coalition'))){
-   targets=[...(graph.get(from.id)??[])].filter(id=>positions.get(id)?.zone==='inner');
-   if(!targets.length){block(u,'local-access-unmapped');continue;}
+   const direct=adjacent.filter(id=>positions.get(id)?.zone==='inner');
+   if(!direct.length){block(u,'local-access-unmapped');continue;}
+   if(wall){
+    priorityGroups=[direct.filter(id=>remainingInner.includes(id)),remainingInner.filter(id=>!direct.includes(id)),
+      remainingOuter.filter(id=>id!==from.id)];
+    // If a defended muster denies further interior access, first enter its
+    // reachable neighbouring line, and fight the muster as a real compartment.
+    if(remainingInner.length)priorityGroups.push(direct.filter(id=>positions.get(id)?.controller==='host'));
+   }else priorityGroups=[direct];
   }else if(['inner','single'].includes(from.zone)&&from.controller==='host'){
-   targets=[...(graph.get(from.id)??[])].filter(id=>positions.get(id)?.zone==='muster');
-   // A secured Dawnstone line can spread to uncaptured positions through
-   // the muster graph; the existing local-path resolver must permit it.
-   if(from.zone==='single')targets=state.positions.filter(p=>p.sectorId===sector&&p.zone==='single'&&p.controller!=='host').map(p=>p.id).concat(targets);
+   if(wall&&from.zone==='inner'){
+    priorityGroups=[remainingInner,remainingOuter];
+    // An effective muster defense may be the obstacle; assault it physically.
+    priorityGroups.push(muster.filter(id=>positionOccupancy(state,id).defendedBy.includes('coalition')));
+   }else{
+    priorityGroups=[from.zone==='single'?unclaimed('single'):[],muster];
+   }
   }else if(from.zone==='muster'&&!positionOccupancy(state,from.id).defendedBy.includes('coalition')){
-   targets=[...(graph.get(from.id)??[])].filter(id=>positions.get(id)?.controller!=='host');
+   priorityGroups=[adjacent.filter(id=>positions.get(id)?.controller!=='host')];
+   if(wall)priorityGroups.push(remainingOuter);
   }
-  if(!targets.length)continue; // ordinary active engagement or secured position
-  if(!tryOrders(u,byOccupancy(targets).map(to=>order(u,localKind(to),to)))){
-   // A fully occupied muster is a normal holding posture, not a failed order.
-   if(from.zone==='outer'||from.zone==='muster')block(u,lastReason()??'no-route-candidate');
+  const targets=[...new Set(priorityGroups.flatMap(byOccupancy))].filter(id=>id!==from.id);
+  if(!targets.length)continue; // no unresolved reachable objective; hold ground
+  if(!tryOrders(u,targets.map(to=>order(u,localKind(to),to)))){
+   if(wall||from.zone==='outer'||from.zone==='muster')block(u,lastReason()??'no-route-candidate');
   }
  }
  // Exterior units can return by existing reverse edges if reassigned to

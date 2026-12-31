@@ -9,11 +9,12 @@ const cfg={fortress:j('../data/scenarios/hold-until-dawn/fortress.json'),routes:
 const setup=()=>createInitialState(cfg);
 const host=s=>s.units.find(u=>u.faction==='host'&&u.typeId==='swarmer');
 const place=(s,id,controller='host')=>{s.positions.find(p=>p.id===id).controller=controller;};
-test('east and west each have nine outer-inner links and three inner-muster links',()=>{
- const g=localNetwork(cfg.fortress);
+test('east and west each have nine outer-inner links and five configured inner-muster links',()=>{
+ const g=localNetwork(cfg.fortress,cfg.routes);
  for(const pre of ['EW','WW']){
   for(let o=1;o<=3;o++)for(let i=1;i<=3;i++)assert.ok(g.get(`${pre}OP_${o}`).has(`${pre}IP_${i}`));
-  for(let i=1;i<=3;i++)assert.ok(g.get(`${pre}IP_${i}`).has(`${pre}MP`));
+  for(let i=1;i<=5;i++)assert.ok(g.get(`${pre}IP_${i}`).has(`${pre}MP`));
+  for(let o=1;o<=3;o++)for(let i=4;i<=5;i++)assert.ok(!g.get(`${pre}OP_${o}`).has(`${pre}IP_${i}`));
   assert.equal(cfg.fortress.positions.find(p=>p.id===`${pre}MP`).capacity,2);
  }
 });

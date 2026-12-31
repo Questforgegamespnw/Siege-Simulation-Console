@@ -26,13 +26,13 @@ test('new hold supersedes a pending multi-zone reinforce without teleporting or 
  s=resolveOrderedSiegePhase(s,cfg).state;
  assert.ok(s.events.some(e=>e.kind==='standing-order-blocked'&&e.reason==='hold-anchor-displaced'));
 });
-test('invalid macro arrival remains blocked, not bypassed by persistent command',()=>{
+test('tunnel arrival makes contact with defenders posted after departure',()=>{
  let {s,u}=setup();s=issueStandingOrder(s,{id:'route',faction:'coalition',unitIds:[u.id],verb:'reinforce',targetId:'EWIP_1'});
  s=resolveOrderedSiegePhase(s,cfg).state;
  // Host occupies arrival entrance before the queued transit resolves.
  const host=s.units.find(x=>x.faction==='host'&&x.typeId==='swarmer');host.locationId='EWMP';host.cohesion=100;
  s=resolveOrderedSiegePhase(s,cfg).state;
- assert.equal(s.units.find(x=>x.id===u.id).locationId,`EN_ROUTE:${u.id}`);
+ assert.equal(s.units.find(x=>x.id===u.id).locationId,'EWMP');
  assert.equal(s.standingOrders[0].status,'active');
- assert.ok(s.events.some(e=>e.kind==='zone-arrival-blocked'));
+ assert.ok(s.events.some(e=>e.kind==='zone-assault-contact'));
 });

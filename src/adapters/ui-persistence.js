@@ -1,3 +1,4 @@
+import {isWraith,validMark} from '../lib/shroud.js';
 import {isAirborne,airAnchor,canUseAirAnchor} from '../lib/flight.js';
 // Durable local session boundary. The simulation remains authoritative in memory.
 import {createHash,randomUUID} from 'node:crypto';
@@ -55,8 +56,10 @@ function validate(payload,sc){
  for(const u of s.units){
   const original=initial.units.find(x=>x.id===u.id);
   requireThat(u.typeId===original.typeId&&u.faction===original.faction&&Number.isFinite(u.cohesion)&&u.cohesion>=0&&u.cohesion<=100,'Invalid saved company '+u.id);
+  requireThat(u.leapEntryPositionId===undefined||(isWraith(u)&&u.leapEntryPositionId===u.locationId&&s.positions.some(p=>p.id===u.locationId&&['outer','inner','single'].includes(p.zone))),'Invalid Wraith leap footprint');
   requireThat(locations.has(u.locationId)||(isAirborne(u)&&canUseAirAnchor(s,airAnchor(u)))||(u.locationId==='EN_ROUTE:'+u.id&&s.pendingOrders.some(o=>o.unitId===u.id)),'Invalid company location '+u.id);
  }
+ requireThat(s.shroudMarks===undefined||(Array.isArray(s.shroudMarks)&&s.shroudMarks.every(m=>object(m)&&validMark(s,m))&&new Set(s.shroudMarks.map(m=>m.targetUnitId)).size===s.shroudMarks.length),'Invalid Shroud marks');
  for(const o of s.pendingOrders)requireThat(object(o)&&units.has(o.unitId)&&locations.has(o.from)&&locations.has(o.to)&&Number.isInteger(o.arrivalPhase)&&o.arrivalPhase>s.phase,'Invalid pending movement');
  for(const o of s.standingOrders??[]){
   requireThat(object(o)&&typeof o.id==='string'&&Array.isArray(o.unitIds)&&o.unitIds.every(u=>units.get(u)?.faction===o.faction),'Invalid saved assignment');

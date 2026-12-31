@@ -41,7 +41,7 @@ export function resolveCombatPhase(state, clusters, {coalitionTypes, hostTypes, 
     }) ? 'ranged' : 'normal');
     const cp = id => effectiveCP(units.get(id), definitions.get(units.get(id).typeId), {
       mode: modeFor(id), suppressed: Boolean(cluster.suppressed), rules:{combat:combatRules,modifiers:modifierRules}
-    });
+    })*(cluster.cpMultipliers?.[id]??1);
     const coalitionCP = coal.reduce((sum,id) => sum + cp(id), 0);
     const hostCP = host.reduce((sum,id) => sum + cp(id), 0);
     const band = baseLosses(hostCP, coalitionCP, combatRules.ratioBands);
@@ -57,7 +57,7 @@ export function resolveCombatPhase(state, clusters, {coalitionTypes, hostTypes, 
         changes.push(change);
       }
     }
-    results.push({clusterId: cluster.id,...(cluster.airborneHostIds?.length?{airborneHostIds:cluster.airborneHostIds}:{}), coalitionCP, hostCP, ratio: band.ratio, baseCoalitionLoss: band.coalitionLoss, baseHostLoss: band.hostLoss, changes});
+    results.push({clusterId: cluster.id,...(cluster.airborneHostIds?.length?{airborneHostIds:cluster.airborneHostIds}:{}), ...(cluster.cpMultipliers?{cpMultipliers:cluster.cpMultipliers}:{}), coalitionCP, hostCP, ratio: band.ratio, baseCoalitionLoss: band.coalitionLoss, baseHostLoss: band.hostLoss, changes});
   }
   // Commit only after all clusters calculate from unchanged Cohesion.
   for (const result of results) for (const change of result.changes) units.get(change.unitId).cohesion = change.after;

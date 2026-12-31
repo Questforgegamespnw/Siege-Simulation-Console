@@ -1,6 +1,9 @@
 {
   "version": 1,
   "passages": {
+    "shroud-mark": ["A dark arrow finds a defender at {positions}; a clinging patch of Shroud remains where it struck.", "A bolt of shadow strikes at {positions}. The darkness lingers around the wounded formation."],
+    "shroud-fire": ["Dark arrows strike the ranks at {positions}.", "A volley of shadowed shafts lashes {positions}."],
+    "wraith-leap": ["The Shroud at {positions} twists into moving shapes. Wraiths emerge among the defenders.", "At {positions}, wraiths materialize from the clinging darkness, breaking into the fighting line."],
     "air-arrival": ["Winged forms sweep toward {positions}, passing above the defenses.", "Shapes move through the air over {positions}; the danger is no longer confined to the approaches."],
     "air-landing": ["Winged figures descend onto {positions}, joining the struggle for the ground itself.", "The airborne threat settles onto {positions}; the Host now has forces on that ground."],
     "air-engagement": ["Winged attackers swoop into the fighting at {sector}, harrying the defenders from above.", "The struggle at {sector} is joined from the air, as winged shapes bear down on the defenders."],

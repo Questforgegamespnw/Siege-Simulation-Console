@@ -11,8 +11,10 @@ const reasons=Object.freeze({
   'hold-anchor-displaced':'The company is no longer at its recorded hold position.',
   'local-access-unmapped':'The current outer position has no mapped connection to the inner defense. No passage is assumed.',
   'formation-slot-reserved':'The requested slot is reserved by another active formation. The exact order remains active.',
-  'formation-line-full':'No free eligible slot on the assigned defensive line. The company will wait or stage at the muster point.',
-  'formation-route-wait':'Waiting for a legal, unopposed route or available staging capacity to the reserved formation slot.',
+  'formation-line-full':'No free Coalition-held slot on the assigned defensive line. The company will wait or stage at the muster, engaging enemies there if necessary.',
+  'formation-route-wait':'Waiting for a legal route or available staging capacity to the reserved formation slot.',
+  'shroud-mark-required':'Wraiths are waiting for a successful nonfatal Shroud Arrow mark at the assigned position.',
+  'shroud-arrow-out-of-coverage':'The Shroud Archer must be staged on the targeted defender’s exterior sector, and the defender must be on a surface position.',
   'flight-action-unavailable':'The selected formation cannot execute this flight action at its present location.',
   'combat-profile-incomplete':'This unit lacks a calibrated CP or attrition resistance; exposure to combat is deferred until the profile is complete.',
   'exterior-return-unavailable':'No mapped exterior return edge from this location. Interior withdrawal requires a separate route.',
@@ -31,7 +33,7 @@ const list=value=>Array.isArray(value)?value:value==null?[]:[value];
 const display=value=>String(value??'Unknown');
 const num=n=>typeof n==='number'&&Number.isFinite(n)?String(Number(n.toFixed(2))):'Unknown';
 const factionName=f=>f==='host'?'Host':f==='coalition'?'Coalition':f??'Unassigned';
-const verbName=v=>({'assault-east-wall':'Assault East Wall','assault-sector':'Assault sector','deploy-sector':'Stage at sector','return-nexus':'Return to Nexus','hold-position':'Hold position','take-flight':'Take flight','fly-to':'Fly / harass','land':'Land','capture-ground':'Capture ground',reinforce:'Reinforce',withdraw:'Withdraw',rotate:'Rotate'}[v]??display(v));
+const verbName=v=>({'assault-east-wall':'Assault East Wall','assault-sector':'Assault sector','deploy-sector':'Stage at sector','return-nexus':'Return to Nexus','hold-position':'Hold position','take-flight':'Take flight','fly-to':'Fly / harass','land':'Land','capture-ground':'Capture ground','shroud-arrow':'Fire Shroud Arrow','wraith-leap':'Wraith Leap',reinforce:'Reinforce',withdraw:'Withdraw',rotate:'Rotate'}[v]??display(v));
 
 export function projectBlockages(state){
   // Old diagnostic entries can survive order replacement/cancellation until the
@@ -61,7 +63,7 @@ export function buildPhaseFeed(report,before,after){
   }
   for(const e of report.events){
     const order=orderById.get(e.orderId);
-    const unitIds=unique([e.unitId,e.withUnitId,e.frontlineId,e.donorId,...list(e.unitIds),...list(e.archerIds),...list(e.targetIds),...(e.changes??[]).map(c=>c.unitId)]);
+    const unitIds=unique([e.unitId,e.withUnitId,e.frontlineId,e.donorId,e.targetUnitId,...list(e.unitIds),...list(e.archerIds),...list(e.targetIds),...(e.changes??[]).map(c=>c.unitId)]);
     const positionIds=unique([e.positionId,...list(e.from),...list(e.to),...list(e.path),...(String(e.kind).startsWith('standing-order-')?[order?.targetId,...unitIds.map(id=>units.get(id)?.locationId)]:[])]);
     const sectorIds=unique([e.sectorId,e.fromZone,e.toZone]);
     const base={kind:e.kind,facts:e,unitIds,positionIds,sectorIds,orderId:e.orderId??null};
@@ -69,6 +71,12 @@ export function buildPhaseFeed(report,before,after){
     const path=()=>positionLabel(e.from)+' → '+positionLabel(e.to);
     const target=()=>positionLabel(e.positionId??e.to??list(e.path).at(-1));
     switch(e.kind){
+      case 'shroud-arrow':
+        add({...base,category:'combat',priority:'attention',title:'Shroud Arrow · '+target(),detail:e.targetUnitId+' · '+num(e.rangedCP)+' ranged CP · '+(e.marked?'Nonfatal mark: leap available next phase':'No surviving mark')});break;
+      case 'shroud-arrow-blocked':
+        add({...base,category:'orders',priority:'attention',title:who+' · shot obstructed',detail:'Target no longer in firing coverage after movement.'});break;
+      case 'wraith-leap':
+        add({...base,category:'combat',priority:'attention',title:who+' infiltrated '+target(),detail:'Mark-based entry · physical contact, not capture.'});break;
       case 'air-takeoff':case 'air-fly':case 'air-land':
         add({...base,category:'movement',title:who+(e.kind==='air-takeoff'?' took flight':e.kind==='air-land'?' landed':' flew to '+target()),detail:target()+(e.kind==='air-land'?' · Ground occupancy, not automatic capture.':' · Airborne; no ground occupancy.')});break;
       case 'movement':
@@ -101,7 +109,7 @@ export function buildPhaseFeed(report,before,after){
         add({...base,category:'orders',priority:'attention',title:who+' · previous obstruction cleared',detail:'The recorded blockage is no longer present; this does not guarantee movement or completion.'});break;
       case 'combat-resolved': {
         const sector=report.melee.find(m=>m.clusterId===e.clusterId)?.sectorId;
-        add({...base,sectorIds:unique([...sectorIds,sector]),category:'combat',priority:'attention',title:'Melee resolved · '+(sector?sectorLabel(sector):display(e.clusterId)),detail:'Coalition '+num(e.coalitionCP)+' CP / Host '+num(e.hostCP)+' CP · '+(e.changes??[]).filter(c=>c.after!==c.before).length+' combat cohesion changes (before replacements).'});break;
+        add({...base,sectorIds:unique([...sectorIds,sector]),category:'combat',priority:'attention',title:'Melee resolved · '+(sector?sectorLabel(sector):display(e.clusterId)),detail:'Coalition '+num(e.coalitionCP)+' CP / Host '+num(e.hostCP)+' CP · '+(e.changes??[]).filter(c=>c.after!==c.before).length+' combat cohesion changes (before replacements).'+(e.cpMultipliers?' · Wraith arrival disruption: '+Object.entries(e.cpMultipliers).map(([id,m])=>id+' × '+m).join(', '):'')});break;
       }
       case 'exterior-fire':
         add({...base,category:'combat',priority:'attention',title:'Exterior fire · '+sectorLabel(e.sectorId),detail:num(e.rangedCP)+' ranged CP / '+num(e.exposedMass)+' exposed CP · '+(e.changes??[]).filter(c=>c.after!==c.before).length+' combat cohesion changes (before replacements).'});break;

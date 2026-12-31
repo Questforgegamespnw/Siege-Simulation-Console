@@ -22,7 +22,7 @@ export function resolveDashboardPhase(scenario) {
     orders:after.standingOrders.filter(o=>o.status!==oldOrders.get(o.id)?.status).map(o=>({id:o.id,verb:o.verb,unitIds:o.unitIds,status:o.status})),
     blockages:Object.values(after.commandBlockages).map(b=>({...b,explanation:describeBlockage(b.reason)})),
     melee:result.melee.map(m=>({...m,sectorId:result.discovered.melee.find(c=>c.id===m.clusterId)?.sectorId??null})),
-    exterior:result.exterior
+    exterior:result.exterior,shroud:result.shroud??[]
   };
   report.feed=buildPhaseFeed(report,before,after);
   const previousFeed=scenario.eventFeed??scenario.lastPhase?.feed??[];

@@ -1,5 +1,5 @@
 import {macroEdges,zoneAnchors} from '../lib/macro-network.js';
-import {positionOccupancy} from '../lib/local-network.js';
+import {positionOccupancy,localPath} from '../lib/local-network.js';
 
 /** Pure, deterministic route candidates. Enumerates simple macro paths by increasing
  * total length, so a blocked shortest next hop can fall back to a longer detour.
@@ -38,6 +38,19 @@ export function routeCandidates(state,unit,targetId,config,{avoidZones=[],shorte
   const choices=[],seen=new Set();
   for(const path of paths){
     if(shortestOnly&&path.length!==paths[0].length)break;
+    // A tunnel departure from inside a sector must first fight at its
+    // defended local muster, rather than treating the tunnel as unavailable.
+    if(path.first.kind==='tunnel'&&origin.zone!=='muster'&&origin.id!=='DB'){
+      const entrances=zoneAnchors(state,origin.sectorId,'tunnel');
+      for(const id of entrances){
+        const key='local:'+id;
+        if(seen.has(key)||!positionOccupancy(state,id).defendedBy.some(f=>f!==unit.faction))continue;
+        try{localPath(state,config.fortress,unit,id,{assault:true,routes:config.routes});}
+        catch{continue;}
+        seen.add(key);
+        choices.push({kind:'local-assault',unitId:unit.id,to:id});
+      }
+    }
     for(const to of [...zoneAnchors(state,path.first.to,path.first.kind)].sort()){
       const key=`${path.first.kind}:${to}`;
       if(seen.has(key))continue;

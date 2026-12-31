@@ -16,7 +16,7 @@ export function applyCommand(state, command) {
   if (verb === 'assault-east-wall') {
     if (command.targetId !== undefined && command.targetId !== 'east-wall') throw Error('Legacy East Wall order requires East Wall target');
     targetId = 'east-wall';
-  } else if (['assault-sector','deploy-sector','fly-to'].includes(verb)) {
+  } else if (['assault-sector','deploy-sector','fly-to','shroud-arrow','wraith-leap'].includes(verb)) {
     targetId = command.targetId;
   } else if (verb === 'reinforce' || verb === 'withdraw') {
     if (typeof command.targetId !== 'string') throw Error('Target position required');

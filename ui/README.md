@@ -268,3 +268,58 @@ Native Windows/browser interaction still requires the desktop acceptance run. Au
 The specialist archetypes for Ballista, Beast and Priest remain catalog-only until their deployment counts and unit identity granularity are confirmed. No invented counts or unit IDs. Ground macro breakout condition is a separate pending rules alignment, not bypassed by land movement.
 
 Validation: 206 prior regressions (two Harpy fixture expectations updated for 70% grounded CP), plus 9 new automated tests covering flight phase timing, cross-sector air access, unified CP and attrition, ground isolation, landing frontage, capture denial, missing dragon profile, narration and checkpoint compatibility, and live HTTP dashboard command/render. Expected total: 215 passing.
+
+---
+
+# UI v0.3C2 — Shroud Arrows and Wraith Leap
+
+Overlay on the accepted C1 flight patch. No new dependency or topology changes. The existing 15 CP aggregate Shroud Archer and 20 CP/35% AR Wraith companies are used; no new roster counts. Run `npm.cmd test` (224 expected), restart Node and refresh. No reset required; C1 saves remain compatible and existing units without leap/mark fields remain ordinary.
+
+## Commands and authoritative resolution
+
+- **Fire Shroud Arrow:** select a Shroud Archer and an identified living Coalition defender. First deploy the Archer to an exterior approach in that defender's sector. This is a persistent firing assignment that waits for coverage or ends when the target is depleted. The C2 provisional range includes that sector's outer and inner defensive positions, not tunnels/DB, not arbitrary cross-sector attacks. No automatic staging or invented firing lane. Actual coverage is rechecked after phase movement. Incomplete shooter/target CP or AR blocks the shot rather than inventing statistics.
+- Direct fire uses the existing one-sided ranged ratio bands and target attrition resistance, with effective attacker CP and target mass after cohesion adjustment. A shot has no generic suppression effect and does not lower Coalition ranged CP. An exposed Shroud Archer can still receive exterior fire while shooting (incoming fire does not consume the Archer's offensive CP). Multiple directed shots at the same defender are aggregated once. A defender fighting in melee can also suffer distinct arrow attrition: both loss sources calculate from the same pre-combat snapshot, then commit together; no additional melee CP, no duplicated ordinary engagement, no suppressive penalty.
+- Successful nonfatal hit (positive arrow loss and surviving after all simultaneous combat) creates a mark tied to the struck defender and surface position. Empty positions and fatal hits do not produce marks. For C2, the mark is usable in the following phase only, unless refreshed by continued fire; no same-phase leap from a newly created mark. Moving away before that phase or depletion invalidates it. Phase-start eligibility is frozen: if the marked defender moves in the leap phase, the Wraith still arrives at the marked spot, but disruption cannot follow the defender.
+- **Wraith Leap:** select Wraiths and a surface position. The command may be registered before a mark exists; waits with a reason. On a valid existing mark, reserve/approach/climbing/surface Wraiths enter in a single phase without a ground route or frontage requirement, including when conventional contact slots are full. No tunnel/muster leap, no automatic capture. Multiple assigned Wraiths can use the same mark during that phase; no new leap cap imposed. Wraiths entered by leap do not consume conventional slots while staying in that position; ordinary subsequent moves use normal frontage and tunnel capacity. They join the normal physical contest and sector engagement, not a separate engagement. Ground Assault sector remains available afterward, including ordinary post-combat capture commitment.
+- Existing `data/units/abilities.json` rule is authoritative: 20% CP disruption for the marked defender in the arrival exchange only. Applied after ordinary combat mode (an engaged Archer's 60% CP becomes 48% of cohesion-adjusted base); independent of the Shroud Arrow damage; no repeated stacking for multiple arrivals, other defenders unaffected. No continuing disruption once the arrival exchange ends. Wraiths continue engaging normally.
+- Marks and leap footprints persist. Dashboard displays marked target IDs on position cards, marks in the leap dropdown, direct fire in phase review, and factual Shroud Arrow/Leap narrative. Old saves without optional fields are compatible.
+
+## Live acceptance
+
+1. Deploy one Coalition Archer to EWIP_1. Deploy HO_SHA_01 to East Wall approach. After both arrive, select Shroud Archer > Fire Shroud Arrow > the deployed Archer. Resolve a phase. Review the direct fire and mark on EWIP_1. No ground contest or suppression.
+2. Select multiple Wraiths from Nexus, choose Wraith Leap > EWIP_1 (marked). Resolve one phase. Wraiths should physically appear beside the Archer, and the unified sector CP should include arrival disruption. Ownership remains Coalition until captured.
+3. Verify a subsequent phase has normal Wraith combat CP, with no repeat arrival effect. Try another leap at an unmarked position or after cancelling the shot and allowing the mark to expire; the order waits. Test clicking into a full frontage if desired: leap bypasses conventional slots only.
+4. Save after a mark, restart, and confirm the mark remains available for the next phase. Verify the narrative and event report.
+5. Existing Coalition formation deployment, ground assault and flight orders still operate.
+
+Validation: 215 prior tests, 9 new tests covering actual direct fire and nonfatal marks, delayed leap, one-phase CP disruption, full frontage and nonstacking, later ordinary frontage, fatal/expired/relocated marks, direct fire simultaneous with melee, illegal coverage/unit/tunnel, save and narrative, plus real HTTP dashboard with DOM stub. Total 224 expected. Native Windows/browser acceptance is still local.
+
+Next: v0.3C3 Shroud Ballistae — instantiate equipment roster after count/granularity confirmation; suppression, screening and Black Knight access. Siege Beasts (C4) and Thurible Priests/Chevron (C5) remain explicitly scheduled and not yet instantiated.
+
+---
+
+# UI v0.3C2a — East/West Wall capture completion hotfix
+
+Overlay on v0.3C2. A live test showed the Host could capture six out of eight East Wall positions, but assault orders stopped with two inner positions still Coalition-owned. This was an existing local-graph gap, not a Shroud Mark or Wraith Leap failure: fortress data defined five inner positions and scenario routes listed muster access to all five, while the shared local graph connected only the first three.
+
+The graph now reads configured inner/single-to-muster connections from `routes.localAccess`, including East/West inner positions 4 and 5; legacy fortress-only callers derive the equivalent links from muster and defensive-line metadata. The nine direct outer-to-inner links (outer 1–3 to inner 1–3) are unchanged. No direct outer-to-inner 4/5 connection is invented. Movement, formation allocation, and macro departure entrance validation use the shared graph and passed scenario route data.
+
+East/West persistent Assault now prioritizes uncaptured positions rather than repeatedly filling already-held frontage. Units can reach inner 4/5 via the existing local path through muster without committing a separate phase to occupy muster. Effective defenders in any intermediate compartment still deny passage; if the muster is the obstacle, the planner can engage it physically, and a defender at or below the existing 25% threshold does not deny transit. Capture remains a separate commitment after physical entry; frontage, ownership and cohesion thresholds are unchanged. With all defensive positions taken, units stop seeking additional defensive ground. The planner can also work back toward uncaptured outer positions from a legal interior path. Gatehouse/Residential outer-to-inner access remains deferred.
+
+No configuration/roster fingerprint changes; restart and continue the current saved siege. Active assault assignments remain valid, so no reissue is normally required. If a desired Wraith is on another order, reassign Assault / East Wall as usual. User-reported exact live save was not supplied; the 2/8 state was reproduced in automated tests with the same scenario data.
+
+Acceptance: `npm.cmd test` (231 passing expected). Restart Node and refresh. Check existing East Wall assault, advance phases, observe movement to EWIP_4/5 and subsequent capture. A reconstructed test with one Wraith in EWIP_1 progresses 2/8 → 2/8 (move) → 1/8 (capture) → 1/8 (move) → 0/8 (capture); batch may complete sooner. Test the mirror West Wall, existing Coalition orders and defended muster. No reset needed.
+
+Validation: 224 prior tests (one renamed/extended to assert all five configured muster links and no new direct outer links) plus 7 regressions for the exact stalled state, West Wall batch, effective/broken muster defense, complete eight-position assault from Nexus, existing mid-assault checkpoint recovery, and omitted-edge authority. This supersedes previous development notes marking inner positions 4/5 as unmapped for local movement, while retaining the direct outer-entry restriction.
+
+## v0.3C2b — Contested muster and formation staging hotfix
+
+Cumulative with v0.3C2a (wall completion); may be applied over C2 or C2a.
+
+- Exact orders and line formations can deploy from Deep Barracks to an enemy-occupied muster. If enemies appear or leave during tunnel transit, contact is determined at arrival rather than by the stale departure assault flag. The arriving force participates in ordinary local combat that phase; control does not change by arrival alone.
+- Capacity is still two regular companies per faction at a muster. Newly arrived companies cannot progress through a muster into a local position while effective enemies remain there (>25% cohesion). Surface macro arrival rules remain unchanged.
+- Formation line reservations remain restricted to eligible Coalition-controlled defensive positions. When the entire line is lost, a batch with no reservations may still send up to two companies to fight at an occupied muster; additional companies wait. No automatic counterattack/reclaim of the fallen defensive line is introduced. Ordinary overflow retains its previous staging reserve.
+- A company withdrawing toward Deep Barracks through a defended local muster can first assault that entrance. Explicit retreat from the muster down its tunnel remains possible.
+- Checkpoints remain compatible; no configuration or save schema change.
+
+Acceptance: select three Coalition formations in Deep Barracks, Reinforce / Fill defensive line / an East Wall inner anchor, with all East inner positions Host-held and Wraiths in EWMP. Advance to departure then arrival. The first two enter and fight at EWMP; the third waits. Inspect phase combat for the muster engagement. No Host-held defensive slot is silently reclaimed. Repeat with Exact position and with Wraiths arriving after the tunnel deployment is already underway.

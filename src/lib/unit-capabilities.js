@@ -1,3 +1,4 @@
+import {isShroudArcher,isWraith} from './shroud.js';
 import {isFlier,isAirborne,surfacePosition} from './flight.js';
 // Ordinary command eligibility only. Special actions are deliberately not implied
 // by the ability to stage a unit on an existing exterior approach.
@@ -6,12 +7,13 @@ export const canGroundAssault=u=>u.faction==='host'&&groundAssaultTypes.has(u.ty
 export const isSupportTeam=u=>u.typeId==='brazier-keeper'||u.occupancyClass==='support-team';
 export const isSingleEntity=(u,types)=>!!u.singleEntity||!!types?.unitTypes?.find(t=>t.id===u.typeId)?.tags?.includes('single-entity');
 export const ordinaryCombatProfile=(u,config)=>{
+ if(!u)return false;
  const t=(u.faction==='host'?config.hostTypes:config.coalitionTypes)?.unitTypes?.find(t=>t.id===u.typeId);
  return !!t&&Number.isFinite(t.baseCP)&&Number.isFinite(t.baseAR);
 };
 export function availableOrders(u,state){
  if(isAirborne(u))return ['hold-position','fly-to','land'];
  if(isFlier(u))return ['hold-position','deploy-sector','return-nexus','take-flight','fly-to',...(state?.positions.some(p=>p.id===u.locationId&&surfacePosition(p))?['capture-ground']:[])];
- if(u.faction==='host')return ['hold-position','deploy-sector','return-nexus',...(canGroundAssault(u)?['assault-sector']:[])];
+ if(u.faction==='host')return ['hold-position','deploy-sector','return-nexus',...(canGroundAssault(u)?['assault-sector']:[]),...(isShroudArcher(u)?['shroud-arrow']:[]),...(isWraith(u)?['wraith-leap']:[])];
  return ['hold-position','reinforce','withdraw',...(!isSupportTeam(u)?['rotate']:[])];
 }

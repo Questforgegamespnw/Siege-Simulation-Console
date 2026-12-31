@@ -35,6 +35,8 @@ export function buildPhaseBriefing({report,before,after,previousFeed=[],memory={
   for(const e of report.feed){
     const f=e.facts??{},p=destination(e),faction=side(e);
     switch(e.kind){
+      case 'shroud-arrow':if(f.marked)rank('shroud-mark',77,e,{topic:'shroud'});else rank('shroud-fire',65,e,{topic:'shroud'});break;
+      case 'wraith-leap':rank('wraith-leap',89,e,{topic:'infiltration'});break;
       case 'air-fly':if(p&&p.sectorId)rank('air-arrival',72,e,{topic:'flight'});break;
       case 'air-land':if(p&&p.sectorId)rank('air-landing',83,e,{topic:'flight'});break;
       case 'movement': {

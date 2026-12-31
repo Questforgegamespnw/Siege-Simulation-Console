@@ -34,6 +34,6 @@ export function resolveSiegePhase(state, orders, config, authorization) {
     delete unit.action;
   }
   return {state:next, movementEvents:moved.events.slice((state.events??[]).length), ...{
-    discovered:combat.discovered,exterior:combat.exterior,melee:combat.melee
+    discovered:combat.discovered,exterior:combat.exterior,melee:combat.melee,shroud:combat.shroud
   }};
 }

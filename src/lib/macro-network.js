@@ -13,7 +13,7 @@ export function zoneAnchors(state,zone,kind) {
   if(kind==='tunnel')return state.positions.filter(p=>p.sectorId===zone&&(p.zone==='muster'||p.id==='DB')).map(p=>p.id);
   return state.positions.filter(p=>p.sectorId===zone&&(p.zone==='inner'||(zone==='dawnstone'&&p.zone!=='muster'))).map(p=>p.id);
 }
-export function validateZoneDeparture(state,fortress,topology,unit,order) {
+export function validateZoneDeparture(state,fortress,topology,unit,order,routes) {
   const fromZone=zoneOf(state,unit.locationId),toZone=zoneOf(state,order.to);
   if(!fromZone||!toZone||!macroEdge(topology,fromZone,toZone,order.route))throw new Error('No matching macro connection');
   const origins=zoneAnchors(state,fromZone,order.route),destinations=zoneAnchors(state,toZone,order.route);
@@ -21,7 +21,7 @@ export function validateZoneDeparture(state,fortress,topology,unit,order) {
   if(!origins.includes(unit.locationId)) {
     // Local access to an entrance must be demonstrated; do not assume the whole zone is open.
     if(order.route==='tunnel'&&unit.locationId==='DB'){} else {
-      const possible=origins.some(id=>{try{localPath(state,fortress,unit,id);return true;}catch{return false;}});
+      const possible=origins.some(id=>{try{localPath(state,fortress,unit,id,{routes});return true;}catch{return false;}});
       if(!possible)throw new Error('Cannot reach departure entrance');
     }
   }

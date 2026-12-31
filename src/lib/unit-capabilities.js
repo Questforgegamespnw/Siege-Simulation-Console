@@ -4,7 +4,7 @@ import {isShroudArcher,isWraith} from './shroud.js';
 import {isFlier,isAirborne,surfacePosition} from './flight.js';
 // Ordinary command eligibility only. Special actions are deliberately not implied
 // by the ability to stage a unit on an existing exterior approach.
-const groundAssaultTypes=new Set(['swarmer','wraith','black-knight','chevron-commander']);
+const groundAssaultTypes=new Set(['swarmer','wraith','black-knight','chevron-commander','siege-beast']);
 export const canGroundAssault=u=>u.faction==='host'&&groundAssaultTypes.has(u.typeId);
 export const isSupportTeam=u=>u.typeId==='brazier-keeper'||u.occupancyClass==='support-team';
 // Single-entity is an occupancy abstraction, not literal headcount.
@@ -18,6 +18,6 @@ export const ordinaryCombatProfile=(u,config)=>{
 export function availableOrders(u,state){
  if(isAirborne(u))return ['hold-position','fly-to','land'];
  if(isFlier(u))return ['hold-position','deploy-sector','return-nexus','take-flight','fly-to',...(state?.positions.some(p=>p.id===u.locationId&&surfacePosition(p))?['capture-ground']:[])];
- if(u.faction==='host')return ['hold-position','deploy-sector','return-nexus',...(canGroundAssault(u)?['assault-sector']:[]),...(isShroudArcher(u)?['shroud-arrow']:[]),...(isWraith(u)?['wraith-leap']:[]),...(isBallista(u)?['ballista-barrage','equipment-condition']:[]),...(isBlackKnight(u)?['black-knight-vault']:[])];
+ if(u.faction==='host')return ['hold-position','deploy-sector','return-nexus',...(canGroundAssault(u)?['assault-sector']:[]),...(isShroudArcher(u)?['shroud-arrow']:[]),...(isWraith(u)?['wraith-leap']:[]),...(isBallista(u)?['ballista-barrage','equipment-condition']:[]),...(isBlackKnight(u)?['black-knight-vault']:[]),...(!isBallista(u)?['stage-gate']:[]),...(u.typeId==='siege-beast'?['batter-gate']:[])];
  return ['hold-position','reinforce','withdraw',...(!isSupportTeam(u)?['rotate']:[])];
 }

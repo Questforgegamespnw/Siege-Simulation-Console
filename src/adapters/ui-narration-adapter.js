@@ -35,6 +35,8 @@ export function buildPhaseBriefing({report,before,after,previousFeed=[],memory={
   for(const e of report.feed){
     const f=e.facts??{},p=destination(e),faction=side(e);
     switch(e.kind){
+      case 'gate-battered':rank('gate-battered',87,e,{p:null,sector:'gatehouse',refs:[],topic:'gate'});break;
+      case 'gate-breached':rank('gate-breached',110,e,{p:null,sector:'gatehouse',refs:[],topic:'gate'});break;
       case 'shroud-arrow':if(f.marked)rank('shroud-mark',77,e,{topic:'shroud'});else rank('shroud-fire',65,e,{topic:'shroud'});break;
       case 'ballista-barrage':rank('ballista-barrage',81,e,{topic:'siege-barrage'});break;
       case 'black-knight-vault':rank('black-knight-vault',90,e,{topic:'vault'});break;

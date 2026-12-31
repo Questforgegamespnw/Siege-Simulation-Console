@@ -432,6 +432,12 @@
       "kind": "interior-assault-entry",
       "bidirectional": true,
       "provisional": true
+    },
+    {
+      "from": "GHOP_2_APP",
+      "to": "GHIP_2",
+      "kind": "gate-breach",
+      "bidirectional": true
     }
   ],
   "innerAccessCandidates": [

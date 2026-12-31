@@ -1314,6 +1314,20 @@
       "typeId": "shroud-ballista",
       "locationId": "HN",
       "cohesion": 100
+    },
+    {
+      "id": "HO_SBE_01",
+      "faction": "host",
+      "typeId": "siege-beast",
+      "locationId": "HN",
+      "cohesion": 100
+    },
+    {
+      "id": "HO_SBE_02",
+      "faction": "host",
+      "typeId": "siege-beast",
+      "locationId": "HN",
+      "cohesion": 100
     }
   ],
   "status": "known-quantity roster staged in faction reserves; special unit quantities pending",

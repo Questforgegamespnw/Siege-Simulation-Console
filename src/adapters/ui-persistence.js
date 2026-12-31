@@ -1,3 +1,4 @@
+import {isSiegeBeast,gateSlotOwner} from '../lib/gate.js';
 import {canHeroIntervene,canHeroSuspend} from '../lib/hero-intervention.js';
 import {isBallista,validBoltAnchor} from '../lib/ballista.js';
 import {isWraith,validMark} from '../lib/shroud.js';
@@ -37,6 +38,11 @@ function compatibleFingerprint(sc,saved){
  const current={config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes};
  if(compatibleVariant(current,saved))return 'current';
  if(current.config.deployment.units.some(isBallista)&&compatibleVariant(withoutBallistaRoster(current),saved))return 'pre-ballista';
+ const legacy=structuredClone(current);
+ legacy.config.deployment.units=legacy.config.deployment.units.filter(u=>!isSiegeBeast(u));
+ for(const topology of [legacy.config.hostTopology,legacy.topology.host])topology.edges=topology.edges.filter(e=>e.kind!=='gate-breach');
+ if(compatibleVariant(legacy,saved))return 'pre-gate';
+ if(compatibleVariant(withoutBallistaRoster(legacy),saved))return 'pre-gate-ballista';
  return null;
 }
 function compatibleEarlierFingerprint(legacy,saved){
@@ -70,11 +76,15 @@ function validate(payload,sc){
   requireThat(s[k]===undefined||object(s[k]),'Invalid state.'+k);
  requireThat(s.standingOrders===undefined||Array.isArray(s.standingOrders),'Invalid standing orders');
  const initial=createInitialState(sc.config);
- if(compatibility==='pre-ballista'){
-  const oldIds=new Set(initial.units.filter(u=>!isBallista(u)).map(u=>u.id));
+ const missing=u=>(['pre-ballista','pre-gate-ballista'].includes(compatibility)&&isBallista(u))||(['pre-gate','pre-gate-ballista'].includes(compatibility)&&isSiegeBeast(u));
+ if(compatibility!=='current'){
+  const oldIds=new Set(initial.units.filter(u=>!missing(u)).map(u=>u.id));
   requireThat(s.units.length===oldIds.size&&s.units.every(u=>oldIds.delete(u.id)),'Invalid legacy unit identities');
-  s.units.push(...initial.units.filter(isBallista));
+  s.units.push(...initial.units.filter(missing));
  }
+ s.gateIntegrity??=initial.gateIntegrity;
+ requireThat(Number.isFinite(s.gateIntegrity)&&s.gateIntegrity>=0&&s.gateIntegrity<=100,'Invalid gate integrity');
+ requireThat(s.gateAttackerId===undefined||!!gateSlotOwner(s),'Invalid gate attack slot');
  requireThat(s.boltAnchors===undefined||(Array.isArray(s.boltAnchors)&&s.boltAnchors.every(a=>object(a)&&validBoltAnchor(s,a))&&new Set(s.boltAnchors.map(a=>a.positionId)).size===s.boltAnchors.length),'Invalid Ballista bolt anchors');
  for(const k of ['units','positions','hostNodes','sectors']){
   const ids=new Set(initial[k].map(x=>x.id));

@@ -1,0 +1,8 @@
+{
+  "sectorId": "gatehouse",
+  "approachId": "GHOP_2_APP",
+  "entryId": "GHIP_2",
+  "initialIntegrity": 100,
+  "damagePerPhase": 8,
+  "attackFrontage": 1
+}

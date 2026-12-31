@@ -1,8 +1,10 @@
+import {defaultGateRules} from '../config/rules.js';
 /** Runtime state is separate from immutable topology and deployment definitions. */
 export function createInitialState({ fortress, deployment, hostTopology }) {
   const initialControl = new Map((deployment.initialControl ?? []).map(item => [item.positionId, item]));
   return {
     phase: 0,
+    gateIntegrity: defaultGateRules.initialIntegrity,
     sectors: structuredClone(fortress.sectors),
     positions: fortress.positions.map(position => ({
       ...structuredClone(position),

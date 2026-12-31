@@ -1,3 +1,4 @@
+import {resolveGateDamage} from '../lib/gate.js';
 import {prepareHeroPhase,isHeroSuspended} from '../lib/hero-intervention.js';
 import {canonicalConfig} from '../config/rules.js';
 import {ORDER_PLAN_AUTHORIZATION} from './order-plan-authorization.js';
@@ -21,6 +22,7 @@ export function resolveSiegePhase(state, orders, config, authorization) {
   const moved = resolveMovementPhase(prepareHeroPhase(state), orders, config);
   const combat = resolveBattlefieldCombat(moved, config);
   const next = combat.state;
+  resolveGateDamage(moved,next);
   for(const unit of next.units)if(unit.cohesion<=0){delete unit.heroSuspended;delete unit.heroCPReductionPercent;}
   // Ownership changes only after simultaneous attrition, never on declaration.
   for (const unit of next.units) {

@@ -1,3 +1,4 @@
+import {gateBreached} from './gate.js';
 import {positionState,securedHostPosition} from './position-state.js';
 /** Pure, deterministic movement checks. No combat or attrition is resolved here. */
 export function adjacency(edges) {
@@ -15,7 +16,7 @@ export function adjacency(edges) {
 
 /** Host-controlled, uncontested chain from nexus. Exterior stages are Host-controlled by default. */
 export function reachableHostNodes(state, topology) {
-  const graph = adjacency(topology.edges);
+  const graph = adjacency(topology.edges.filter(e=>e.kind!=='gate-breach'||gateBreached(state)));
   const positions = new Map(state.positions.map(p => [p.id, p]));
   const exterior = new Set(topology.nodes.map(n => n.id));
   const traversable = id => {
@@ -34,7 +35,7 @@ export function reachableHostNodes(state, topology) {
 
 export function validateHostStep(state, topology, unit, destinationId) {
   if (unit.faction !== 'host') throw new Error('Host step requires Host unit');
-  const graph = adjacency(topology.edges);
+  const graph = adjacency(topology.edges.filter(e=>e.kind!=='gate-breach'||gateBreached(state)));
   if (!graph.get(unit.locationId)?.has(destinationId)) throw new Error('No physical Host access edge');
   const target = state.positions.find(p => p.id === destinationId);
   if (target && destinationId!==topology.nexusId && target.controller !== 'host') throw new Error('Enemy position requires explicit assault/claim');

@@ -1,3 +1,5 @@
+import {defaultGateRules as gateRules} from '../config/rules.js';
+import {gateBreached,gateSlotOwner,gateIntegrity,isSiegeBeast} from '../lib/gate.js';
 import {isHeroSuspended} from '../lib/hero-intervention.js';
 import {isBallista,canBarrage,canVault,activeBoltAnchors} from '../lib/ballista.js';
 import {activeMarks,validMark,isShroudArcher,isWraith,canFireShroudArrow} from '../lib/shroud.js';
@@ -23,6 +25,8 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
   next.events ??= [];
   next.pendingOrders ??= [];
   next.phase += 1;
+  delete next.gateStrikeId;
+  if(!gateSlotOwner(next))delete next.gateAttackerId;
   const positions = new Map(next.positions.map(p => [p.id, p]));
   const units = new Map(next.units.map(u => [u.id, u]));
   const moved = new Set();
@@ -118,7 +122,16 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     if(isBallista(unit)&&(!['ballista-barrage','host-step'].includes(order.kind)||(order.kind==='host-step'&&!next.hostNodes.some(n=>n.id===order.to&&['approach','host-reserve'].includes(n.kind)))))throw Error('Equipment can only stage, return or barrage');
     if (unit.cohesion<=0 && (order.kind.startsWith('air-')||isFlier(unit))) throw Error('Flight requires surviving unit');
     if (isAirborne(unit)&&!['air-fly','air-land'].includes(order.kind)) throw Error('Airborne unit must land before ground action');
-    if(order.kind==='ballista-barrage'){
+    if(order.kind==='batter-gate'){
+      if(!isSiegeBeast(unit)||unit.locationId!==gateRules.approachId||order.to!==gateRules.approachId||gateIntegrity(next)<=0||!positions.has(gateRules.entryId))throw Error('Gate attack requires surviving Siege Beast at gate approach and intact gate');
+      if(next.gateStrikeId||next.gateAttackerId&&next.gateAttackerId!==unit.id)throw Error('Gate attack frontage occupied');
+      next.gateAttackerId=unit.id;next.gateStrikeId=unit.id;
+    }else if(order.kind==='gate-entry'){
+      if(unit.faction!=='host'||!gateBreached(next)||unit.locationId!==gateRules.approachId||order.to!==gateRules.entryId||!hostTopology.edges.some(e=>e.kind==='gate-breach'&&e.from===unit.locationId&&e.to===order.to))throw Error('Gate entry requires breached gate and mapped access');
+      if(!single(unit)&&next.units.filter(u=>occupiedFrontage(u)&&u.locationId===order.to).length>=frontage)throw Error('Gate entry frontage limit');
+      transfer(unit,order.to);
+      next.events.push({phase:next.phase,kind:'interior-assault-contact',unitId:unit.id,positionId:order.to});
+    }else if(order.kind==='ballista-barrage'){
       if(!canBarrage(next,unit,order.to))throw Error('Ballista barrage requires a surviving battery staged in the target outer position sector');
       next.ballistaShots.push({unitId:unit.id,positionId:order.to});
     }else if(order.kind==='black-knight-vault'){

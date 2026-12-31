@@ -1,3 +1,4 @@
+import {gateBreached} from '../lib/gate.js';
 import {canGroundAssault,ordinaryCombatProfile} from '../lib/unit-capabilities.js';
 import {localNetwork,positionOccupancy} from '../lib/local-network.js';
 import {securedHostPosition} from '../lib/position-state.js';
@@ -113,13 +114,15 @@ export function planSectorAssault(state,config,standing,eligible,{accept,accepte
    if(!approaches.length){block(u,'no-exterior-access');continue;}
    const dispatched=accepted.filter(o=>unitById.get(o.unitId)?.locationId===nexus&&o.kind==='host-step').length;
    if(dispatched>=3)continue; // waiting in reserve, not an obstruction
-   if(!tryOrders(u,byLaneLoad(approaches).map(to=>order(u,'host-step',to))))block(u,lastReason()??'no-route-candidate');
+   const gateApproach=sector==='gatehouse'&&gateBreached(state)?topology.edges.find(e=>e.kind==='gate-breach')?.from:null;
+   const lanes=byLaneLoad(approaches);if(gateApproach&&lanes.includes(gateApproach))lanes.sort((a,b)=>Number(b===gateApproach)-Number(a===gateApproach));
+   if(!tryOrders(u,lanes.map(to=>order(u,'host-step',to))))block(u,lastReason()??'no-route-candidate');
   }else if(node&&node.sectorId!==sector){
    if(!approaches.length){block(u,'no-exterior-access');continue;}
    const reverse=topology.edges.filter(e=>e.to===from&&e.bidirectional&&['climb','exterior-approach'].includes(e.kind)).map(e=>order(u,'host-step',e.from));
    if(!tryOrders(u,reverse))block(u,reverse.length?(lastReason()??'no-route-candidate'):'no-route-candidate');
   }else if(node?.kind==='approach'){
-   const choices=edges(from,'climb').map(e=>order(u,'host-step',e.to));
+   const choices=[...edges(from,'gate-breach').filter(()=>gateBreached(state)).map(e=>order(u,'gate-entry',e.to)),...edges(from,'climb').map(e=>order(u,'host-step',e.to))];
    // Full staging lane is expected queue behavior; non-capacity rejection
    // is an actual obstruction and must explain why the advance stalled.
    if(!tryOrders(u,choices)&&(!choices.length||!['frontage-full','destination-at-capacity'].includes(lastReason())))block(u,choices.length?(lastReason()??'movement-rejected'):'no-route-candidate');

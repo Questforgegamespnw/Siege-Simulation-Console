@@ -1,6 +1,8 @@
 {
   "version": 1,
   "passages": {
+    "gate-battered": ["A tremendous impact shakes the Gatehouse as a Siege Beast pounds against the gate. The structure groans under the assault.", "The Siege Beast hammers the gate again. The sound of straining timber and stone carries across the defenses."],
+    "gate-breached": ["The gate gives way under the Siege Beast's assault. The passage into the Gatehouse stands open, and the fight for the inner defenses remains.", "With a resounding crash, the gate collapses. The Host now has a path into the Gatehouse's inner defenses."],
     "ballista-barrage": ["Massive bolts slam into {positions}. Shroud seeps from their anchors, obscuring the advancing Host.", "The ballistae thunder. Dark haze spills from bolts embedded at {positions}."],
     "black-knight-vault": ["A Black Knight bounds up the embedded bolts and crests the defenses at {positions}.", "Black-armored figures use the lodged bolts as footholds, vaulting onto {positions}."],
     "shroud-mark": ["A dark arrow finds a defender at {positions}; a clinging patch of Shroud remains where it struck.", "A bolt of shadow strikes at {positions}. The darkness lingers around the wounded formation."],

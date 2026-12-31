@@ -13,6 +13,7 @@ const reasons=Object.freeze({
   'formation-slot-reserved':'The requested slot is reserved by another active formation. The exact order remains active.',
   'formation-line-full':'No free Coalition-held slot on the assigned defensive line. The company will wait or stage at the muster, engaging enemies there if necessary.',
   'formation-route-wait':'Waiting for a legal route or available staging capacity to the reserved formation slot.',
+  'gate-frontage-occupied':'The single gate demolition slot remains occupied; the reserve beast waits.',
   'hero-engaged':'Company is engaged by heroes; its standing order is paused until the GM releases it.',
   'bolt-anchor-required':'Black Knight is waiting for a bolt anchor from the previous phase.',
   'vault-approach-required':'Stage the Black Knight at an approach or climb in the target sector first.',
@@ -75,6 +76,8 @@ export function buildPhaseFeed(report,before,after){
     const path=()=>positionLabel(e.from)+' → '+positionLabel(e.to);
     const target=()=>positionLabel(e.positionId??e.to??list(e.path).at(-1));
     switch(e.kind){
+      case 'gate-battered':case 'gate-breached':
+        add({...base,category:'combat',priority:'attention',title:e.kind==='gate-breached'?'Gatehouse gate breached':'Siege Beast batters gate',detail:'Gate integrity '+num(e.before)+'% → '+num(e.after)+'%'+(e.kind==='gate-breached'?' · Mapped inner entry opens next phase; no automatic capture.':'')});break;
       case 'hero-cohesion-adjusted':
         add({...base,category:'combat',priority:'attention',title:'Heroic intervention · '+who,detail:'GM-adjudicated cohesion '+num(e.before)+'% → '+num(e.after)+'% before siege calculations.'});break;
       case 'hero-cp-reduced':

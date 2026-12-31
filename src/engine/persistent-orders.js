@@ -1,3 +1,5 @@
+import {defaultGateRules as gateRules} from '../config/rules.js';
+import {gateExists,gateIntegrity,gateSlotOwner,isSiegeBeast} from '../lib/gate.js';
 import {prepareHeroPhase,isHeroSuspended} from '../lib/hero-intervention.js';
 import {ballistaVerbs,isBallista,isBlackKnight,outerTarget,canBarrage,canVault,activeBoltAnchors} from '../lib/ballista.js';
 import {shroudVerbs,isShroudArcher,isWraith,activeMarks,canFireShroudArrow} from '../lib/shroud.js';
@@ -14,7 +16,7 @@ import {positionState} from '../lib/position-state.js';
 import {routeCandidates} from './standing-route-planner.js';
 
 // Commands express intent. Only the movement resolver can authorize an action.
-const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate',...airVerbs,...shroudVerbs,...ballistaVerbs]);
+const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate','batter-gate','stage-gate',...airVerbs,...shroudVerbs,...ballistaVerbs]);
 const company=(s,id)=>s.units.find(u=>u.id===id);
 // Translate authoritative resolver failures into stable, actionable diagnostics.
 function movementRejection(error){
@@ -34,6 +36,7 @@ function detach(next,ids){
     return remaining;
   }).filter(o=>o.unitIds.length);
   for(const id of ids)delete next.companyOverrides?.[id];
+  if(!gateSlotOwner(next))delete next.gateAttackerId;
 }
 /** Newest explicit command wins per company. `replace` remains accepted for older callers. */
 export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs,deploymentMode},options={}){
@@ -44,6 +47,8 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
   for(const unitId of unitIds){
     const u=company(next,unitId);
     if(!u||u.faction!==faction)throw Error(`Order company/faction mismatch: ${unitId}`);
+    if(verb==='batter-gate'&&!isSiegeBeast(u))throw Error('Gate attack requires Siege Beast');
+    if(verb==='stage-gate'&&(u.faction!=='host'||isBallista(u)||isFlier(u)))throw Error('Gate staging requires grounded Host combat unit');
     if(verb==='ballista-barrage'&&!isBallista(u))throw Error('Barrage requires Ballista battery');
     if(verb==='black-knight-vault'&&!isBlackKnight(u))throw Error('Vault requires Black Knight');
     if(verb==='shroud-arrow'&&!isShroudArcher(u))throw Error('Shroud arrow requires Shroud Archer');
@@ -53,6 +58,7 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
     if(isAirborne(u)&&!['hold-position','fly-to','land'].includes(verb))throw Error('Airborne unit must land before ground action');
     if(isAssaultVerb(verb)&&!canGroundAssault(u))throw Error('Unit cannot execute ordinary ground assault');
   }
+  if(['batter-gate','stage-gate'].includes(verb)){if(!gateExists(next))throw Error('Gate approach not mapped');targetId=gateRules.approachId;}
   if(ballistaVerbs.has(verb)&&!outerTarget(next,targetId))throw Error('Barrage/vault requires outer defensive position');
   if(verb==='shroud-arrow'&&!(company(next,targetId)?.faction==='coalition'&&company(next,targetId)?.cohesion>0))throw Error('Living Coalition target required');
   if(verb==='wraith-leap'&&!next.positions.some(p=>p.id===targetId&&surfacePosition(p)))throw Error('Valid surface leap target required');
@@ -85,7 +91,7 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
   next.standingOrders.push({id,faction,unitIds:[...unitIds],verb,targetId,pairs:structuredClone(pairs??[]),anchors,routeVisited:{},status:'active',sequence:next.commandSequence,...(deploymentMode==='formation'?{deploymentMode,formationTargets:{}}:{})});
   return next;
 }
-export function cancelStandingOrder(state,id){const next=structuredClone(state);next.standingOrders=(next.standingOrders??[]).filter(o=>o.id!==id);return next;}
+export function cancelStandingOrder(state,id){const next=structuredClone(state);next.standingOrders=(next.standingOrders??[]).filter(o=>o.id!==id);if(!gateSlotOwner(next))delete next.gateAttackerId;return next;}
 /** A new individual instruction supersedes the company's previous batch assignment. */
 export function setCompanyOverride(state,unitId,order){
   if(!company(state,unitId))throw Error('Unknown company');
@@ -118,6 +124,22 @@ export function planPersistentOrders(state,config){
     const eligible=available.filter(id=>!isHeroSuspended(company(state,id)));
     if(standing.verb==='hold-position'){
       for(const id of eligible)if(company(state,id).locationId!==standing.anchors[id])blocked.push({unitId:id,reason:'hold-anchor-displaced'});
+    }else if(['batter-gate','stage-gate'].includes(standing.verb)){
+      for(const id of eligible){
+        const u=company(state,id),nexus=config.hostTopology.nexusId;
+        if(standing.verb==='batter-gate'&&gateIntegrity(state)===0)continue;
+        if(u.locationId===gateRules.approachId){
+          if(standing.verb==='stage-gate')continue;
+          if((gateSlotOwner(state)&&gateSlotOwner(state).id!==id)||accepted.some(o=>o.kind==='batter-gate')){blocked.push({unitId:id,reason:'gate-frontage-occupied'});continue;}
+          if(!accept({kind:'batter-gate',unitId:id,to:gateRules.approachId}))blocked.push({unitId:id,reason:lastRejection??'movement-rejected'});
+        }else if(u.locationId===nexus){
+          if(accepted.filter(o=>o.kind==='host-step'&&company(state,o.unitId)?.locationId===nexus).length>=3)continue;
+          if(!accept({kind:'host-step',unitId:id,to:gateRules.approachId}))blocked.push({unitId:id,reason:lastRejection??'movement-rejected'});
+        }else{
+          const reverse=config.hostTopology.edges.filter(e=>e.to===u.locationId&&e.bidirectional&&['climb','exterior-approach'].includes(e.kind));
+          if(!reverse.some(e=>accept({kind:'host-step',unitId:id,to:e.from})))blocked.push({unitId:id,reason:'exterior-return-unavailable'});
+        }
+      }
     }else if(ballistaVerbs.has(standing.verb)){
       for(const id of eligible){
         const u=company(state,id),to=standing.targetId;
@@ -226,6 +248,8 @@ export function resolveOrderedSiegePhase(state,config){
       if(!visited.includes(event.fromZone))standing.routeVisited[event.unitId]=[...visited,event.fromZone];
     }
     if(standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0)){standing.status='exhausted';continue;}
+    if(standing.verb==='batter-gate'&&gateIntegrity(result.state)===0)standing.status='fulfilled';
+    if(standing.verb==='stage-gate'&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===gateRules.approachId))standing.status='fulfilled';
     if(standing.verb==='black-knight-vault'&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===standing.targetId))standing.status='fulfilled';
     if(standing.verb==='wraith-leap'&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===standing.targetId))standing.status='fulfilled';
     if(standing.verb==='shroud-arrow'&&company(result.state,standing.targetId)?.cohesion<=0)standing.status='fulfilled';

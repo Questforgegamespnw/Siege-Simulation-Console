@@ -3,3 +3,31 @@
 [hidden]{display:none!important}
 /* Keep the selected sector's actual occupants above the fold. */
 .sector-tile{padding:6px 8px;gap:3px}.sector-tile small{font-size:10px}.sector-tile .counts span{padding:2px 5px}.detail-title{padding:7px 10px}.board .panel-head{padding:8px 12px}.host details .contents,.coalition details .contents{max-height:220px;overflow:auto;scrollbar-width:thin}.narrative .narration-row{padding:6px 12px}.sector-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.unit{min-height:38px;padding:4px 7px}.detail .position{padding:5px 3px}
+
+/* 0.2D reporting layer — same command-console layout, readable event stream. */
+.phase-digest{display:flex;flex-wrap:wrap;gap:5px 12px;padding:6px 12px;color:var(--muted);font-size:11px;border-bottom:1px solid #37434b}
+.event-row{padding:7px 11px;border-bottom:1px solid #37434b;border-left:3px solid transparent;overflow-wrap:anywhere}
+.event-row.attention{border-left-color:#d3b67c;background:#252d32}
+.event-meta{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;color:var(--muted);font-size:10px;margin-bottom:3px}
+.event-category{color:#d3b67c;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.event-row b{font-size:12px;color:var(--text)}
+.event-row p{font-size:12px;color:#c0cbd2;margin:3px 0}
+.event-row details{margin:5px 0 0}.event-row pre{margin:0;padding:7px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:var(--muted)}
+.event-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-bottom:8px}
+.event-filters label{display:grid;gap:4px;color:var(--muted);font-size:11px}
+.event-filters .event-search{grid-column:1/-1}
+.event-filters select,.event-filters input,.event-log-tools input:not([type=checkbox]){min-width:0;background:#27333d;color:var(--text);border:1px solid #52616a;padding:6px;border-radius:3px}
+.event-log-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;color:var(--muted);font-size:11px;border-bottom:1px solid #37434b}
+.event-log-tools span:first-child{margin-right:auto}
+
+/* 0.2E — read-aloud and GM-only context remain visually distinct. */
+.brief-card{padding:8px 11px;border-bottom:1px solid #37434b;border-left:3px solid #b99963;background:#222b32}
+.brief-card.acknowledged{border-left-color:#5d7666;background:#1c252c}
+.brief-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.brief-card-head label{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.brief-card-head b{color:#d3b67c}.brief-card-head input{accent-color:var(--gold)}
+.brief-card .brief-text{font-size:13px;line-height:1.5;color:var(--text);margin:5px 0 2px}
+.brief-card.acknowledged .brief-text{color:var(--muted)}
+.brief-alt{font-size:11px;padding:3px 6px}.brief-heading{margin:12px 0 4px}
+.brief-context{margin-top:7px;padding:6px 8px;border:1px solid #52616a;color:var(--muted);font-size:11px;border-radius:4px}
+.brief-context p{margin-top:4px;line-height:1.4}

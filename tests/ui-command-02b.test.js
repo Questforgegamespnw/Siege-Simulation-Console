@@ -33,6 +33,6 @@ test('HTTP command registration, refresh, replacement, cancellation and validati
  let r=await send(issue('host',h,'assault-east-wall'));assert.equal(r.status,200);let v=await r.json();assert.equal(v.phase,0);assert.deepEqual(v.standingOrders,(await read()).standingOrders);
  r=await send(issue('host',[h[0]],'hold-position'));assert.equal(r.status,200);v=await r.json();assert.equal(v.standingOrders.length,2);const snapshot=structuredClone(scenario.state);
  assert.equal((await send(issue('host',[h[0]],'assault-east-wall','west-wall'))).status,400);assert.equal((await send(issue('host',[h[0]],'hold-position'),{Origin:'https://other.example'})).status,403);assert.equal((await fetch(base+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:'{'})).status,400);assert.deepEqual(scenario.state,snapshot);
- assert.equal((await send({action:'cancel',id:v.standingOrders[1].id})).status,200);assert.deepEqual((await read()).standingOrders[0].unitIds,h.slice(1));assert.equal((await fetch(base+'/api/phase/resolve',{method:'POST'})).status,405);assert.deepEqual(physical(scenario.state),physical(before));
+ assert.equal((await send({action:'cancel',id:v.standingOrders[1].id})).status,200);assert.deepEqual((await read()).standingOrders[0].unitIds,h.slice(1));assert.equal((await fetch(base+'/api/phase/resolve',{method:'POST'})).status,415);assert.deepEqual(physical(scenario.state),physical(before));
  }finally{await new Promise(r=>server.close(r));}
 });

@@ -6,15 +6,24 @@ try {
 let [S,T]=await Promise.all([load('/api/state'),load('/api/topology')]);
 const sectors=['west-wall','gatehouse','east-wall','residential','dawnstone','deep-barracks'];
 const names=Object.fromEntries(S.sectors.map(s=>[s.id,s.label]));
-const positions=S.positions;
+let positions=S.positions;
 const hostNodeIds=new Set((T.host.nodes??T.host.hostNodes??[]).map(n=>n.id));
 const labels={'swarmer':'Swarmers','harpy':'Harpies','wraith':'Wraiths','black-knight':'Black Knights','archer':'Archers','men-at-arms':'Men-at-Arms','spearman':'Spearmen','brazier-keeper':'Brazier Keepers','chevron-commander':'Chevron Commander','dragon':'Dragon','thurible-priest':'Thurible Priest','shroud-archer':'Shroud Archers'};
-const units=S.units.map(u=>({...u,f:u.faction,loc:u.locationId,type:labels[u.typeId]||u.typeId,coh:u.cohesion}));
+const readUnits=()=>S.units.map(u=>({...u,f:u.faction,loc:u.locationId,type:labels[u.typeId]||u.typeId,coh:u.cohesion}));
 const orderLabels={'hold-position':'Hold','assault-east-wall':'Assault','reinforce':'Reinforce','withdraw':'Withdraw','rotate':'Rotate'};
-const readOrders=()=>S.standingOrders.map(o=>({id:o.id,f:o.faction,type:orderLabels[o.verb]||o.verb,ids:o.unitIds,target:o.targetId??(o.verb==='rotate'?'Exchange positions':'Current positions'),state:o.status}));
-let orders=readOrders(),busy=false;
-const logs=S.events.map(e=>JSON.stringify(e));const brief=[];let ack=new Set(),selected=new Set(),anchor=null,active='east-wall',expanded=new Set(['zone:east-wall:outer','pool:host:Swarmers','pool:coalition:Archers']);
-$('phase').textContent=String(S.phase).padStart(2,'0');
+const readOrders=()=>S.standingOrders.map(o=>{
+ const blocks=(S.blockageDetails??[]).filter(b=>b.orderId===o.id);
+ return {id:o.id,f:o.faction,type:orderLabels[o.verb]||o.verb,ids:o.unitIds,target:o.targetId??(o.verb==='rotate'?'Exchange positions':'Current positions'),state:o.status,
+ reason:blocks.length?blocks.length+' blockage'+(blocks.length===1?'':'s')+' · '+[...new Set(blocks.map(b=>b.reason))].join(', '):'',
+ blockageText:blocks.map(b=>b.unitId+': '+b.explanation+' ['+b.reason+']').join('; ')};
+});
+let units=readUnits(),orders=readOrders(),busy=false;
+let logs=S.eventFeed??[];let briefingPrefs={key:null,ack:[],variants:{}};let selected=new Set(),anchor=null,active='east-wall',expanded=new Set(['zone:east-wall:outer','pool:host:Swarmers','pool:coalition:Archers']);
+function updateState(result){
+ S=result;positions=S.positions;units=readUnits();orders=readOrders();logs=S.eventFeed??[];cond=readConditions();
+ selected=new Set([...selected].filter(id=>unit(id)?.coh>0));if(!selected.has(anchor))anchor=null;
+ render();
+}
 async function submitCommand(command){
  if(busy)return;busy=true;
  const buttons=[...$('modalBody').querySelectorAll('button,select')];buttons.forEach(b=>b.disabled=true);
@@ -22,7 +31,7 @@ async function submitCommand(command){
  try{
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)});
   const result=await r.json();if(!r.ok)throw Error(result.error||'Command rejected');
-  S=result;orders=readOrders();render();$('modal').close();status('Assignment updated · Phase '+S.phase+' unchanged');
+  updateState(result);$('modal').close();status('Assignment updated · Phase '+S.phase+' unchanged');
  }catch(e){$('commandError').textContent=e.message+' · Refresh state if connection was interrupted.';}
  finally{busy=false;buttons.forEach(b=>b.disabled=false);$('closeModal').disabled=false;}
 }
@@ -33,7 +42,7 @@ function issue(){
  if(faction==='host'&&us.every(u=>u.typeId==='swarmer'))choices.push('assault-east-wall');
  if(faction==='coalition'){choices.push('reinforce','withdraw');if(ids.length===2)choices.push('rotate');}
  const replaced=ids.filter(id=>orderFor(id)).length;
- modal('Issue '+faction+' order',`<form id="commandForm" class="form-grid"><p>${esc(ids.join(', '))}</p><label>Order<select id="verb">${choices.map(v=>`<option value="${v}">${orderLabels[v]}${v==='assault-east-wall'?' · East Wall':''}</option>`).join('')}</select></label><div id="targetFields"></div><div class="notice">${replaced?replaced+' selected companies have assignments that this command will replace. ':''}Registers intent only. Movement and combat remain disabled until v0.2C.</div><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button type="submit" class="primary">Register order</button></div></form>`);
+ modal('Issue '+faction+' order',`<form id="commandForm" class="form-grid"><p>${esc(ids.join(', '))}</p><label>Order<select id="verb">${choices.map(v=>`<option value="${v}">${orderLabels[v]}${v==='assault-east-wall'?' · East Wall':''}</option>`).join('')}</select></label><div id="targetFields"></div><div class="notice">${replaced?replaced+' selected companies have assignments that this command will replace. ':''}Registers intent only. The engine executes legal moves and combat on Resolve phase.</div><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button type="submit" class="primary">Register order</button></div></form>`);
  function targetFields(){const v=$('verb').value;if(v==='reinforce'||v==='withdraw'){
  const ps=positions.filter(p=>!hostNodeIds.has(p.id));
  $('targetFields').innerHTML=`<label>Destination position<select id="target" required><option value="">Choose a position</option>${ps.map(p=>`<option value="${esc(p.id)}">${esc(names[p.sectorId]||p.sectorId)} · ${esc(p.id)} · ${esc(p.label)}</option>`).join('')}</select></label><small>Destinations are not guaranteed reachable. The phase planner will evaluate legality.</small>`;
@@ -41,28 +50,169 @@ function issue(){
  $('verb').onchange=targetFields;targetFields();
  $('commandForm').onsubmit=e=>{e.preventDefault();submitCommand({action:'issue',faction,unitIds:ids,verb:$('verb').value,targetId:$('target')?.value});};
 }
-function inspectOrder(id){const o=orders.find(o=>String(o.id)===String(id));if(!o||busy)return;modal('Assignment',`<p>${esc(o.type)} · ${esc(o.target)} · ${esc(o.state)}</p><p>${esc(o.ids.join(', '))}</p><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button id="replaceOrder">Select companies / replace</button><button id="cancelOrder">Cancel assignment</button></div>`);$('replaceOrder').onclick=()=>{selected=new Set(o.ids);anchor=null;render();issue()};$('cancelOrder').onclick=()=>submitCommand({action:'cancel',id:o.id});}
-function summary(){modal('Phase '+S.phase+' · Current state','<p>No phase has been resolved by this dashboard. Active assignments: '+orders.filter(o=>o.state==='active').length+'. Phase resolution arrives in v0.2C.</p>')}
-function showBrief(){modal('Narrative briefing','<p>No phase narration is available. Dynamic narration arrives in v0.2E.</p>')}
+function inspectOrder(id){const o=orders.find(o=>String(o.id)===String(id));if(!o||busy)return;modal('Assignment',`<p>${esc(o.type)} · ${esc(o.target)} · ${esc(o.state)}</p><p>${esc(o.blockageText??'')}</p><p>${esc(o.ids.join(', '))}</p><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button id="replaceOrder">Select companies / replace</button><button id="cancelOrder">Cancel assignment</button></div>`);$('replaceOrder').onclick=()=>{selected=new Set(o.ids.filter(id=>unit(id)?.coh>0));anchor=null;render();issue()};$('cancelOrder').onclick=()=>submitCommand({action:'cancel',id:o.id});}
+function summary(){
+ const p=S.lastPhase;if(!p){modal('Phase '+S.phase+' · Current state','<p>No phase has been resolved yet.</p>');return;}
+ const section=(name,rows)=>`<h3>${name}</h3>${rows.length?rows.map(x=>`<div class="log-row">${esc(x)}</div>`).join(''):'<p class="empty">None</p>'}`;
+ modal('Phase '+p.phase+' · Resolution summary',
+ `<div class="metrics"><div class="metric"><strong>${p.movement.length}</strong>Companies moved</div><div class="metric"><strong>${p.cohesion.length}</strong>Cohesion changes</div><div class="metric"><strong>${p.blockages.length}</strong>Blocked commands</div></div>`+
+ section('Movement',p.movement.map(m=>m.unitId+' · '+m.from+' → '+m.to))+
+ section('Cohesion',p.cohesion.map(c=>c.unitId+' · '+c.before+'% → '+c.after+'%'))+
+ section('Control changes',p.positions.map(c=>c.id+' · '+(c.previousOwner??'Unassigned')+' → '+(c.owner??'Unassigned')+(c.contested?' · Contested':c.previousContested?' · Contest cleared':'')+(c.controlChallenge?' · Control challenge':c.previousControlChallenge?' · Challenge cleared':'')))+
+ section('Melee',p.melee.map(m=>m.clusterId+' · Coalition '+m.coalitionCP+' CP / Host '+m.hostCP+' CP'))+
+ section('Exterior fire',p.exterior.map(m=>m.sectorId+' · Ranged '+m.rangedCP+' CP / exposed '+m.exposedMass+' CP'))+
+ section('Order outcomes',p.orders.map(o=>o.verb+' · '+o.status+' · '+o.unitIds.join(', ')))+
+ section('Blocked commands',p.blockages.map(b=>b.unitId+' · '+(b.explanation??b.reason)+' ['+b.reason+']'))+
+ '<div class="dialog-actions"><button id="phaseLog">Phase events</button><button id="phaseBrief">Narrative briefing</button><button id="doneSummary" class="primary">Return to battlefield</button></div>');
+ $('phaseLog').onclick=()=>showLog(p.phase);$('phaseBrief').onclick=showBrief;
+ $('doneSummary').onclick=()=>$('modal').close();
+}
+function confirmPhase(){
+ if(busy)return;
+ const expectedPhase=S.phase;
+ modal('Resolve phase '+(expectedPhase+1),`<p>${orders.filter(o=>o.state==='active').length} active assignments. The engine will execute one siege phase, including existing transit and combat.</p><p class="notice">The running server checkpoints successful phases automatically when storage is enabled. Save / Load provides manual checkpoints and previous-state recovery.</p><p id="phaseError" role="alert"></p><div class="dialog-actions"><button id="confirmResolve" class="primary">Resolve one phase</button></div>`);
+ $('confirmResolve').onclick=async()=>{
+  if(busy)return;busy=true;$('confirmResolve').disabled=true;$('closeModal').disabled=true;$('resolve').disabled=true;status('Resolving phase '+(expectedPhase+1)+'…');
+  try{
+   const r=await fetch('/api/phase/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expectedPhase})});
+   const result=await r.json();if(!r.ok)throw Error(result.error||'Resolution rejected');
+   updateState(result);summary();status('Phase '+S.phase+' resolved · authoritative state updated');
+  }catch(e){$('phaseError').textContent=e.message+' · Close and refresh state before retrying.';status('Phase request failed');}
+  finally{busy=false;$('closeModal').disabled=false;$('resolve').disabled=false;}
+ };
+}
+// The server owns all snapshots; the browser never reconstructs engine state.
+async function showSaves(){
+ if(busy)return;busy=true;
+ modal('Session checkpoints','<p>Reading checkpoint directory…</p>');
+ $('closeModal').disabled=true;
+ try{renderSaves(await load('/api/saves'));}
+ catch(e){modal('Session checkpoints', '<p role="alert">'+esc(e.message)+'</p>');}
+ finally{busy=false;$('closeModal').disabled=false;}
+}
+function renderSaves(info){
+ if(!info.enabled){modal('Session checkpoints','<p>Storage is disabled on this server. Start with npm start to enable recovery.</p>');return;}
+ const labels={current:'Automatic recovery',previous:'Previous recovery',manual:'Manual checkpoint'};
+ const detail=slot=>slot.status==='ready'?'Phase '+slot.phase+' · '+new Date(slot.savedAt).toLocaleString():slot.status==='missing'?'Not yet saved':'Unavailable · '+slot.error;
+ modal('Session checkpoints', '<p class="notice">Orders and resolved phases are saved automatically. A manual checkpoint is independent of automatic recovery.</p>'+
+ Object.entries(labels).map(([key,label])=>'<div class="log-row"><strong>'+label+'</strong><p>'+esc(detail(info.slots[key]))+'</p></div>').join('')+
+ '<p id="saveError" role="alert"></p><div class="dialog-actions"><button id="saveManual" class="primary">Save manual checkpoint</button><button id="loadManual" '+(info.slots.manual.status==='ready'?'':'disabled')+'>Restore manual</button><button id="loadPrevious" '+(info.slots.previous.status==='ready'?'':'disabled')+'>Restore previous</button><button id="newSiege">Start fresh siege</button></div>');
+ $('saveManual').onclick=()=>checkpointAction(info,'manual',true);
+ $('loadManual').onclick=()=>checkpointAction(info,'manual',false);
+ $('loadPrevious').onclick=()=>checkpointAction(info,'previous',false);
+ $('newSiege').onclick=()=>checkpointAction(info,'new',false);
+}
+async function checkpointAction(info,slot,saving){
+ if(busy)return;
+ if(saving&&info.slots.manual.status!=='missing'&&!window.confirm('Replace the existing manual checkpoint?'))return;
+ if(!saving&&!window.confirm(slot==='new'?'Start a fresh siege at phase 0? The current state becomes previous recovery. Your manual checkpoint stays intact.':'Restore this checkpoint? The current state becomes previous recovery. Your manual checkpoint stays intact.'))return;
+ busy=true;const buttons=[...$('modalBody').querySelectorAll('button')], prior=buttons.map(b=>b.disabled);
+ buttons.forEach(b=>b.disabled=true);$('closeModal').disabled=true;
+ try{
+  const r=await fetch(saving?'/api/save':'/api/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot,revision:info.revision})});
+  const result=await r.json();if(!r.ok)throw Error(result.error||'Checkpoint request failed');
+  if(saving){renderSaves(result);status('Manual checkpoint saved · Phase '+S.phase);}
+  else{selected.clear();anchor=null;briefingPrefs={key:null,ack:[],variants:{}};try{sessionStorage.removeItem('hud-briefing-v1');}catch{}updateState(result);$('modal').close();status((slot==='new'?'Fresh siege started':'Checkpoint restored')+' · Phase '+S.phase);}
+ }catch(e){$('saveError').textContent=e.message+' · Close and reopen Save / Load to refresh checkpoint status.';}
+ finally{busy=false;buttons.forEach((b,i)=>b.disabled=prior[i]);$('closeModal').disabled=false;}
+}
+function showBrief(){
+ const p=S.lastPhase,b=p?.briefing;
+ if(!p){modal('Narrative briefing','<p>No phase has been resolved yet.</p>');return;}
+ syncBriefingPrefs();
+ const scroll=$('modalBody').scrollTop;
+ const primary=(b?.entries??[]).filter(e=>b.primaryIds.includes(e.id)),extras=(b?.entries??[]).filter(e=>!b.primaryIds.includes(e.id));
+ modal('Phase '+p.phase+' · Narrative briefing',`<div class="event-log-tools"><span>${briefingPrefs.ack.length} / ${b?.entries.length??0} acknowledged</span><label><input type="checkbox" id="briefContext" ${$('context').checked?'checked':''}> GM mechanical context</label><button id="briefEvents">Phase events</button></div>`+
+ (primary.length?'<h3 class="brief-heading">Suggested read-aloud</h3>'+primary.map(e=>briefCard(e,true)).join(''):'<p class="empty">No new narration-worthy developments were recorded. Review phase events for mechanical details.</p>')+
+ (extras.length?'<h3 class="brief-heading">Additional eligible descriptions</h3>'+extras.map(e=>briefCard(e,true)).join(''):'')+
+ '<div class="dialog-actions"><button id="closeBrief" class="primary">Return to battlefield</button></div>');
+ $('briefContext').onchange=()=>{$('context').checked=$('briefContext').checked;render();showBrief();};
+ $('briefEvents').onclick=()=>showLog(p.phase);
+ $('closeBrief').onclick=()=>$('modal').close();$('modalBody').scrollTop=scroll;
+}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const unit=id=>units.find(u=>u.id===id), orderFor=id=>orders.find(o=>o.state==='active'&&o.ids.includes(id)), sectorOf=u=>positions.find(p=>p.id===u.loc)?.sectorId; const status=s=>$('status').textContent=s;
-function unitHTML(u){let o=orderFor(u.id);return `<button class="unit ${u.f==='host'?'h':'c'} ${selected.has(u.id)?'selected':''}" data-unit="${u.id}" aria-pressed="${selected.has(u.id)}" title="${esc(u.type+' · '+u.loc+' · Base CP: '+(u.baseCP??'TBD')+' · Nominal size: '+(u.nominalSize??'Unspecified')+' · '+(o?.type||'Unassigned'))}"><span class="mark">${selected.has(u.id)?'■':'□'}</span><span><b>${u.id} · ${esc(u.type)}</b><small>${esc(o?o.type+' · '+o.state:'Unassigned')}${u.coh<=S.breakThreshold?' · Broken':''} · Base CP ${u.baseCP??'TBD'}</small></span><span class="cohesion ${u.coh<=S.breakThreshold?'broken':''}">${u.coh}%<span class="bar"><i style="width:${u.coh}%"></i></span></span></button>`}
+function unitHTML(u){let o=orderFor(u.id);return `<button class="unit ${u.f==='host'?'h':'c'} ${selected.has(u.id)?'selected':''}" data-unit="${u.id}" aria-pressed="${selected.has(u.id)}" ${u.coh<=0?'disabled':''} title="${esc(u.type+' · '+u.loc+' · Base CP: '+(u.baseCP??'TBD')+' · Nominal size: '+(u.nominalSize??'Unspecified')+' · '+(o?.type||'Unassigned'))}"><span class="mark">${selected.has(u.id)?'■':'□'}</span><span><b>${u.id} · ${esc(u.type)}</b><small>${esc(o?o.type+' · '+o.state:'Unassigned')}${u.coh<=S.breakThreshold?' · Broken':''} · Base CP ${u.baseCP??'TBD'}</small></span><span class="cohesion ${u.coh<=S.breakThreshold?'broken':''}">${u.coh}%<span class="bar"><i style="width:${u.coh}%"></i></span></span></button>`}
 function group(key,title,sub,body){return `<details data-key="${key}" ${expanded.has(key)?'open':''}><summary>${esc(title)}<span class="muted">${esc(sub)}</span></summary><div class="contents">${body}</div></details>`}
-function poolHTML(f){let loc=f==='host'?'HN':'DB', list=units.filter(u=>u.f===f&&u.loc===loc&&u.coh>0), types=[...new Set(list.map(u=>u.type))];let assigned=list.filter(u=>orderFor(u.id)).length;return `<p class="muted">${list.length-assigned} available · ${assigned} assigned at reserve</p>`+types.map(t=>{let us=list.filter(u=>u.type===t), avail=us.filter(u=>!orderFor(u.id)).length;return group('pool:'+f+':'+t,t,`${avail} / ${us.length} free`,`<button class="group-all" data-group="${us.map(u=>u.id).join(',')}">Select group</button>`+us.map(unitHTML).join(''))}).join('')+(f==='coalition'?`<div class="transit"><h3>In transit</h3>${units.filter(u=>u.loc==='transit').map(unitHTML).join('')}<small>No transit data is present in the initial state.</small></div>`:'')}
-function ordersHTML(f){return orders.filter(o=>o.f===f).map(o=>`<button class="order" data-order="${o.id}"><span class="state ${o.state.toLowerCase()}">${esc(o.state)}</span><b>${esc(o.type)} · ${esc(o.target)}</b><small>${esc(o.ids.join(', '))}</small>${o.reason?`<small>${esc(o.reason)}</small>`:''}</button>`).join('')||'<p class="empty">No assignments.</p>'}
-const cond=Object.fromEntries(S.sectors.map(s=>[s.id,[s.condition===6?'Secure':s.condition===0?'Overrun':s.condition===null?'Unrated':'Condition',s.condition,s.total?`${s.held}/${s.total} held`:'Reserve',s.condition===6?'#94c6a4':'#d3b67c']]));
+function poolHTML(f){let loc=f==='host'?'HN':'DB', list=units.filter(u=>u.f===f&&u.loc===loc&&u.coh>0), types=[...new Set(list.map(u=>u.type))];let assigned=list.filter(u=>orderFor(u.id)).length;return `<p class="muted">${list.length-assigned} available · ${assigned} assigned at reserve</p>`+types.map(t=>{let us=list.filter(u=>u.type===t), avail=us.filter(u=>!orderFor(u.id)).length;return group('pool:'+f+':'+t,t,`${avail} / ${us.length} free`,`<button class="group-all" data-group="${us.map(u=>u.id).join(',')}">Select group</button>`+us.map(unitHTML).join(''))}).join('')+transitHTML(f)}
+function transitHTML(f){
+ const pending=S.pendingOrders??[];
+ const travelers=units.filter(u=>u.f===f&&u.loc.startsWith('EN_ROUTE:')&&u.coh>0);
+ return `<div class="transit"><h3>In transit · ${travelers.length}</h3>${travelers.map(u=>{const p=pending.find(p=>p.unitId===u.id);return unitHTML(u)+`<small>${esc(p?.from??'Unknown')} → ${esc(p?.to??'Unknown')} · Arrival phase ${esc(p?.arrivalPhase??'pending')}</small>`}).join('')||'<p class="empty">No companies in transit.</p>'}</div>`;
+}
+function ordersHTML(f){return orders.filter(o=>o.f===f).map(o=>`<button class="order" data-order="${o.id}"><span class="state ${o.reason?'blocked':o.state.toLowerCase()}">${esc(o.state)}${o.reason?' · blocked':''}</span><b>${esc(o.type)} · ${esc(o.target)}</b><small>${esc(o.ids.join(', '))}</small>${o.reason?`<small>${esc(o.reason)}</small>`:''}</button>`).join('')||'<p class="empty">No assignments.</p>'}
+const readConditions=()=>Object.fromEntries(S.sectors.map(s=>[s.id,[s.condition===6?'Secure':s.condition===0?'Overrun':s.condition===null?'Unrated':'Condition',s.condition,s.total?`${s.held}/${s.total} held`:'Reserve',s.condition===6?'#94c6a4':'#d3b67c']]));
+let cond=readConditions();
 function overview(){return sectors.map(s=>{let [label,score,trend,tone]=cond[s];return `<button class="sector-tab ${active===s?'active':''}" data-sector="${s}" style="--tone:${tone}"><b>${names[s]}</b><span class="condition" style="color:${tone}">${label}${score!==null?' · '+score+'/6':''}</span>${score!==null?`<span class="meter">${Array.from({length:6},(_,i)=>`<i class="${i<score?'filled':''}"></i>`).join('')}</span>`:''}<small>${trend}</small></button>`}).join('')}
 function facts(p){return `<span class="fact">Owner: ${esc(p.owner??'Unassigned')}</span><span class="fact ${p.contested?'warn':''}">${p.contested?'Contested':'No opposing occupants'}</span><span class="fact">Denial: ${esc(p.effectiveDenial.join(', ')||'None')}</span>${p.controlChallenge?'<span class="fact warn">Control challenge</span>':''}`}
 function posHTML(p){let us=units.filter(u=>p.occupantUnitIds.includes(u.id));return `<div class="position"><div class="position-head"><b>${p.id}</b><small>${esc(p.label)}</small></div><div class="facts">${facts(p)}</div><div class="stacks">${['coalition','host'].map(f=>`<div><div class="stack-label">${f}</div>${us.filter(u=>u.f===f).map(unitHTML).join('')||'<p class="empty">Empty</p>'}</div>`).join('')}</div></div>`}
-function boardHTML(){let tiles=sectors.map(s=>{let us=units.filter(u=>sectorOf(u)===s&&u.coh>0);return `<button class="sector-tile ${s===active?'active':''}" data-sector="${s}"><b>${names[s]}</b><div class="counts"><span class="c">C ${us.filter(u=>u.f==='coalition').length}</span><span class="h">H ${us.filter(u=>u.f==='host').length}</span></div><small>${esc(cond[s][2])} · inspect ▾</small></button>`}).join('');if(!active)return `<div class="sector-grid">${tiles}</div><p class="empty">Select a sector to inspect its positions.</p>`;let ps=positions.filter(p=>p.sectorId===active), zones=[...new Set(ps.map(p=>p.zone))], labels={outer:'Outer wall',inner:'Inner wall',muster:'Muster point',single:'Defensive line',reserve:'Barracks reserve',approach:'Exterior approaches',climbing:'Climbing lanes'};return `<div class="sector-grid">${tiles}</div><div class="detail"><div class="detail-title"><div><h2>${names[active]}</h2><small>Position-level occupancy · engine state</small></div><div><small>Opposed CP · sector-wide</small><p>Not resolved</p></div></div><div style="padding:0 7px 5px">${zones.map(z=>{let pp=ps.filter(p=>p.zone===z);return group('zone:'+active+':'+z,labels[z]||z,`${pp.length} positions`,pp.map(posHTML).join(''))}).join('')}</div></div>`}
-function narrativeHTML(){if(!brief.length)return '<p class="empty">No resolved phase or narrative events yet.</p>';return brief.map((n,i)=>`<label class="narration-row ${ack.has(i)?'done':''}"><input type="checkbox" data-ack="${i}" ${ack.has(i)?'checked':''}><span><b>${n[0]} · ${n[1]}</b><p>${n[2]}</p>${$('context').checked?`<small>GM: ${n[3]}</small>`:''}</span></label>`).join('')}
-function render(){let scrolls=['hostPool','coalitionPool','board','narration'].map(k=>[$(k),$(k).scrollTop]);$('overview').innerHTML=overview();$('hostPool').innerHTML=poolHTML('host');$('coalitionPool').innerHTML=poolHTML('coalition');$('hostOrders').innerHTML=ordersHTML('host');$('coalitionOrders').innerHTML=ordersHTML('coalition');for(let f of ['host','coalition'])$(f+'OrderCount').textContent=orders.filter(o=>o.f===f).length;$('board').innerHTML=boardHTML();$('narration').innerHTML=narrativeHTML();$('narrationCount').textContent=`${ack.size}/${brief.length} acknowledged`;$('selectionText').textContent=selected.size?`${selected.size} ${unit([...selected][0]).f} companies selected`:'No companies selected';$('issue').disabled=!selected.size;scrolls.forEach(([e,y])=>e.scrollTop=y)}
-function select(id,e={}){let u=unit(id);if(!u)return;if(e.shiftKey&&anchor&&unit(anchor).f===u.f){let scope=e.target?.closest('details')||document, visible=[...scope.querySelectorAll('[data-unit]')].map(b=>b.dataset.unit).filter(x=>unit(x).f===u.f);let a=visible.indexOf(anchor),b=visible.indexOf(id);if(a>=0&&b>=0)selected=new Set(visible.slice(Math.min(a,b),Math.max(a,b)+1));else selected=new Set([id]);}else if(e.ctrlKey||e.metaKey){if(selected.size&&unit([...selected][0]).f!==u.f)selected.clear();selected.has(id)?selected.delete(id):selected.add(id)}else selected=new Set([id]);anchor=id;render()}
+function boardHTML(){let tiles=sectors.map(s=>{let us=units.filter(u=>sectorOf(u)===s&&u.coh>0);return `<button class="sector-tile ${s===active?'active':''}" data-sector="${s}"><b>${names[s]}</b><div class="counts"><span class="c">C ${us.filter(u=>u.f==='coalition').length}</span><span class="h">H ${us.filter(u=>u.f==='host').length}</span></div><small>${esc(cond[s][2])} · inspect ▾</small></button>`}).join('');if(!active)return `<div class="sector-grid">${tiles}</div><p class="empty">Select a sector to inspect its positions.</p>`;let ps=positions.filter(p=>p.sectorId===active), zones=[...new Set(ps.map(p=>p.zone))], labels={outer:'Outer wall',inner:'Inner wall',muster:'Muster point',single:'Defensive line',reserve:'Barracks reserve',approach:'Exterior approaches',climbing:'Climbing lanes'};return `<div class="sector-grid">${tiles}</div><div class="detail"><div class="detail-title"><div><h2>${names[active]}</h2><small>Position-level occupancy · engine state</small></div><div><small>Last phase · melee CP</small>${sectorCombat(active)}</div></div><div style="padding:0 7px 5px">${zones.map(z=>{let pp=ps.filter(p=>p.zone===z);return group('zone:'+active+':'+z,labels[z]||z,`${pp.length} positions`,pp.map(posHTML).join(''))}).join('')}</div></div>`}
+function sectorCombat(s){
+ const hits=(S.lastPhase?.melee??[]).filter(m=>m.sectorId===s);
+ return hits.length?hits.map(m=>`<p>C ${esc(m.coalitionCP)} / H ${esc(m.hostCP)}</p>`).join(''):'<p>No recorded melee last phase</p>';
+}
+const categoryLabels={movement:'Movement',combat:'Combat',control:'Control',cohesion:'Cohesion',orders:'Orders',reinforcement:'Replacements',other:'Other'};
+function eventHTML(e,{compact=false,details=false}={}){
+ const where=e.sectorIds.map(id=>names[id]??id).join(' / ');
+ return `<article class="event-row ${e.priority==='attention'?'attention':''}"><div class="event-meta"><span class="event-category">${esc(categoryLabels[e.category]??e.category)}</span>${!compact?`<span>Phase ${esc(e.phase)}</span>`:''}${where?`<span>${esc(where)}</span>`:''}</div><b>${esc(e.title)}</b><p>${esc(e.detail)}</p>${details?`<details><summary>Recorded facts · ${esc(e.source)}</summary><pre>${esc(JSON.stringify(e.facts,null,2))}</pre></details>`:''}</article>`;
+}
+// Acknowledgments and alternative choices belong to this browser tab, never
+// to the authoritative engine or the server's narrative eligibility memory.
+function syncBriefingPrefs(){
+ const b=S.lastPhase?.briefing,key=b?String(b.sessionId??'session')+':'+b.phase:null;
+ if(briefingPrefs.key===key)return;
+ briefingPrefs={key,ack:[],variants:{}};
+ if(!key)return;
+ try{
+  const stored=JSON.parse(sessionStorage.getItem('hud-briefing-v1')??'null');
+  const valid=new Set(b.entries.map(e=>e.id));
+  if(stored?.key===key){
+   briefingPrefs.ack=[...new Set((Array.isArray(stored.ack)?stored.ack:[]).filter(id=>valid.has(id)))];
+   briefingPrefs.variants=Object.fromEntries(Object.entries(stored.variants??{}).filter(([id,n])=>valid.has(id)&&Number.isInteger(n)&&n>=0));
+  }
+ }catch{} // browser storage may be unavailable; in-memory workflow still works
+}
+function persistBriefingPrefs(){try{sessionStorage.setItem('hud-briefing-v1',JSON.stringify(briefingPrefs));}catch{}}
+function refreshBriefing(){render();if($('modal').open&&$('modalTitle').textContent.endsWith('· Narrative briefing'))showBrief();}
+function briefCard(e,expanded=false){
+ const texts=[e.text,...e.alternatives],index=(briefingPrefs.variants[e.id]??0)%texts.length,done=briefingPrefs.ack.includes(e.id);
+ return `<article class="brief-card ${done?'acknowledged':''}"><div class="brief-card-head"><label><input type="checkbox" data-brief-ack="${esc(e.id)}" ${done?'checked':''}> <b>${esc(e.sectorLabel)}</b><small> · ${done?'Acknowledged':'Ready to narrate'}</small></label>${expanded&&texts.length>1?`<button type="button" class="brief-alt" data-brief-alt="${esc(e.id)}">Alternative ${index+1}/${texts.length}</button>`:''}</div><p class="brief-text">${esc(texts[index])}</p>${$('context').checked?`<div class="brief-context"><b>GM context</b>${e.gmContext.map(c=>`<p>${esc(c.title)} · ${esc(c.detail)}</p>`).join('')}${e.previousEventIds.length?'<p>Continuity: engagement also recorded last phase.</p>':''}</div>`:''}</article>`;
+}
+function narrativeHTML(){
+ if(!S.lastPhase)return '<p class="empty">Resolve a phase to see the narrative briefing.</p>';
+ const p=S.lastPhase,b=p.briefing,primary=(b?.entries??[]).filter(e=>b.primaryIds.includes(e.id));
+ const digest=`<div class="phase-digest"><span>${p.movement.length} moved</span><span>${p.cohesion.length} cohesion changes</span><span>${p.blockages.length} blocked</span></div>`;
+ return digest+(primary.length?primary.map(e=>briefCard(e)).join(''):'<p class="empty">No new narration-worthy developments. Review phase events for mechanical details.</p>')+
+ ((b?.entries.length??0)>primary.length?`<p class="empty">${b.entries.length-primary.length} more descriptions in the expanded briefing.</p>`:'');
+}
+function render(){syncBriefingPrefs();$('phase').textContent=String(S.phase).padStart(2,'0');$('phaseBriefStatus').textContent=S.lastPhase?'PHASE '+S.lastPhase.phase+' RESOLVED':'NO RESOLVED PHASE';$('review').disabled=!S.lastPhase;let scrolls=['hostPool','coalitionPool','board','narration'].map(k=>[$(k),$(k).scrollTop]);$('overview').innerHTML=overview();$('hostPool').innerHTML=poolHTML('host');$('coalitionPool').innerHTML=poolHTML('coalition');$('hostOrders').innerHTML=ordersHTML('host');$('coalitionOrders').innerHTML=ordersHTML('coalition');for(let f of ['host','coalition'])$(f+'OrderCount').textContent=orders.filter(o=>o.f===f&&o.state==='active').length;$('board').innerHTML=boardHTML();$('narration').innerHTML=narrativeHTML();$('narrationCount').textContent=S.lastPhase?.briefing?`${briefingPrefs.ack.length}/${S.lastPhase.briefing.entries.length} acknowledged`:'';$('selectionText').textContent=selected.size?`${selected.size} ${unit([...selected][0]).f} companies selected`:'No companies selected';$('issue').disabled=!selected.size;scrolls.forEach(([e,y])=>e.scrollTop=y)}
+function select(id,e={}){let u=unit(id);if(!u||u.coh<=0)return;if(e.shiftKey&&anchor&&unit(anchor).f===u.f){let scope=e.target?.closest('details')||document, visible=[...scope.querySelectorAll('[data-unit]')].map(b=>b.dataset.unit).filter(x=>unit(x).f===u.f&&unit(x).coh>0);let a=visible.indexOf(anchor),b=visible.indexOf(id);if(a>=0&&b>=0)selected=new Set(visible.slice(Math.min(a,b),Math.max(a,b)+1));else selected=new Set([id]);}else if(e.ctrlKey||e.metaKey){if(selected.size&&unit([...selected][0]).f!==u.f)selected.clear();selected.has(id)?selected.delete(id):selected.add(id)}else selected=new Set([id]);anchor=id;render()}
 function modal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
-function showLog(){modal('Detailed battle log',`<label>Filter <input id="logFilter" placeholder="Company, event, text" style="margin:0 0 10px 8px;background:#27333d;color:inherit;border:1px solid #52616a;padding:6px"></label><div id="logRows"></div>`);function draw(){let q=$('logFilter').value.toLowerCase();$('logRows').innerHTML=logs.filter(l=>l.toLowerCase().includes(q)).map(l=>`<div class="log-row">${esc(l)}</div>`).join('')||'<p>No engine events to display.</p>'}$('logFilter').oninput=draw;draw()}
+function showLog(phase='all',priority='all'){
+ const options=(pairs)=>pairs.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+ const phases=Array.from({length:S.phase},(_,i)=>[i+1,'Phase '+(i+1)]).reverse();
+ modal('Battlefield event log',`<div class="event-filters"><label>Phase<select id="eventPhase">${options([['all','All phases'],...phases])}</select></label><label>Category<select id="eventCategory">${options([['all','All categories'],...Object.entries(categoryLabels)])}</select></label><label>Sector<select id="eventSector">${options([['all','All sectors'],...Object.entries(names)])}</select></label><label>Priority<select id="eventPriority">${options([['all','All events'],['attention','Requires attention'],['routine','Routine']])}</select></label><label class="event-search">Search<input id="logFilter" placeholder="Company, position, event, reason"></label></div><div class="event-log-tools"><span id="eventCount"></span><label><input type="checkbox" id="eventFacts"> Recorded facts</label><button id="rawLog">Raw engine log</button></div><div id="logRows"></div>`);
+ $('eventPhase').value=String(phase);$('eventPriority').value=priority;
+ function draw(){
+  const q=$('logFilter').value.trim().toLowerCase(),p=$('eventPhase').value,c=$('eventCategory').value,s=$('eventSector').value,priority=$('eventPriority').value;
+  const matches=logs.filter(e=>(p==='all'||String(e.phase)===p)&&(c==='all'||e.category===c)&&(s==='all'||e.sectorIds.includes(s))&&(priority==='all'||e.priority===priority)&&(!q||JSON.stringify(e).toLowerCase().includes(q)||e.sectorIds.some(id=>(names[id]??'').toLowerCase().includes(q))));
+  $('eventCount').textContent=matches.length+' / '+logs.length+' events';
+  $('logRows').innerHTML=matches.slice().reverse().map(e=>eventHTML(e,{details:$('eventFacts').checked})).join('')||'<p class="empty">No events match these filters.</p>';
+ }
+ for(const id of ['eventPhase','eventCategory','eventSector','eventPriority','eventFacts'])$(id).onchange=draw;
+ $('logFilter').oninput=draw;$('rawLog').onclick=()=>showRawLog();draw();
+}
+function showRawLog(){
+ modal('Raw engine log',`<div class="event-log-tools"><button id="structuredLog">Back to event log</button><label>Search <input id="rawFilter" placeholder="Raw event text"></label></div><div id="rawRows"></div>`);
+ function draw(){const q=$('rawFilter').value.toLowerCase();$('rawRows').innerHTML=S.events.map(e=>JSON.stringify(e)).filter(l=>l.toLowerCase().includes(q)).map(l=>`<div class="log-row">${esc(l)}</div>`).join('')||'<p class="empty">No matching engine events.</p>';}
+ $('structuredLog').onclick=()=>showLog();$('rawFilter').oninput=draw;draw();
+}
 function routes(){modal('Macro route inspection',`<div class="notice">Topology loaded from engine scenario data. Connections do not imply current legality or availability.</div><div class="route-list"><div><h3>Surface</h3>${T.macro.surfaceEdges.map(([a,b])=>`<p>${names[a]} ↔ ${names[b]}</p>`).join('')}</div><div><h3>Tunnels</h3>${T.macro.tunnelSpokes.map(a=>`<p>Deep Barracks ↔ ${names[a]}</p>`).join('')}</div></div>`)}
-document.addEventListener('click',e=>{let b=e.target.closest('[data-unit],[data-sector],[data-group],[data-order]');if(!b)return;if(b.dataset.unit)select(b.dataset.unit,e);else if(b.dataset.sector){active=b.dataset.sector;let p=positions.find(p=>p.sectorId===active);if(p)expanded.add('zone:'+active+':'+p.zone);render()}else if(b.dataset.group){selected=new Set(b.dataset.group.split(','));anchor=null;render()}else if(b.dataset.order)inspectOrder(b.dataset.order)});
-document.addEventListener('contextmenu',e=>{let b=e.target.closest('[data-unit]');if(!b)return;e.preventDefault();if(!selected.has(b.dataset.unit))select(b.dataset.unit);issue()});document.addEventListener('toggle',e=>{let k=e.target.dataset?.key;if(k&&e.target.isConnected)e.target.open?expanded.add(k):expanded.delete(k)},true);document.addEventListener('change',e=>{if(e.target.dataset.ack!==undefined){let i=Number(e.target.dataset.ack);e.target.checked?ack.add(i):ack.delete(i);render();if($('modal').open&&$('modalTitle').textContent.includes('Narrative briefing'))showBrief()}});$('modal').addEventListener('cancel',e=>{if(busy)e.preventDefault()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){selected.clear();anchor=null;render()}});
-$('clear').onclick=()=>{selected.clear();anchor=null;render()};$('collapse').onclick=()=>{active=null;render()};$('issue').onclick=issue;$('closeModal').onclick=()=>$('modal').close();$('context').onchange=render;$('brief').onclick=showBrief;$('log').onclick=showLog;$('routes').onclick=routes;$('resolve').onclick=summary;$('save').disabled=true;$('reset').onclick=()=>{if(!busy)location.reload()};render();status('Authoritative state loaded · live orders enabled');
+document.addEventListener('change',e=>{const id=e.target.dataset?.briefAck;if(!id||!S.lastPhase?.briefing?.entries.some(x=>x.id===id))return;
+ if(e.target.checked){if(!briefingPrefs.ack.includes(id))briefingPrefs.ack.push(id);}else briefingPrefs.ack=briefingPrefs.ack.filter(x=>x!==id);
+ persistBriefingPrefs();refreshBriefing();});
+document.addEventListener('click',e=>{const alt=e.target.closest('[data-brief-alt]');if(alt){const id=alt.dataset.briefAlt,entry=S.lastPhase?.briefing?.entries.find(x=>x.id===id);if(entry){briefingPrefs.variants[id]=((briefingPrefs.variants[id]??0)+1)%(1+entry.alternatives.length);persistBriefingPrefs();refreshBriefing();}return;}let b=e.target.closest('[data-unit],[data-sector],[data-group],[data-order]');if(!b)return;if(b.dataset.unit)select(b.dataset.unit,e);else if(b.dataset.sector){active=b.dataset.sector;let p=positions.find(p=>p.sectorId===active);if(p)expanded.add('zone:'+active+':'+p.zone);render()}else if(b.dataset.group){selected=new Set(b.dataset.group.split(','));anchor=null;render()}else if(b.dataset.order)inspectOrder(b.dataset.order)});
+document.addEventListener('contextmenu',e=>{let b=e.target.closest('[data-unit]');if(!b)return;e.preventDefault();if(unit(b.dataset.unit)?.coh<=0)return;if(!selected.has(b.dataset.unit))select(b.dataset.unit);issue()});document.addEventListener('toggle',e=>{let k=e.target.dataset?.key;if(k&&e.target.isConnected)e.target.open?expanded.add(k):expanded.delete(k)},true);$('modal').addEventListener('cancel',e=>{if(busy)e.preventDefault()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){selected.clear();anchor=null;render()}});
+$('clear').onclick=()=>{selected.clear();anchor=null;render()};$('collapse').onclick=()=>{active=null;render()};$('issue').onclick=issue;$('closeModal').onclick=()=>$('modal').close();$('context').onchange=render;$('brief').onclick=showBrief;$('log').onclick=()=>showLog();$('routes').onclick=routes;$('resolve').onclick=confirmPhase;$('review').onclick=summary;$('save').onclick=showSaves;$('reset').onclick=()=>{if(!busy)location.reload()};render();status('Authoritative state loaded · live orders enabled');
 
 }catch(e){console.error(e);$("status").textContent="State unavailable: "+e.message+". Launch using npm start; no demo fallback.";$("board").textContent="Could not load authoritative engine state.";}
 })();

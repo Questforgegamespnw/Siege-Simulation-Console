@@ -1,0 +1,100 @@
+// Durable local session boundary. The simulation remains authoritative in memory.
+import {createHash,randomUUID} from 'node:crypto';
+import {mkdirSync,readFileSync,writeFileSync,openSync,fsyncSync,closeSync,renameSync,unlinkSync} from 'node:fs';
+import {join} from 'node:path';
+import {createInitialState} from '../engine/state.js';
+
+const format='hold-until-dawn-session', version=1;
+const files={current:'recovery.json',previous:'recovery.previous.json',manual:'manual.json'};
+const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const requireThat=(condition,message)=>{if(!condition)throw Error(message);};
+const fingerprint=sc=>digest({config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes});
+export function freshSession(sc){
+ return {state:createInitialState(sc.config),lastPhase:null,eventFeed:[],briefingSessionId:randomUUID()};
+}
+function validate(payload,sc){
+ requireThat(object(payload)&&payload.format===format&&payload.version===version,'Unsupported save format/version');
+ requireThat(payload.scenarioFingerprint===fingerprint(sc),'Save belongs to a different scenario/rules configuration');
+ requireThat(typeof payload.savedAt==='string'&&Number.isFinite(Date.parse(payload.savedAt)),'Invalid checkpoint timestamp');
+ const {state:s,lastPhase:p,eventFeed:f,briefingSessionId:id}=payload;
+ requireThat(object(s)&&Number.isInteger(s.phase)&&s.phase>=0,'Invalid saved phase');
+ for(const k of ['sectors','positions','units','hostNodes','hostNodeContested','routes','pendingOrders','events'])
+  requireThat(Array.isArray(s[k]),'Missing or invalid state.'+k);
+ for(const k of ['companyOverrides','commandBlockages'])
+  requireThat(s[k]===undefined||object(s[k]),'Invalid state.'+k);
+ requireThat(s.standingOrders===undefined||Array.isArray(s.standingOrders),'Invalid standing orders');
+ const initial=createInitialState(sc.config);
+ for(const k of ['units','positions','hostNodes','sectors']){
+  const ids=new Set(initial[k].map(x=>x.id));
+  requireThat(s[k].length===ids.size&&s[k].every(x=>object(x)&&ids.delete(x.id)),'Invalid saved '+k+' identities');
+ }
+ const locations=new Set([...s.positions,...s.hostNodes].map(x=>x.id));
+ const units=new Map(s.units.map(u=>[u.id,u]));
+ for(const u of s.units){
+  const original=initial.units.find(x=>x.id===u.id);
+  requireThat(u.typeId===original.typeId&&u.faction===original.faction&&Number.isFinite(u.cohesion)&&u.cohesion>=0&&u.cohesion<=100,'Invalid saved company '+u.id);
+  requireThat(locations.has(u.locationId)||(u.locationId==='EN_ROUTE:'+u.id&&s.pendingOrders.some(o=>o.unitId===u.id)),'Invalid company location '+u.id);
+ }
+ for(const o of s.pendingOrders)requireThat(object(o)&&units.has(o.unitId)&&locations.has(o.from)&&locations.has(o.to)&&Number.isInteger(o.arrivalPhase)&&o.arrivalPhase>s.phase,'Invalid pending movement');
+ for(const o of s.standingOrders??[])requireThat(object(o)&&typeof o.id==='string'&&Array.isArray(o.unitIds)&&o.unitIds.every(u=>units.get(u)?.faction===o.faction),'Invalid saved assignment');
+ requireThat(typeof id==='string'&&id.length>0&&Array.isArray(f)&&f.every(e=>object(e)&&Number.isInteger(e.phase)&&e.phase<=s.phase),'Invalid event history or briefing session');
+ if(s.phase===0)requireThat(p===null&&f.length===0,'Invalid initial briefing');
+ else {
+  requireThat(object(p)&&p.phase===s.phase,'Latest phase report does not match state');
+  for(const k of ['events','movement','cohesion','positions','orders','blockages','melee','exterior','feed'])requireThat(Array.isArray(p[k]),'Invalid phase report.'+k);
+  requireThat(object(p.briefing)&&p.briefing.phase===s.phase&&p.briefing.sessionId===id&&Array.isArray(p.briefing.entries)&&Array.isArray(p.briefing.primaryIds)&&object(p.briefing.memory),'Invalid narrative briefing');
+  requireThat(digest(f.filter(e=>e.phase===s.phase))===digest(p.feed),'Latest phase event history mismatch');
+ }
+ return {state:s,lastPhase:p,eventFeed:f,briefingSessionId:id};
+}
+export function createSessionStore(directory,sc){
+ mkdirSync(directory,{recursive:true});
+ function read(slot){
+  requireThat(Object.hasOwn(files,slot),'Unknown checkpoint');
+  let raw;
+  try{raw=readFileSync(join(directory,files[slot]),'utf8');}
+  catch(e){if(e.code==='ENOENT')return {status:'missing'};return {status:'invalid',error:e.message};}
+  try{
+   const envelope=JSON.parse(raw);
+   requireThat(object(envelope)&&object(envelope.payload)&&envelope.checksum===digest(envelope.payload),'Checkpoint integrity check failed');
+   const restored=validate(envelope.payload,sc);
+   return {status:'ready',phase:restored.state.phase,savedAt:envelope.payload.savedAt,restored,raw};
+  }catch(e){return {status:'invalid',error:e.message};}
+ }
+ function atomicWrite(slot,raw){
+  const target=join(directory,files[slot]),tmp=target+'.'+randomUUID()+'.tmp';
+  try{
+   const fd=openSync(tmp,'wx',0o600);
+   try{writeFileSync(fd,raw,'utf8');fsyncSync(fd);}finally{closeSync(fd);}
+   renameSync(tmp,target);
+  }finally{try{unlinkSync(tmp);}catch(e){if(e.code!=='ENOENT')throw e;}}
+ }
+ function encode(session){
+  // Serialize first, so verification uses the exact persisted JSON representation.
+  const payload=JSON.parse(JSON.stringify({format,version,scenarioFingerprint:fingerprint(sc),savedAt:new Date().toISOString(),
+   state:session.state,lastPhase:session.lastPhase??null,eventFeed:session.eventFeed??[],briefingSessionId:session.briefingSessionId}));
+  validate(payload,sc);
+  return JSON.stringify({checksum:digest(payload),payload},null,2)+'\n';
+ }
+ return {
+  inspect(){return Object.fromEntries(Object.keys(files).map(slot=>{const {raw,restored,...meta}=read(slot);return [slot,meta];}));},
+  restore(slot){const result=read(slot);requireThat(result.status==='ready',result.error??'Checkpoint does not exist');return result.restored;},
+  checkpoint(session){
+   const raw=encode(session),prior=read('current');
+   if(prior.status==='ready')atomicWrite('previous',prior.raw);
+   atomicWrite('current',raw);
+  },
+  saveManual(session){atomicWrite('manual',encode(session));},
+  recover(){
+   const current=read('current'),previous=read('previous');
+   if(current.status==='ready')return {source:'current',session:current.restored};
+   if(previous.status==='ready')return {source:'previous',session:previous.restored};
+   // A surviving manual checkpoint is a safe recovery fallback, not a silent reset.
+   const manual=read('manual');
+   if(manual.status==='ready')return {source:'manual',session:manual.restored};
+   if([current,previous,manual].some(x=>x.status==='invalid'))throw Error('No valid checkpoint. Preserve the save directory and inspect recovery files before starting a new session.');
+   return {source:'new',session:freshSession(sc)};
+  }
+ };
+}

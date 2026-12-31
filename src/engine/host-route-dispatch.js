@@ -4,12 +4,13 @@ import {localPath,positionOccupancy} from '../lib/local-network.js';
  * Every arrival must be accepted by the authoritative movement resolver.
  * This is a fixture dispatcher, not a general Host AI.
  */
-export function dispatchEastWallHostOrders(state, {maxSwarmers=11, lanes=[1,2,3], fortress=null}={}) {
-  const units=state.units.filter(u=>u.faction==='host'&&u.typeId==='swarmer').slice(0,maxSwarmers);
+export function dispatchEastWallHostOrders(state, {maxSwarmers=11, lanes=[1,2,3], fortress=null, eligibleIds=null, nexusLimit=3, priorNexusDestinations=[]}={}) {
+  const units=state.units.filter(u=>u.faction==='host'&&u.typeId==='swarmer'&&(eligibleIds===null||eligibleIds.includes(u.id))).slice(0,maxSwarmers);
   const orders=[];
   const planned=new Map();
   const occupancy=id=>state.units.filter(u=>u.faction==='host'&&!u.singleEntity&&u.locationId===id).length+(planned.get(id)??0);
   const reserve=(id,from)=>{planned.set(id,(planned.get(id)??0)+1);if(from)planned.set(from,(planned.get(from)??0)-1);};
+  for(const to of priorNexusDestinations)reserve(to);
   // A company already on an undefended Coalition-owned position must commit
   // a whole phase to Capture before the corridor can be used next phase.
   for(const u of units) {
@@ -66,7 +67,7 @@ export function dispatchEastWallHostOrders(state, {maxSwarmers=11, lanes=[1,2,3]
   for(const u of units) {
     if(committed.has(u.id)||u.cohesion<=0)continue;
     if(u.locationId==='HN') {
-      const lane=dispatchedFromNexus<3 ? [...lanes].sort((a,b)=>occupancy(`EWOP_${a}_APP`)-occupancy(`EWOP_${b}_APP`))[0] : null;
+      const lane=dispatchedFromNexus<nexusLimit ? [...lanes].sort((a,b)=>occupancy(`EWOP_${a}_APP`)-occupancy(`EWOP_${b}_APP`))[0] : null;
       if(lane){dispatchedFromNexus++;const to=`EWOP_${lane}_APP`;orders.push({kind:'host-step',unitId:u.id,to});reserve(to,u.locationId);}
     } else if(lanes.some(n=>u.locationId===`EWOP_${n}_APP`)) {
       const n=Number(u.locationId.match(/EWOP_(\d+)_APP/)[1]);const to=`EWOP_${n}_CLM`;

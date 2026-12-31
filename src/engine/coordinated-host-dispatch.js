@@ -6,7 +6,7 @@ import {dispatchEastWallHostOrders} from './host-route-dispatch.js';
  * legal destinations instead of being sent to the phase resolver.
  * No state mutation or combat shortcuts; this is not a strategic Host AI.
  */
-export function coordinateEastWallOrders(state, config, {maxSwarmers=18, openingOrders=[]}={}) {
+export function coordinateEastWallOrders(state, config, {maxSwarmers=18, openingOrders=[], eligibleIds=null, nexusLimit=3, priorNexusDestinations=[]}={}) {
   const accepted=[]; const deferred=[]; const assigned=new Set();
   const validate=order=>{
     if(assigned.has(order.unitId) || (order.withUnitId && assigned.has(order.withUnitId)))return false;
@@ -15,7 +15,7 @@ export function coordinateEastWallOrders(state, config, {maxSwarmers=18, opening
   };
   const accept=order=>{accepted.push(order);assigned.add(order.unitId);if(order.withUnitId)assigned.add(order.withUnitId);};
   for(const order of openingOrders){if(!validate(order))throw new Error(`Invalid preplanned order ${JSON.stringify(order)}`);accept(order);}
-  const proposed=dispatchEastWallHostOrders(state,{fortress:config.fortress,maxSwarmers});
+  const proposed=dispatchEastWallHostOrders(state,{fortress:config.fortress,maxSwarmers,eligibleIds,nexusLimit,priorNexusDestinations});
   for(const order of proposed){if(assigned.has(order.unitId))continue;
     if(validate(order)){accept(order);continue;}
     // Try alternate legal wall lanes and interior positions; do not bypass the resolver.

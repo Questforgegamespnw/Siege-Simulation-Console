@@ -86,7 +86,10 @@ export function planPersistentOrders(state,config){
         if(!candidates.some(accept))blocked.push({unitId:id,reason:lastRejection??'no-route-candidate'});
       }
       const local=eligible.filter(id=>!remote.includes(id));
-      const candidates=coordinateEastWallOrders(state,config,{maxSwarmers:30}).orders.filter(o=>local.includes(o.unitId));
+      const priorNexusDestinations=accepted.filter(o=>company(state,o.unitId)?.locationId==='HN'&&o.kind==='host-step').map(o=>o.to);
+      const dispatch=coordinateEastWallOrders(state,config,{maxSwarmers:30,eligibleIds:local,nexusLimit:Math.max(0,3-priorNexusDestinations.length),priorNexusDestinations});
+      const candidates=dispatch.orders;
+      for(const item of dispatch.deferred)blocked.push({unitId:item.unitId,reason:'movement-rejected'});
       for(const order of candidates)if(!accept(order))blocked.push({unitId:order.unitId,reason:'batch-conflict'});
     }else if(['reinforce','withdraw'].includes(standing.verb)){
       for(const id of eligible){

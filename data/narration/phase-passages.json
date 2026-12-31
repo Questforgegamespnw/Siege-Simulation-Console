@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "passages": {
+    "host-approach": ["Dark shapes gather on the approaches to {sector}. The Shroud is drawing closer to the defenses.", "The Host gathers below {sector}, its advancing ranks closing the distance to the defenses."],
+    "host-climb": ["At {sector}, the Swarmers turn their advance upward. Dark forms climb toward the parapets.", "The threat at {sector} rises from below as the Swarmers begin their climb toward the wall's crest."],
+    "host-outer-contact": ["Dark forms spill over the crest at {positions}. The climb has brought the Shroud onto the outer defenses.", "The crest at {positions} is reached by the Shroud. The ascent has brought the attackers to the wall itself."],
+    "host-interior": ["The Host moves beyond the outer line at {sector}, pressing into {positions}. The danger has reached the defenses within.", "The advance of the Shroud now reaches {positions}, further within the defenses of {sector}."],
+    "host-contact": ["The Host presses into {positions}. The battle has reached this position, but contact alone has not settled who holds it.", "The Shroud reaches {positions}, bringing the threat directly to that ground."],
+    "coalition-contact": ["Coalition troops move into contact at {positions}. Their defense of the fortress now brings them directly against the Host there.", "The Coalition meets the Shroud at {positions}, where the battle draws into close quarters."],
+    "host-claim": ["The Host has taken ground at {sector}. Control of {positions} has passed to the Shroud.", "The defenses at {positions} are now in the Host's hands. The Coalition has lost that ground."],
+    "coalition-claim": ["The Coalition has reclaimed {positions}. The defenders have wrested that ground back from the Host.", "The tide turns at {positions}: the Coalition has recovered control of this part of the fortress."],
+    "host-capture-failed": ["The Shroud's attempt to take {positions} has failed. The attempt has not dislodged Coalition control.", "The Host has not secured {positions}. For this phase, that ground remains under Coalition control."],
+    "contested": ["At {positions}, both sides occupy the same ground. The line between the Coalition and the Host is no longer clear.", "The fighting lines overlap at {positions}; Coalition and Host formations now occupy the same defensive ground."],
+    "contest-cleared": ["The opposing formations no longer occupy {positions} together. The shape of the battle there has changed.", "The overlap between the two forces at {positions} has ended. The fighting lines have shifted."],
+    "coalition-arrival": ["Coalition troops reach {positions}. Their movement has brought them to that position.", "The Coalition's moving ranks arrive at {positions}, their journey to this position complete."],
+    "coalition-departure": ["Coalition troops set out for {positions}. Their movement is underway, but they have not yet reached their destination.", "A Coalition contingent is on the move toward {positions}; for now, it remains in transit."],
+    "rotation": ["The Coalition exchanges formations between {positions}. The defenders trade their ground, changing the deployment there.", "The defensive deployment shifts as Coalition companies exchange positions at {sector}."],
+    "melee": ["The clash of close combat rises from {sector}, where the Coalition and the Shroud meet in the struggle for the defenses.", "Steel meets the Shroud at {sector} as opposing formations join battle in close quarters."],
+    "melee-sustained": ["The struggle at {sector} carries on. Some of the Coalition and Host formations that met in the last phase are still committed to the fighting.", "No respite has come to the continuing melee at {sector}; some of the same opposing formations remain involved in the struggle."],
+    "exterior-fire": ["Arrows fly toward the approaching Host at {sector}. The Coalition's ranged fire reaches the Shroud outside the defenses.", "The Coalition looses another volley of arrows at the exposed Host near {sector}."],
+    "coalition-broken": ["A Coalition formation at {sector} buckles under the strain. Its cohesion can no longer sustain an effective defense of its ground.", "The Coalition's line falters at {sector}; a formation has lost the cohesion needed to bar the enemy's passage."],
+    "host-broken": ["A Host formation at {sector} loses its cohesion. Its ranks can no longer effectively bar enemy passage.", "The Shroud's formation at {sector} begins to unravel; its cohesion has fallen too low to deny enemy passage."],
+    "coalition-depleted": ["A Coalition formation at {sector} is spent as an organized fighting unit. It can no longer contribute as an organized company.", "The Coalition can no longer count on that formation at {sector} as a fighting company."],
+    "host-depleted": ["A Host formation at {sector} is spent as an organized fighting unit. Its contribution to the engagement has ended.", "One of the Host's formations at {sector} can no longer contribute as a fighting company."],
+    "cohesion-recovered": ["A formation at {sector} has recovered enough cohesion to resist enemy passage again.", "Order returns to a formation at {sector}; its cohesion is once more above the defensive threshold."],
+    "replacement": ["The Shroud feeds fresh strength into its fighting formations at {sector}. Losses at the front are being replenished from within its ranks.", "Strength passes from the Host's supporting ranks to its front at {sector}, filling the gaps left in the fighting formations."],
+    "movement": ["The disposition of forces at {sector} shifts as formations move to new ground.", "The battlefield at {sector} changes shape as troops reposition."]
+  }
+}

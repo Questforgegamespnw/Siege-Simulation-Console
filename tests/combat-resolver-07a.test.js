@@ -49,6 +49,6 @@ test('unopposed and zero-CP encounters do not invent attrition',()=>{
   assert.equal(result.state.units[0].cohesion,100);
 });
 test('unknown CP and AR fail loudly',()=>{
-  const special=u('s','host','shroud-archer','HN');
+  const special=u('s','host','shroud-ballista','HN');
   assert.throws(()=>resolveCombatPhase({phase:1,units:[special,a]},[{id:'special',host:['s'],coalition:['a']}],config),/Unresolved CP/);
 });

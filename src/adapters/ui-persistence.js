@@ -10,12 +10,24 @@ const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('h
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const requireThat=(condition,message)=>{if(!condition)throw Error(message);};
 const fingerprint=sc=>digest({config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes});
+// v0.3B activates the already documented 15 CP aggregate Shroud Archer.
+// A legacy save stores no archetype stats in runtime state: accept only the
+// fingerprint of the identical configuration with that one CP field unset.
+function compatibleFingerprint(sc,saved){
+ if(saved===fingerprint(sc))return true;
+ const legacy=structuredClone({config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes});
+ const a=legacy.config.hostTypes?.unitTypes?.find(t=>t.id==='shroud-archer');
+ const b=legacy.unitTypes?.find(t=>t.id==='shroud-archer');
+ if(a?.baseCP!==15||b?.baseCP!==15)return false;
+ a.baseCP=null;b.baseCP=null;
+ return saved===digest(legacy);
+}
 export function freshSession(sc){
  return {state:createInitialState(sc.config),lastPhase:null,eventFeed:[],briefingSessionId:randomUUID()};
 }
 function validate(payload,sc){
  requireThat(object(payload)&&payload.format===format&&payload.version===version,'Unsupported save format/version');
- requireThat(payload.scenarioFingerprint===fingerprint(sc),'Save belongs to a different scenario/rules configuration');
+ requireThat(compatibleFingerprint(sc,payload.scenarioFingerprint),'Save belongs to a different scenario/rules configuration');
  requireThat(typeof payload.savedAt==='string'&&Number.isFinite(Date.parse(payload.savedAt)),'Invalid checkpoint timestamp');
  const {state:s,lastPhase:p,eventFeed:f,briefingSessionId:id}=payload;
  requireThat(object(s)&&Number.isInteger(s.phase)&&s.phase>=0,'Invalid saved phase');
@@ -37,7 +49,17 @@ function validate(payload,sc){
   requireThat(locations.has(u.locationId)||(u.locationId==='EN_ROUTE:'+u.id&&s.pendingOrders.some(o=>o.unitId===u.id)),'Invalid company location '+u.id);
  }
  for(const o of s.pendingOrders)requireThat(object(o)&&units.has(o.unitId)&&locations.has(o.from)&&locations.has(o.to)&&Number.isInteger(o.arrivalPhase)&&o.arrivalPhase>s.phase,'Invalid pending movement');
- for(const o of s.standingOrders??[])requireThat(object(o)&&typeof o.id==='string'&&Array.isArray(o.unitIds)&&o.unitIds.every(u=>units.get(u)?.faction===o.faction),'Invalid saved assignment');
+ for(const o of s.standingOrders??[]){
+  requireThat(object(o)&&typeof o.id==='string'&&Array.isArray(o.unitIds)&&o.unitIds.every(u=>units.get(u)?.faction===o.faction),'Invalid saved assignment');
+  if(o.deploymentMode==='formation'){
+   const anchor=s.positions.find(p=>p.id===o.targetId);
+   requireThat(o.verb==='reinforce'&&o.faction==='coalition'&&object(o.formationTargets)&&!!anchor,'Invalid formation assignment');
+   for(const [id,to] of Object.entries(o.formationTargets)){
+    const p=s.positions.find(p=>p.id===to);
+    requireThat(o.unitIds.includes(id)&&p?.sectorId===anchor.sectorId&&p.zone===anchor.zone,'Invalid formation slot');
+   }
+  }
+ }
  requireThat(typeof id==='string'&&id.length>0&&Array.isArray(f)&&f.every(e=>object(e)&&Number.isInteger(e.phase)&&e.phase<=s.phase),'Invalid event history or briefing session');
  if(s.phase===0)requireThat(p===null&&f.length===0,'Invalid initial briefing');
  else {

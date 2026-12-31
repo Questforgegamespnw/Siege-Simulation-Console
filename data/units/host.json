@@ -28,7 +28,7 @@
     },
     {
       "id": "shroud-archer",
-      "baseCP": null,
+      "baseCP": 15,
       "baseAR": 0.35,
       "tags": [
         "ranged",

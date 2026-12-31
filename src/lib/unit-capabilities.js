@@ -1,0 +1,14 @@
+// Ordinary command eligibility only. Special actions are deliberately not implied
+// by the ability to stage a unit on an existing exterior approach.
+const groundAssaultTypes=new Set(['swarmer','wraith','black-knight','chevron-commander']);
+export const canGroundAssault=u=>u.faction==='host'&&groundAssaultTypes.has(u.typeId);
+export const isSupportTeam=u=>u.typeId==='brazier-keeper'||u.occupancyClass==='support-team';
+export const isSingleEntity=(u,types)=>!!u.singleEntity||!!types?.unitTypes?.find(t=>t.id===u.typeId)?.tags?.includes('single-entity');
+export const ordinaryCombatProfile=(u,config)=>{
+ const t=(u.faction==='host'?config.hostTypes:config.coalitionTypes)?.unitTypes?.find(t=>t.id===u.typeId);
+ return !!t&&Number.isFinite(t.baseCP)&&Number.isFinite(t.baseAR);
+};
+export function availableOrders(u){
+ if(u.faction==='host')return ['hold-position','deploy-sector','return-nexus',...(canGroundAssault(u)?['assault-sector']:[])];
+ return ['hold-position','reinforce','withdraw',...(!isSupportTeam(u)?['rotate']:[])];
+}

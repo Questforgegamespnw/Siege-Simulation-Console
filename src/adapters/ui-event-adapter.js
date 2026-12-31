@@ -9,6 +9,13 @@ const reasons=Object.freeze({
   'movement-rejected':'The movement resolver rejected the proposed action; no more specific reason was reported.',
   'override-not-legal':'The individual override could not be executed legally.',
   'hold-anchor-displaced':'The company is no longer at its recorded hold position.',
+  'local-access-unmapped':'The current outer position has no mapped connection to the inner defense. No passage is assumed.',
+  'formation-slot-reserved':'The requested slot is reserved by another active formation. The exact order remains active.',
+  'formation-line-full':'No free eligible slot on the assigned defensive line. The company will wait or stage at the muster point.',
+  'formation-route-wait':'Waiting for a legal, unopposed route or available staging capacity to the reserved formation slot.',
+  'combat-profile-incomplete':'This unit lacks a calibrated CP or attrition resistance; exposure to combat is deferred until the profile is complete.',
+  'exterior-return-unavailable':'No mapped exterior return edge from this location. Interior withdrawal requires a separate route.',
+  'no-exterior-access':'The assigned sector has no mapped exterior approach. Reach an interior macro entrance before continuing.',
   'no-route-candidate':'The planner found no acceptable route candidate this phase.',
   'batch-conflict':'The proposed action could not be combined with the other accepted phase actions.',
   'route-not-legal':'The planner could not establish a legal origin or destination for this route.',
@@ -23,7 +30,7 @@ const list=value=>Array.isArray(value)?value:value==null?[]:[value];
 const display=value=>String(value??'Unknown');
 const num=n=>typeof n==='number'&&Number.isFinite(n)?String(Number(n.toFixed(2))):'Unknown';
 const factionName=f=>f==='host'?'Host':f==='coalition'?'Coalition':f??'Unassigned';
-const verbName=v=>({'assault-east-wall':'Assault East Wall','hold-position':'Hold position',reinforce:'Reinforce',withdraw:'Withdraw',rotate:'Rotate'}[v]??display(v));
+const verbName=v=>({'assault-east-wall':'Assault East Wall','assault-sector':'Assault sector','deploy-sector':'Stage at sector','return-nexus':'Return to Nexus','hold-position':'Hold position',reinforce:'Reinforce',withdraw:'Withdraw',rotate:'Rotate'}[v]??display(v));
 
 export function projectBlockages(state){
   // Old diagnostic entries can survive order replacement/cancellation until the
@@ -86,7 +93,7 @@ export function buildPhaseFeed(report,before,after){
       case 'zone-arrival-blocked':
         add({...base,category:'orders',priority:'attention',title:who+' could not arrive',detail:'Destination '+target()+'; arrival deferred. Engine did not report a specific cause.'});break;
       case 'standing-order-blocked':
-        add({...base,category:'orders',priority:'attention',title:who+' · assignment obstructed',detail:(order?verbName(order.verb)+' · ':'')+describeBlockage(e.reason)});break;
+        add({...base,category:'orders',priority:'attention',title:who+' · assignment obstructed',detail:(order?verbName(order.verb)+(['assault-sector','deploy-sector'].includes(order.verb)?' · '+sectorLabel(order.targetId):'')+' · ':'')+describeBlockage(e.reason)});break;
       case 'standing-order-unblocked':
         add({...base,category:'orders',priority:'attention',title:who+' · previous obstruction cleared',detail:'The recorded blockage is no longer present; this does not guarantee movement or completion.'});break;
       case 'combat-resolved': {

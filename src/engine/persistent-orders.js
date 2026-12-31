@@ -1,11 +1,14 @@
 import {resolveSiegePhase} from './phase-resolver.js';
 import {ORDER_PLAN_AUTHORIZATION} from './order-plan-authorization.js';
 import {resolveMovementPhase} from './movement-resolver.js';
-import {coordinateEastWallOrders} from './coordinated-host-dispatch.js';
+import {assaultTargets,isAssaultVerb,assaultTarget,planSectorAssault} from './sector-assault-planner.js';
+import {allocateFormationTargets,formationLine,isFormation,formationRouteAvailable} from './formation-deployment.js';
+import {planHostStaging,stagingComplete} from './host-staging-planner.js';
+import {canGroundAssault,isSupportTeam} from '../lib/unit-capabilities.js';
 import {routeCandidates} from './standing-route-planner.js';
 
 // Commands express intent. Only the movement resolver can authorize an action.
-const verbs=new Set(['hold-position','assault-east-wall','reinforce','withdraw','rotate']);
+const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate']);
 const company=(s,id)=>s.units.find(u=>u.id===id);
 // Translate authoritative resolver failures into stable, actionable diagnostics.
 function movementRejection(error){
@@ -19,11 +22,15 @@ function movementRejection(error){
 }
 function detach(next,ids){
   const selected=new Set(ids);
-  next.standingOrders=(next.standingOrders??[]).map(o=>({...o,unitIds:o.unitIds.filter(id=>!selected.has(id))})).filter(o=>o.unitIds.length);
+  next.standingOrders=(next.standingOrders??[]).map(o=>{
+    const remaining={...o,unitIds:o.unitIds.filter(id=>!selected.has(id))};
+    if(o.formationTargets)remaining.formationTargets=Object.fromEntries(Object.entries(o.formationTargets).filter(([id])=>!selected.has(id)));
+    return remaining;
+  }).filter(o=>o.unitIds.length);
   for(const id of ids)delete next.companyOverrides?.[id];
 }
 /** Newest explicit command wins per company. `replace` remains accepted for older callers. */
-export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs},options={}){
+export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs,deploymentMode},options={}){
   if(!id||!['host','coalition'].includes(faction)||!verbs.has(verb))throw Error('Invalid standing order');
   if(!Array.isArray(unitIds)||!unitIds.length||new Set(unitIds).size!==unitIds.length)throw Error('Standing order requires unique assigned units');
   const next=structuredClone(state);next.standingOrders??=[];next.companyOverrides??={};
@@ -31,18 +38,34 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
   for(const unitId of unitIds){
     const u=company(next,unitId);
     if(!u||u.faction!==faction)throw Error(`Order company/faction mismatch: ${unitId}`);
-    if(verb==='assault-east-wall'&&(faction!=='host'||u.typeId!=='swarmer'))throw Error('East Wall assault executor currently supports Host Swarmers only');
+    if(isAssaultVerb(verb)&&!canGroundAssault(u))throw Error('Unit cannot execute ordinary ground assault');
+  }
+  if(['deploy-sector','return-nexus'].includes(verb)){
+    if(faction!=='host')throw Error('Host staging requires Host units');
+    if(verb==='deploy-sector'&&!assaultTargets(next).includes(targetId))throw Error('Valid fortress sector required');
+    if(verb==='return-nexus')targetId=next.hostNodes.find(n=>n.kind==='host-reserve')?.id;
+  }
+  if(isAssaultVerb(verb)){
+    if(verb==='assault-east-wall'&&targetId!==undefined&&targetId!=='east-wall')throw Error('Legacy East Wall order requires East Wall target');
+    targetId=assaultTarget({verb,targetId});
+    if(!assaultTargets(next).includes(targetId))throw Error('Valid fortress sector required');
   }
   if(['reinforce','withdraw','rotate'].includes(verb)&&faction!=='coalition')throw Error('Coalition executor required');
   if(['reinforce','withdraw'].includes(verb)&&!next.positions.some(p=>p.id===targetId))throw Error('Target position required');
+  if(deploymentMode!==undefined&&!['exact','formation'].includes(deploymentMode))throw Error('Unknown deployment mode');
+  if(deploymentMode==='formation'){
+    if(verb!=='reinforce'||faction!=='coalition'||!formationLine(next.positions.find(p=>p.id===targetId)))throw Error('Formation deployment requires a defensive line reinforcement');
+    if(unitIds.some(id=>isSupportTeam(company(next,id))))throw Error('Formation deployment requires regular companies; support uses exact positions');
+  }
   if(verb==='rotate'){
+    if(unitIds.some(id=>isSupportTeam(company(next,id))))throw Error('Rotate requires regular companies');
     if(!Array.isArray(pairs)||!pairs.length||pairs.some(p=>!Array.isArray(p)||p.length!==2||p[0]===p[1]||p.some(id=>!unitIds.includes(id))))throw Error('Rotate requires assigned company pairs');
     if(new Set(pairs.flat()).size!==pairs.flat().length||new Set(pairs.flat()).size!==unitIds.length)throw Error('Each rotate company must appear in exactly one pair');
   }
   detach(next,unitIds);
   const anchors=Object.fromEntries(unitIds.map(id=>[id,company(next,id).locationId]));
   next.commandSequence=(next.commandSequence??0)+1;
-  next.standingOrders.push({id,faction,unitIds:[...unitIds],verb,targetId,pairs:structuredClone(pairs??[]),anchors,routeVisited:{},status:'active',sequence:next.commandSequence});
+  next.standingOrders.push({id,faction,unitIds:[...unitIds],verb,targetId,pairs:structuredClone(pairs??[]),anchors,routeVisited:{},status:'active',sequence:next.commandSequence,...(deploymentMode==='formation'?{deploymentMode,formationTargets:{}}:{})});
   return next;
 }
 export function cancelStandingOrder(state,id){const next=structuredClone(state);next.standingOrders=(next.standingOrders??[]).filter(o=>o.id!==id);return next;}
@@ -67,38 +90,56 @@ export function planPersistentOrders(state,config){
     if(!company(state,unitId)||company(state,unitId).cohesion<=0)continue;
     if(!accept(order))blocked.push({unitId,orderId:`override:${order.sequence??0}`,reason:lastRejection??'override-not-legal'});
   }
-  for(const standing of [...(state.standingOrders??[])].sort((a,b)=>(b.sequence??0)-(a.sequence??0))){
+  const standings=[...(state.standingOrders??[])].sort((a,b)=>(b.sequence??0)-(a.sequence??0));
+  const {allocated,slots}=allocateFormationTargets(state,config,standings);
+  for(const standing of standings){
     if(standing.status!=='active')continue;
     const eligible=standing.unitIds.filter(id=>!assigned.has(id)&&!(id in (state.companyOverrides??{}))&&company(state,id)?.cohesion>0);
     if(standing.verb==='hold-position'){
       for(const id of eligible)if(company(state,id).locationId!==standing.anchors[id])blocked.push({unitId:id,reason:'hold-anchor-displaced'});
-    }else if(standing.verb==='assault-east-wall'){
-      // The East Wall fixture dispatcher handles nexus/approach/climb/assault.
-      // Companies already in other macro zones route toward East Wall through
-      // the shared graph; they never receive an unrelated East Wall host-step.
-      const remote=eligible.filter(id=>{
-        const u=company(state,id),p=state.positions.find(p=>p.id===u.locationId);
-        return p&&p.sectorId!=='east-wall'&&u.locationId!=='HN';
-      });
-      for(const id of remote){
-        const u=company(state,id);
-        const candidates=routeCandidates(state,u,'EWIP_1',config,{avoidZones:standing.routeVisited?.[id]??[]});
-        if(!candidates.some(accept))blocked.push({unitId:id,reason:lastRejection??'no-route-candidate'});
-      }
-      const local=eligible.filter(id=>!remote.includes(id));
-      const priorNexusDestinations=accepted.filter(o=>company(state,o.unitId)?.locationId==='HN'&&o.kind==='host-step').map(o=>o.to);
-      const dispatch=coordinateEastWallOrders(state,config,{maxSwarmers:30,eligibleIds:local,nexusLimit:Math.max(0,3-priorNexusDestinations.length),priorNexusDestinations});
-      const candidates=dispatch.orders;
-      for(const item of dispatch.deferred)blocked.push({unitId:item.unitId,reason:'movement-rejected'});
-      for(const order of candidates)if(!accept(order))blocked.push({unitId:order.unitId,reason:'batch-conflict'});
+    }else if(isAssaultVerb(standing.verb)){
+      blocked.push(...planSectorAssault(state,config,standing,eligible,{accepted,accept,lastReason:()=>lastRejection}));
+    }else if(['deploy-sector','return-nexus'].includes(standing.verb)){
+      blocked.push(...planHostStaging(state,config,standing,eligible,{accepted,accept,lastReason:()=>lastRejection}));
     }else if(['reinforce','withdraw'].includes(standing.verb)){
-      for(const id of eligible){
-        const u=company(state,id),destination=state.positions.find(p=>p.id===standing.targetId);
-        if(u.locationId===standing.targetId||u.locationId===`EN_ROUTE:${id}`||state.pendingOrders?.some(p=>p.unitId===id))continue;
-        const origin=state.positions.find(p=>p.id===u.locationId);
-        if(!origin||!destination){blocked.push({unitId:id,reason:'route-not-legal'});continue;}
-        const candidates=routeCandidates(state,u,standing.targetId,config,{avoidZones:standing.routeVisited?.[id]??[]});
-        if(!candidates.some(accept))blocked.push({unitId:id,reason:lastRejection??'no-route-candidate'});
+      const formation=isFormation(standing),targets=allocated[standing.id]??{};
+      const anchor=state.positions.find(p=>p.id===standing.targetId);
+      const stage=state.positions.find(p=>p.sectorId===anchor?.sectorId&&p.zone==='muster');
+      const allAllocatedArrived=Object.values(allocated).every(map=>Object.entries(map).every(([id,to])=>
+        state.positions.find(p=>p.id===to)?.sectorId!==anchor?.sectorId||company(state,id)?.locationId===to));
+      const stageOverflowAllowed=stage&&allAllocatedArrived&&!standings.some(o=>o.status==='active'&&!isFormation(o)&&['reinforce','withdraw'].includes(o.verb)&&state.positions.find(p=>p.id===o.targetId)?.sectorId===anchor?.sectorId&&o.unitIds.some(id=>company(state,id)?.cohesion>0&&company(state,id)?.locationId!==o.targetId));
+      // Assigned line members move first. Overflow can stage only when it will
+      // not consume the muster capacity needed by the assigned companies.
+      const ordered=formation?[...eligible].sort((a,b)=>Number(!!targets[b])-Number(!!targets[a])):eligible;
+      for(const id of ordered){
+        const u=company(state,id);
+        if(u.locationId===`EN_ROUTE:${id}`||state.pendingOrders?.some(p=>p.unitId===id))continue;
+        const final=formation?targets[id]:standing.targetId;
+        const overflow=formation&&!final;
+        const targetId=overflow?(stageOverflowAllowed?stage?.id:null):final;
+        if(overflow)blocked.push({unitId:id,reason:'formation-line-full'});
+        if(!targetId||u.locationId===targetId)continue;
+        const destination=state.positions.find(p=>p.id===targetId),origin=state.positions.find(p=>p.id===u.locationId);
+        lastRejection=null;
+        if(!origin||!destination){if(!overflow)blocked.push({unitId:id,reason:'route-not-legal'});continue;}
+        const candidates=routeCandidates(state,u,targetId,config,{avoidZones:standing.routeVisited?.[id]??[],shortestOnly:formation});
+        const eligibleCandidate=o=>{
+          if(formation){
+            if(overflow&&o.to===stage?.id){
+              const staged=state.units.filter(x=>x.faction==='coalition'&&!isSupportTeam(x)&&x.cohesion>0&&x.locationId===stage.id).length+
+                (state.pendingOrders??[]).filter(p=>p.to===stage.id).length+accepted.filter(a=>a.to===stage.id).length;
+              if(staged>=Math.max(0,stage.capacity-1))return false;
+            }
+            return formationRouteAvailable(state,u,o,accepted,slots);
+          }
+          // Existing explicit orders retain exact intent, but must not consume
+          // a slot reserved by another active formation.
+          const reserved=Object.values(allocated).some(m=>Object.entries(m).some(([other,p])=>other!==id&&p===o.to));
+          return !reserved||formationRouteAvailable(state,u,o,accepted,slots);
+        };
+        const options=candidates.filter(eligibleCandidate);
+        if(!options.some(accept)&&!overflow)
+          blocked.push({unitId:id,reason:formation?'formation-route-wait':candidates.length&&!options.length?'formation-slot-reserved':lastRejection??'no-route-candidate'});
       }
     }else if(standing.verb==='rotate'){
       for(const [a,b] of standing.pairs){
@@ -115,7 +156,7 @@ export function planPersistentOrders(state,config){
     const owner=(state.standingOrders??[]).find(o=>o.status==='active'&&o.unitIds.includes(item.unitId));
     if(owner)item.orderId=owner.id;
   }
-  return {orders:accepted,blocked};
+  return {orders:accepted,blocked,formationTargets:allocated};
 }
 export function resolveOrderedSiegePhase(state,config){
   const plan=planPersistentOrders(state,config);
@@ -123,6 +164,7 @@ export function resolveOrderedSiegePhase(state,config){
   result.state.standingOrders??=[];result.state.companyOverrides??={};
   for(const standing of result.state.standingOrders){
     if(standing.status!=='active')continue;
+    if(isFormation(standing))standing.formationTargets=plan.formationTargets[standing.id]??{};
     // A standing order remembers the macro zones already departed during its
     // lifetime. Detours cannot bounce straight back into a blocked shortest hop.
     standing.routeVisited??={};
@@ -132,7 +174,8 @@ export function resolveOrderedSiegePhase(state,config){
       if(!visited.includes(event.fromZone))standing.routeVisited[event.unitId]=[...visited,event.fromZone];
     }
     if(standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0)){standing.status='exhausted';continue;}
-    if(['reinforce','withdraw'].includes(standing.verb)&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===standing.targetId))standing.status='fulfilled';
+    if(['reinforce','withdraw'].includes(standing.verb)&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===(isFormation(standing)?standing.formationTargets[id]:standing.targetId)))standing.status='fulfilled';
+    if(['deploy-sector','return-nexus'].includes(standing.verb)&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||stagingComplete(result.state,standing,company(result.state,id))))standing.status='fulfilled';
     if(standing.verb==='rotate'&&standing.pairs.every(([a,b])=>company(result.state,a)?.locationId===standing.anchors[b]&&company(result.state,b)?.locationId===standing.anchors[a]))standing.status='fulfilled';
   }
   // Only emit obstruction transitions; a continuing blockage stays in state but

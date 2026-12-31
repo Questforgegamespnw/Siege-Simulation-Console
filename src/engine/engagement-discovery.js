@@ -14,10 +14,15 @@ export function discoverEngagements(state, {fortress, fireCoverage, innerSupport
   const melee=[]; const exterior=[];
   const suppressed=new Set(suppressedSectors);
   const claim=(u,kind)=>{if(used.has(u.id)) throw new Error(`Double-counted ${u.id} in ${kind}`);used.add(u.id);};
-  for (const zone of fireCoverage.zones) {
+  // Defensive lines without exterior fire coverage still resolve normal melee.
+  const zones=[...fireCoverage.zones];
+  for(const sectorId of new Set(fortress.positions.filter(p=>p.zone==='single').map(p=>p.sectorId))){
+    if(!zones.some(z=>z.sectorId===sectorId))zones.push({sectorId,firingPositionIds:[],targetNodeIds:[]});
+  }
+  for (const zone of zones) {
     const sectorId=zone.sectorId;
     const outer=new Set(fortress.positions.filter(p=>p.sectorId===sectorId&&p.zone==='outer').map(p=>p.id));
-    const inner=new Set(fortress.positions.filter(p=>p.sectorId===sectorId&&p.zone==='inner').map(p=>p.id));
+    const inner=new Set(fortress.positions.filter(p=>p.sectorId===sectorId&&['inner','single'].includes(p.zone)).map(p=>p.id));
     const sectorPositions=new Set([...outer,...inner]);
     const hostInSector=state.units.filter(u=>u.cohesion>0&&u.faction==='host'&&sectorPositions.has(u.locationId));
     const outerHost=hostInSector.filter(u=>outer.has(u.locationId));

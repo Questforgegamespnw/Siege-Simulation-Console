@@ -37,7 +37,7 @@ export function validateHostStep(state, topology, unit, destinationId) {
   const graph = adjacency(topology.edges);
   if (!graph.get(unit.locationId)?.has(destinationId)) throw new Error('No physical Host access edge');
   const target = state.positions.find(p => p.id === destinationId);
-  if (target && target.controller !== 'host') throw new Error('Enemy position requires explicit assault/claim');
+  if (target && destinationId!==topology.nexusId && target.controller !== 'host') throw new Error('Enemy position requires explicit assault/claim');
   if ((target && (positionState(state,destinationId).contested || positionState(state,destinationId).controlChallenge)) || state.hostNodeContested?.includes(destinationId)) throw new Error('Destination contested');
   if (!reachableHostNodes(state, topology).has(destinationId)) throw new Error('No uncontested Host corridor from nexus');
 }

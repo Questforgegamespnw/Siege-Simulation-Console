@@ -5,7 +5,7 @@ import {positionOccupancy} from '../lib/local-network.js';
  * total length, so a blocked shortest next hop can fall back to a longer detour.
  * Every proposal is still subject to the authoritative movement resolver.
  */
-export function routeCandidates(state,unit,targetId,config,{avoidZones=[]}={}){
+export function routeCandidates(state,unit,targetId,config,{avoidZones=[],shortestOnly=false}={}){
   const target=state.positions.find(p=>p.id===targetId);
   const origin=state.positions.find(p=>p.id===unit.locationId);
   if(!target||!origin)return [];
@@ -37,6 +37,7 @@ export function routeCandidates(state,unit,targetId,config,{avoidZones=[]}={}){
   paths.sort((a,b)=>a.length-b.length||(a.first.kind==='surface'?0:1)-(b.first.kind==='surface'?0:1)||a.first.to.localeCompare(b.first.to));
   const choices=[],seen=new Set();
   for(const path of paths){
+    if(shortestOnly&&path.length!==paths[0].length)break;
     for(const to of [...zoneAnchors(state,path.first.to,path.first.kind)].sort()){
       const key=`${path.first.kind}:${to}`;
       if(seen.has(key))continue;

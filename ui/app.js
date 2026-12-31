@@ -10,10 +10,10 @@ let positions=S.positions;
 const hostNodeIds=new Set((T.host.nodes??T.host.hostNodes??[]).map(n=>n.id));
 const labels={'swarmer':'Swarmers','harpy':'Harpies','wraith':'Wraiths','black-knight':'Black Knights','archer':'Archers','men-at-arms':'Men-at-Arms','spearman':'Spearmen','brazier-keeper':'Brazier Keepers','chevron-commander':'Chevron Commander','dragon':'Dragon','thurible-priest':'Thurible Priest','shroud-archer':'Shroud Archers'};
 const readUnits=()=>S.units.map(u=>({...u,f:u.faction,loc:u.locationId,type:labels[u.typeId]||u.typeId,coh:u.cohesion}));
-const orderLabels={'hold-position':'Hold','assault-east-wall':'Assault','reinforce':'Reinforce','withdraw':'Withdraw','rotate':'Rotate'};
+const orderLabels={'hold-position':'Hold','assault-east-wall':'Assault','assault-sector':'Assault','deploy-sector':'Deploy to approach','return-nexus':'Return to Nexus','reinforce':'Reinforce','withdraw':'Withdraw','rotate':'Rotate'};
 const readOrders=()=>S.standingOrders.map(o=>{
  const blocks=(S.blockageDetails??[]).filter(b=>b.orderId===o.id);
- return {id:o.id,f:o.faction,type:orderLabels[o.verb]||o.verb,ids:o.unitIds,target:o.targetId??(o.verb==='rotate'?'Exchange positions':'Current positions'),state:o.status,
+ return {id:o.id,f:o.faction,type:o.deploymentMode==='formation'?'Fill defensive line':orderLabels[o.verb]||o.verb,ids:o.unitIds,formation:o.deploymentMode==='formation',allocations:o.formationTargets??{},target:(['assault-sector','assault-east-wall','deploy-sector'].includes(o.verb)?names[o.targetId??'east-wall']:o.targetId)??(o.verb==='rotate'?'Exchange positions':'Current positions'),state:o.status,
  reason:blocks.length?blocks.length+' blockage'+(blocks.length===1?'':'s')+' · '+[...new Set(blocks.map(b=>b.reason))].join(', '):'',
  blockageText:blocks.map(b=>b.unitId+': '+b.explanation+' ['+b.reason+']').join('; ')};
 });
@@ -38,19 +38,29 @@ async function submitCommand(command){
 function issue(){
  if(!selected.size||busy)return;
  const ids=[...selected],us=ids.map(unit),faction=us[0].f;
- const choices=['hold-position'];
- if(faction==='host'&&us.every(u=>u.typeId==='swarmer'))choices.push('assault-east-wall');
- if(faction==='coalition'){choices.push('reinforce','withdraw');if(ids.length===2)choices.push('rotate');}
+ const choices=(us[0].availableOrders??['hold-position']).filter(v=>us.every(u=>(u.availableOrders??['hold-position']).includes(v))&&(v!=='rotate'||ids.length===2));
+ const canForm=faction==='coalition'&&us.every(u=>u.typeId!=='brazier-keeper');
  const replaced=ids.filter(id=>orderFor(id)).length;
- modal('Issue '+faction+' order',`<form id="commandForm" class="form-grid"><p>${esc(ids.join(', '))}</p><label>Order<select id="verb">${choices.map(v=>`<option value="${v}">${orderLabels[v]}${v==='assault-east-wall'?' · East Wall':''}</option>`).join('')}</select></label><div id="targetFields"></div><div class="notice">${replaced?replaced+' selected companies have assignments that this command will replace. ':''}Registers intent only. The engine executes legal moves and combat on Resolve phase.</div><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button type="submit" class="primary">Register order</button></div></form>`);
- function targetFields(){const v=$('verb').value;if(v==='reinforce'||v==='withdraw'){
+ modal('Issue '+faction+' order',`<form id="commandForm" class="form-grid"><p>${esc(ids.join(', '))}</p><label>Order<select id="verb">${choices.map(v=>`<option value="${v}">${orderLabels[v]}</option>`).join('')}</select></label><div id="targetFields"></div><div class="notice">${replaced?replaced+' selected companies have assignments that this command will replace. ':''}Registers intent only. The engine executes legal moves and combat on Resolve phase.</div><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button type="submit" class="primary">Register order</button></div></form>`);
+ function targetFields(){const v=$('verb').value;if(['assault-sector','deploy-sector'].includes(v)){
+ $('targetFields').innerHTML=`<label>Target sector<select id="target" required><option value="">Choose a sector</option>${sectors.filter(id=>v!=='deploy-sector'||T.host.nodes.some(n=>n.kind==='approach'&&n.sectorId===id)).map(id=>'<option value="'+esc(id)+'">'+esc(names[id])+'</option>').join('')}</select></label><small>Approach and advance only via existing legal routes. ${v==='deploy-sector'?'Approach staging only; no automatic climb, flight or attack. Incomplete combat profiles must wait.':'Dawnstone and Deep Barracks require interior access.'}</small>`;
+ }else if(v==='reinforce'||v==='withdraw'){
  const ps=positions.filter(p=>!hostNodeIds.has(p.id));
- $('targetFields').innerHTML=`<label>Destination position<select id="target" required><option value="">Choose a position</option>${ps.map(p=>`<option value="${esc(p.id)}">${esc(names[p.sectorId]||p.sectorId)} · ${esc(p.id)} · ${esc(p.label)}</option>`).join('')}</select></label><small>Destinations are not guaranteed reachable. The phase planner will evaluate legality.</small>`;
- }else $('targetFields').innerHTML=v==='rotate'?'<p>Exchange the two selected companies’ positions, subject to phase-time legality.</p>':'';}
+ $('targetFields').innerHTML=`${v==='reinforce'&&canForm?`<label>Deployment mode<select id="deploymentMode"><option value="exact" ${ids.length===1?'selected':''}>Exact position</option><option value="formation" ${ids.length>1?'selected':''}>Fill defensive line</option></select></label>`:''}<label>Destination position<select id="target" required></select></label><small id="deploymentHint"></small>`;
+ const mode=v==='reinforce'&&canForm?$('deploymentMode'):null;
+ function destinations(){
+  const formation=mode?.value==='formation',prior=$('target').value;
+  const eligible=ps.filter(p=>!formation||['outer','inner','single'].includes(p.zone));
+  $('target').innerHTML='<option value="">Choose a position</option>'+eligible.map(p=>`<option value="${esc(p.id)}">${esc(names[p.sectorId]||p.sectorId)} · ${esc(p.id)} · ${esc(p.label)}</option>`).join('');
+  if(eligible.some(p=>p.id===prior))$('target').value=prior;
+  $('deploymentHint').textContent=formation?'Anchor first; fill available slots on this defensive line. Excess companies wait or stage at muster.':'Exact destination; capacity and route legality still apply.';
+ }
+ if(mode)mode.onchange=destinations;destinations();
+ }else $('targetFields').innerHTML=v==='return-nexus'?'<p>Return through accessible secured exits and mapped exterior stages to the Host Nexus.</p>':v==='rotate'?'<p>Exchange the two selected companies’ positions, subject to phase-time legality.</p>':'';}
  $('verb').onchange=targetFields;targetFields();
- $('commandForm').onsubmit=e=>{e.preventDefault();submitCommand({action:'issue',faction,unitIds:ids,verb:$('verb').value,targetId:$('target')?.value});};
+ $('commandForm').onsubmit=e=>{e.preventDefault();submitCommand({action:'issue',faction,unitIds:ids,verb:$('verb').value,targetId:$('target')?.value,...($('verb').value==='reinforce'&&canForm?{deploymentMode:$('deploymentMode').value}:{})});};
 }
-function inspectOrder(id){const o=orders.find(o=>String(o.id)===String(id));if(!o||busy)return;modal('Assignment',`<p>${esc(o.type)} · ${esc(o.target)} · ${esc(o.state)}</p><p>${esc(o.blockageText??'')}</p><p>${esc(o.ids.join(', '))}</p><p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button id="replaceOrder">Select companies / replace</button><button id="cancelOrder">Cancel assignment</button></div>`);$('replaceOrder').onclick=()=>{selected=new Set(o.ids.filter(id=>unit(id)?.coh>0));anchor=null;render();issue()};$('cancelOrder').onclick=()=>submitCommand({action:'cancel',id:o.id});}
+function inspectOrder(id){const o=orders.find(o=>String(o.id)===String(id));if(!o||busy)return;modal('Assignment',`<p>${esc(o.type)} · ${esc(o.target)} · ${esc(o.state)}</p><p>${esc(o.blockageText??'')}</p><p>${esc(o.ids.join(', '))}</p>${o.formation?'<h3>Formation destinations</h3>'+o.ids.map(id=>'<div class="log-row">'+esc(id)+' → '+esc(o.allocations[id]??'Waiting for slot')+'</div>').join(''):''}<p id="commandError" role="alert" style="color:var(--red)"></p><div class="dialog-actions"><button id="replaceOrder">Select companies / replace</button><button id="cancelOrder">Cancel assignment</button></div>`);$('replaceOrder').onclick=()=>{selected=new Set(o.ids.filter(id=>unit(id)?.coh>0));anchor=null;render();issue()};$('cancelOrder').onclick=()=>submitCommand({action:'cancel',id:o.id});}
 function summary(){
  const p=S.lastPhase;if(!p){modal('Phase '+S.phase+' · Current state','<p>No phase has been resolved yet.</p>');return;}
  const section=(name,rows)=>`<h3>${name}</h3>${rows.length?rows.map(x=>`<div class="log-row">${esc(x)}</div>`).join(''):'<p class="empty">None</p>'}`;
@@ -139,7 +149,7 @@ function transitHTML(f){
  const travelers=units.filter(u=>u.f===f&&u.loc.startsWith('EN_ROUTE:')&&u.coh>0);
  return `<div class="transit"><h3>In transit · ${travelers.length}</h3>${travelers.map(u=>{const p=pending.find(p=>p.unitId===u.id);return unitHTML(u)+`<small>${esc(p?.from??'Unknown')} → ${esc(p?.to??'Unknown')} · Arrival phase ${esc(p?.arrivalPhase??'pending')}</small>`}).join('')||'<p class="empty">No companies in transit.</p>'}</div>`;
 }
-function ordersHTML(f){return orders.filter(o=>o.f===f).map(o=>`<button class="order" data-order="${o.id}"><span class="state ${o.reason?'blocked':o.state.toLowerCase()}">${esc(o.state)}${o.reason?' · blocked':''}</span><b>${esc(o.type)} · ${esc(o.target)}</b><small>${esc(o.ids.join(', '))}</small>${o.reason?`<small>${esc(o.reason)}</small>`:''}</button>`).join('')||'<p class="empty">No assignments.</p>'}
+function ordersHTML(f){return orders.filter(o=>o.f===f).map(o=>`<button class="order" data-order="${o.id}"><span class="state ${o.reason?'blocked':o.state.toLowerCase()}">${esc(o.state)}${o.reason?' · blocked':''}</span><b>${esc(o.type)} · ${esc(o.target)}</b><small>${esc(o.ids.join(', '))}</small>${o.formation?'<small>'+Object.keys(o.allocations).length+' / '+o.ids.length+' slots reserved</small>':''}${o.reason?`<small>${esc(o.reason)}</small>`:''}</button>`).join('')||'<p class="empty">No assignments.</p>'}
 const readConditions=()=>Object.fromEntries(S.sectors.map(s=>[s.id,[s.condition===6?'Secure':s.condition===0?'Overrun':s.condition===null?'Unrated':'Condition',s.condition,s.total?`${s.held}/${s.total} held`:'Reserve',s.condition===6?'#94c6a4':'#d3b67c']]));
 let cond=readConditions();
 function overview(){return sectors.map(s=>{let [label,score,trend,tone]=cond[s];return `<button class="sector-tab ${active===s?'active':''}" data-sector="${s}" style="--tone:${tone}"><b>${names[s]}</b><span class="condition" style="color:${tone}">${label}${score!==null?' · '+score+'/6':''}</span>${score!==null?`<span class="meter">${Array.from({length:6},(_,i)=>`<i class="${i<score?'filled':''}"></i>`).join('')}</span>`:''}<small>${trend}</small></button>`}).join('')}

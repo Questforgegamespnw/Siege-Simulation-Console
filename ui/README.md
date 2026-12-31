@@ -142,3 +142,86 @@ Narrative briefing and alternate passage text are restored. GM acknowledgments a
 6. Stop the server and confirm `.siege-saves/` is present and ignored by Git. Do not delete or edit active checkpoint files during live play.
 
 Validation: 179 accepted tests plus seven persistence tests (restart/continuation with in-transit unit, independent manual/previous/new recovery, corrupt-file fallback, checksum and scenario mismatch, failed writes/stale revisions, six-phase combat and narration round trip, and dashboard interactions against live HTTP using a DOM stub). Native Windows/browser acceptance is still required.
+
+---
+
+# UI v0.3A — Generalized sector assault
+
+Overlay on top of accepted UI v0.2F. Stop the server, extract at the repository root, run `npm.cmd test` (194 passing expected), then `npm.cmd start`. No dependency or scenario data changes; saved v0.2F checkpoints remain readable under the same configuration fingerprint.
+
+## Operator workflow
+
+Select Host Swarmer companies and choose **Assault**, then choose East Wall, West Wall, Gatehouse, Residential, Dawnstone or Deep Barracks. Registering the assignment does not advance time. The target is a macro-sector objective, not a single position command. New explicit assignments still supersede the selected companies' previous assignment only. The card and log identify the target sector. Assault persists until cancelled, superseded, or exhausted; it does not silently become Hold when one position falls.
+
+| Sector | Current legal access |
+| --- | --- |
+| East Wall | Three approach/climbing lanes; three mapped inner positions and muster. |
+| West Wall | Three approach/climbing lanes; three mapped inner positions and muster. |
+| Gatehouse | Four approach/climbing lanes. Outer-to-inner local access remains unmapped. |
+| Residential | Two approach/climbing lanes. Outer-to-inner local access remains unmapped. |
+| Dawnstone | Existing interior macro routes; no exterior climbing lane. Single defensive line now resolves normal direct melee and phase-committed capture. |
+| Deep Barracks | Existing tunnel entrance via macro route; physical defense includes present Coalition companies. No direct exterior route. |
+
+An assignment to Dawnstone or Deep Barracks from the Host Nexus reports `no-exterior-access` and waits; first establish a legal interior foothold using another assignment, then retarget. The planner does not choose an unrelated front as a strategic attack on the GM's behalf. Gatehouse/Residential companies at a breached outer position report `local-access-unmapped`; no geometric connection is invented. East/West inner positions 4–5 remain outside the approved three-position local network. Muster and DB remain neutral occupancy/defense locations under the existing control model; no invented tunnel spaces or new ownership mechanics.
+
+## Engine boundary
+
+`assault-sector` takes a fortress sector ID. Existing `assault-east-wall` orders (including saved sessions and headless fixtures) still execute East Wall using the same generalized persistent planner. The older East-specific standalone dispatcher/coordinator remain available for historical experiments and tests; the live persistent executor no longer calls them. Target validation is in the engine. `src/engine/sector-assault-planner.js` discovers exterior edges from Host topology, uses the existing local graph and macro route candidates, and submits candidates through the full provisional movement batch validator. It does not change state or calculate CP. It prioritizes capture commitment, local follow-through, and exterior approach/climb; it balances exterior lanes by current and projected occupancy across all three stages. The existing shared three-company nexus dispatch budget is preserved across all simultaneous assignments; newest explicit orders still have priority. Capacity, frontage, contact vs. capture, and phase timing remain authoritative in the movement/phase resolvers. A company on an incorrect exterior lane can return via actual reverse edges to the nexus, then approach its new target in subsequent phases. Cross-sector movement continues using the existing macro resolver (including physical departure access and pending arrival). The previously discussed sector-condition threshold for ground exits is not added in this release; that requires a separate rules alignment, especially in sectors with no defined condition mapping.
+
+The ordinary Host capture action now also accepts Coalition-controlled single defensive line positions such as Dawnstone; it still requires physical presence, no effective defenders, a full phase commitment and post-combat confirmation. The combat discovery includes single defensive lines without requiring an exterior ranged-fire coverage zone. Tunnel/muster combat remains the existing direct-compartment defense model. No additional melee, ranged, replacement, flight, special-unit, or siege-equipment CP changes. Host assault automation is still Swarmer-only; expansion to the rest of the roster is v0.3B.
+
+## Desktop acceptance
+
+1. Save a manual checkpoint or start a fresh test siege. Assign six Swarmers to West Wall and six different Swarmers to East Wall. Resolve phases. Verify the two batches approach only their own fronts, wait if the shared nexus dispatch budget is full, then climb and contact.
+2. Issue separate Gatehouse and Residential assaults. Verify the correct outer lanes, frontage, and capture commitments. With no defenders on the outer line, observe the explicit unmapped inner-access blockage rather than teleporting.
+3. Retarget a company currently climbing East Wall to West Wall; verify it returns to approach, then Nexus, then the new approach.
+4. Issue Dawnstone or Deep Barracks assault for a Nexus company; verify a no-exterior-access report. After an interior foothold is established, assign an interior company to one of those destinations and inspect en-route movement, arrival and actual defense.
+5. Verify old East Wall assignments, Coalition hold/reinforce/withdraw/rotate and Save / Load still work. The existing six-phase benchmark and all previous tests remain green.
+
+Validation: 186 accepted tests plus eight new tests for six destinations, four exterior fronts with mapped lane counts and capture, parallel assignments and precedence, reverse traversal, Dawnstone and DB route/contact, Dawnstone capture, checkpoint compatibility, and dashboard target selection via live HTTP with a DOM stub. Native browser and Windows acceptance remain desktop tasks.
+
+---
+
+# UI v0.3B — Formation deployment and roster order coverage
+
+Overlay on the accepted UI v0.3A. Stop the actual server (check port 3000 for stale processes if necessary), extract at repository root, run `npm.cmd test` (206 passing expected) and `npm.cmd start`. Refresh the dashboard. No new dependencies or topology changes.
+
+## Coalition formations
+
+Select three Archer companies and choose Reinforce. Single selection defaults to Exact position; selecting multiple regular companies defaults to Fill defensive line. The mode is explicit in the submitted order. Choose EWOP_2 as the anchor, for example. On the first resolved phase the engine reserves EWOP_2, EWOP_1 and EWOP_3 (assuming available), and retains one batch assignment in the order panel. Click that card to inspect individual reserved destinations and waiting companies. Exact mode continues to specify one position for all selected units. Withdraw and Rotate retain their precise existing behavior.
+
+- Restrict formation destinations to the same sector and defensive line (outer, inner, or single). Fill by distance in the scenario's ordered positional line, not fabricated movement edges. Already-occupied eligible positions of selected companies are retained before allocating the remaining slots.
+- Only Coalition-controlled, uncontested, mapped or already-occupied positions are eligible for automatic allocation. Unmapped inner 4/5 are not freely reachable just because their numbers are adjacent. The underlying route resolver validates each actual movement against the full provisional batch. An explicit exact order still uses existing route/assault/rally behavior.
+- Do not displace a unit, overwrite a different company's Hold, or claim a slot reserved by another formation. New explicit orders override their selected companies only; removing a company from a formation releases its reservation without cancelling the rest.
+- Reservations persist across phases and checkpoint restoration. Occupied slots, pending arrivals, explicit target intents and other formations are considered when allocating. A blocked assigned company waits rather than silently changing its destination. No new local edge or extra movement action is introduced.
+- The two-space muster capacity is respected. Formation traffic queues for the shortest route rather than taking avoidable detours around traffic. Unallocated overflow waits in the current safe position until the assigned companies arrive; then one overflow company may stage at a safe muster, preserving one slot for new arrivals. If other assignments still require that sector's staging access, excess companies wait further back. Once a slot becomes vacant, an active overflow company can reserve it. The order completes only when all surviving members reach reserved destinations.
+- Regular Coalition movement capacity now excludes depleted units and support teams consistently. Brazier Keepers use exact deployment and can share a friendly regular-company position without consuming its regular slot; their separate support effects and unresolved AR are not calibrated here.
+
+## Host ordinary orders
+
+The state projection advertises the allowed ordinary commands for each actual roster member, and the UI offers only commands shared by all selected units.
+
+| Unit | Ordinary orders |
+| --- | --- |
+| Swarmers, Wraiths, Black Knights, Chevron Commander | Hold, Assault sector, Deploy to approach, Return to Nexus |
+| Harpies | Hold, Deploy to approach, Return to Nexus |
+| Shroud Archer aggregate | Hold, Deploy to approach, Return to Nexus |
+| Dragon | Hold, Deploy to approach (blocked pending AR), Return to Nexus |
+
+Deploy to approach uses only the four mapped exterior fronts, no implicit climb, attack or flight. It stops in an approach lane and fulfills when all selected living units are staged. Approach staging is exposed to ordinary Coalition exterior fire. A missing CP or AR profile blocks staging explicitly rather than inventing a stat or crashing an exposed combat calculation. The documented Shroud Archer contingent has 15 CP **total**, not per individual archer, and existing 35% AR; the canonical data now activates that known aggregate CP. Its ranged suppression/mark actions are still separate and unimplemented. Dragon AR remains unspecified, so the deployment instruction is accepted but reports combat-profile-incomplete and stays at reserve. Harpies do not acquire a flight state or grounded modifier yet. Siege Beasts, Thurible Priests and Shroud Ballistae exist in the type catalog but have no instantiated runtime companies in the current deployment roster; no invented counts or unit IDs are introduced.
+
+Ordinary ground assault uses the same validated topology and phase sequence as the Swarmers. Wraiths do not gain leap and Black Knights do not gain the ballista-vault ability. Single-entity status comes from the archetype's existing tag (or a legacy explicit flag); it exempts those entities from conventional combat frontage, not physical muster/DB/passage capacity. Global three-company Nexus dispatch remains. Return to Nexus follows existing reverse assault-entry, climb and approach edges; an interior unit can move to a secured reachable outer exit first. No exterior exit is invented for disconnected compartments or unmapped sectors. Interior macro route rules and sector-condition threshold follow-up remain as before.
+
+## Persistence / compatibility
+
+The version 1 snapshot still stores full runtime state; formation targets are optional members of the standing order object. Validation checks their assignment membership and defensive line. The one canonical configuration change is the already documented 15 CP aggregate Shroud Archer. Checkpoints from the identical old configuration with only that CP field unset are allowed by a narrow compatibility check; no unrelated fingerprint mismatch is accepted. The next save uses the current fingerprint. Existing v0.3A assignments are still executable. Keep an external backup for rollbacks across versions.
+
+## Live acceptance
+
+1. Save a checkpoint, select three Archers from DB, Reinforce / Fill defensive line / EWOP_2. Resolve several phases. Inspect the one batch card and verify three distinct outer positions and no overcrowded muster. In an undefended test, that example fills by phase five.
+2. Select a fourth or fifth company in a new batch. Confirm occupied positions are not displaced and overflow reports a waiting slot. Free a line position by explicit withdrawal and verify the waiting formation fills it. Reassign one company with Hold or exact Reinforce; verify other members retain their destinations.
+3. Try a mixed ground assault of Swarmers, Wraiths and Black Knights. Inspect actual approach/climb/contact and separate conventional frontage. Issue Deploy to approach to Harpies and Shroud Archer, then Return to Nexus. Check actual exterior fire if defenders are present.
+4. Issue a Dragon deployment. Confirm the unresolved-profile diagnostic and no crash; the dragon remains in reserve.
+5. Save and restart mid-formation, then confirm reserved slots, active/fulfilled orders and transit all resume. Native Windows and browser checks remain desktop acceptance tasks.
+
+Validation: 194 accepted regression tests (the unknown CP fixture now uses the still-uncalibrated Ballista archetype instead of the calibrated Shroud Archer), plus 12 new tests covering formation allocation, staged overflow, occupancy and contestation, parallel reservation, exact-order conflict, live roster capability projection, mixed ground assault/frontage, staged fire/return, Brazier support movement, legacy/current save support, live HTTP dashboard interaction via DOM stub, and interior-to-exterior return. Total 206 passing.

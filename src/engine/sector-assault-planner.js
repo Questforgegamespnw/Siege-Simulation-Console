@@ -1,5 +1,4 @@
-import {leapFrontageExempt} from '../lib/shroud.js';
-import {canGroundAssault,isSingleEntity,ordinaryCombatProfile} from '../lib/unit-capabilities.js';
+import {canGroundAssault,ordinaryCombatProfile} from '../lib/unit-capabilities.js';
 import {localNetwork,positionOccupancy} from '../lib/local-network.js';
 import {securedHostPosition} from '../lib/position-state.js';
 import {routeCandidates} from './standing-route-planner.js';
@@ -32,9 +31,12 @@ export function planSectorAssault(state,config,standing,eligible,{accept,accepte
  const order=(u,kind,to)=>({unitId:u.id,kind,to});
  const edges=(from,kind)=>topology.edges.filter(e=>e.from===from&&e.kind===kind);
  const approaches=edges(nexus,'exterior-approach').map(e=>e.to).filter(id=>nodes.get(id)?.sectorId===sector);
- const occupancy=id=>state.units.filter(u=>u.faction==='host'&&!isSingleEntity(u,config.hostTypes)&&!leapFrontageExempt(u)&&u.locationId===id).length
-   +accepted.filter(o=>o.to===id&&o.kind!=='host-capture'&&o.kind!=='zone-move'&&o.kind!=='wraith-leap'&&!isSingleEntity(unitById.get(o.unitId),config.hostTypes)).length
-   -accepted.filter(o=>unitById.get(o.unitId)?.locationId===id&&o.kind!=='host-capture'&&!leapFrontageExempt(unitById.get(o.unitId))&&!isSingleEntity(unitById.get(o.unitId),config.hostTypes)).length;
+ // Tactical distribution is independent of physical frontage. Specialists
+ // may stack, but an autonomous assault still spreads across available goals.
+ const aliveHost=u=>u?.faction==='host'&&u.cohesion>0;
+ const occupancy=id=>state.units.filter(u=>aliveHost(u)&&u.locationId===id).length
+   +accepted.filter(o=>o.to===id&&o.kind!=='host-capture'&&o.kind!=='zone-move'&&aliveHost(unitById.get(o.unitId))).length
+   -accepted.filter(o=>unitById.get(o.unitId)?.locationId===id&&o.kind!=='host-capture'&&aliveHost(unitById.get(o.unitId))).length;
  const byOccupancy=ids=>[...ids].sort((a,b)=>occupancy(a)-occupancy(b));
  const laneLoad=approach=>occupancy(approach)+edges(approach,'climb').reduce((n,e)=>
   n+occupancy(e.to)+edges(e.to,'assault-entry').reduce((m,w)=>m+occupancy(w.to),0),0);

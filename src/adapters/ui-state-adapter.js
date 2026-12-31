@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { createInitialState, defaultRules, canonicalConfig } from '../engine/siege-engine.js';
 import { projectBlockages } from './ui-event-adapter.js';
-import {availableOrders} from '../lib/unit-capabilities.js';
+import {availableOrders,isSingleEntity} from '../lib/unit-capabilities.js';
 import { positionState } from '../lib/position-state.js';
 import { getEastWestSectorCondition } from '../lib/sector-condition.js';
 const read = path => JSON.parse(readFileSync(new URL('../../data/'+path+'.json', import.meta.url),'utf8'));
@@ -22,7 +22,7 @@ export function projectState(state, unitTypes, controlRules=defaultRules.control
   const positions=[...state.positions,...state.hostNodes.filter(n=>!state.positions.some(p=>p.id===n.id)).map(n=>({...n,zone:n.kind,label:n.id}))];
   const marks=activeMarks(state);
   return {phase:state.phase,shroudMarks:structuredClone(marks),breakThreshold:controlRules.cohesionBreakThresholdPercent,
-    units:state.units.map(u=>{const t=unitTypes.find(t=>t.id===u.typeId);return {...structuredClone(u),availableOrders:availableOrders(u,state),...(isFlier(u)?{flightState:isAirborne(u)?'flying':'grounded',airAnchorId:airAnchor(u)}:{}),baseCP:t?.baseCP??null,baseAR:t?.baseAR??null,nominalSize:t?.companySize??t?.teamSize??null};}),
+    units:state.units.map(u=>{const t=unitTypes.find(t=>t.id===u.typeId);return {...structuredClone(u),availableOrders:availableOrders(u,state),singleEntity:u.faction==='host'&&isSingleEntity(u,{unitTypes}),...(isFlier(u)?{flightState:isAirborne(u)?'flying':'grounded',airAnchorId:airAnchor(u)}:{}),baseCP:t?.baseCP??null,baseAR:t?.baseAR??null,nominalSize:t?.companySize??t?.teamSize??null};}),
     positions:positions.map(p=>{const {owner,contested,controlChallenge,effectiveDenial,occupants}=positionState(state,p.id,controlRules);return {...structuredClone(p),owner,contested,controlChallenge,effectiveDenial,occupantUnitIds:occupants.map(u=>u.id),shroudMarkedUnitIds:marks.filter(m=>m.positionId===p.id).map(m=>m.targetUnitId),airborneUnitIds:state.units.filter(u=>u.cohesion>0&&airAnchor(u)===p.id).map(u=>u.id)};}),
     sectors:[...state.sectors,{id:'deep-barracks',label:'Deep Barracks'}].map(s=>{const ps=state.positions.filter(p=>p.sectorId===s.id&&p.countsForSectorCondition);return {...structuredClone(s),held:ps.filter(p=>p.controller==='coalition').length,total:ps.length,condition:s.conditionMapping==='eastWest'?getEastWestSectorCondition(ps,controlRules.eastWestSectorConditionByHeld).condition:null};}),
     pendingOrders:structuredClone(state.pendingOrders??[]),commandBlockages:structuredClone(state.commandBlockages??{}),lastPhase:structuredClone(lastPhase),eventFeed:structuredClone(eventFeed),blockageDetails:projectBlockages(state),standingOrders:structuredClone(state.standingOrders??[]),events:structuredClone(state.events??[])};

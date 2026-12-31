@@ -18,7 +18,16 @@ const fingerprint=sc=>digest({config:sc.config,topology:sc.topology,unitTypes:sc
 // v0.3C1 additionally accepts the exact pre-flight modifier configuration.
 function compatibleFingerprint(sc,saved){
  if(saved===fingerprint(sc))return true;
- const legacy=structuredClone({config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes});
+ const current=structuredClone({config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes});
+ const legacy=structuredClone(current);
+ for(const types of [legacy.config.hostTypes?.unitTypes,legacy.unitTypes])
+  for(const t of types??[])if(['wraith','shroud-archer'].includes(t.id))t.tags=t.tags.filter(tag=>tag!=='single-entity');
+ if(saved===digest(legacy))return true;
+ // Also retain both generations of prior CP/flight compatibility.
+ return compatibleEarlierFingerprint(current,saved)||compatibleEarlierFingerprint(legacy,saved);
+}
+function compatibleEarlierFingerprint(legacy,saved){
+ const modifierRules=structuredClone(legacy.config.modifierRules);
  if(legacy.config.modifierRules?.groundedHarpyCPMultiplier===0.7){
   delete legacy.config.modifierRules.groundedHarpyCPMultiplier;
   if(saved===digest(legacy))return true;
@@ -29,7 +38,7 @@ function compatibleFingerprint(sc,saved){
  a.baseCP=null;b.baseCP=null;
  if(saved===digest(legacy))return true;
  const oldArcherOnly=structuredClone(legacy);
- oldArcherOnly.config.modifierRules=structuredClone(sc.config.modifierRules);
+ oldArcherOnly.config.modifierRules=modifierRules;
  return saved===digest(oldArcherOnly);
 }
 export function freshSession(sc){

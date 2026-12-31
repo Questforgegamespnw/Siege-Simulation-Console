@@ -16,6 +16,5 @@ export function canFireShroudArrow(state,archer,target){
  const origin=state.hostNodes.find(n=>n.id===archer?.locationId&&n.kind==='approach');
  return isShroudArcher(archer)&&archer.cohesion>0&&target?.faction==='coalition'&&target.cohesion>0&&!!position&&origin?.sectorId===position.sectorId;
 }
-// Mark-based arrival is an exception to conventional frontage only while the
-// Wraith remains at the position it leapt to. Tunnel/passage capacity is unchanged.
-export const leapFrontageExempt=u=>isWraith(u)&&u.leapEntryPositionId===u.locationId;
+// Leap footprints are retained for reporting/checkpoint compatibility;
+// occupancy is governed separately by the archetype single-entity tag.

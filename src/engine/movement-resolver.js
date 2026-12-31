@@ -1,11 +1,11 @@
-import {activeMarks,validMark,isShroudArcher,isWraith,canFireShroudArrow,leapFrontageExempt} from '../lib/shroud.js';
+import {activeMarks,validMark,isShroudArcher,isWraith,canFireShroudArrow} from '../lib/shroud.js';
 import {isFlier,isAirborne,airAnchor,airLocation,canUseAirAnchor,airborneTarget,surfacePosition} from '../lib/flight.js';
 import {ordinaryCombatProfile} from '../lib/unit-capabilities.js';
 import {defaultRules} from '../config/rules.js';
 import {validateZoneDeparture} from '../lib/macro-network.js';
 import { validateHostStep, validateCoalitionRoute, reachableHostNodes } from '../lib/movement.js';
 import { canClaimPosition } from '../lib/engagement.js';
-import {isSingleEntity,isSupportTeam} from '../lib/unit-capabilities.js';
+import {isSingleEntity,isSupportTeam,occupiesConventionalHostSlot} from '../lib/unit-capabilities.js';
 import {localPath,positionOccupancy} from '../lib/local-network.js';
 import {positionState} from '../lib/position-state.js';
 
@@ -14,7 +14,7 @@ const reachableInteriorEntry = (state, topology, from) => reachableHostNodes(sta
 /** Resolve only declared movement; does not resolve siege combat, attacks, or attrition. */
 export function resolveMovementPhase(state, orders, { fortress, routes, hostTopology, hostTypes, coalitionTypes, combatRules = defaultRules.combat }) {
   const single=u=>isSingleEntity(u,hostTypes);
-  const occupiedFrontage=u=>!single(u)&&!leapFrontageExempt(u);
+  const occupiedFrontage=u=>occupiesConventionalHostSlot(u,hostTypes);
   const marks=activeMarks(state);
   const frontage = combatRules.conventionalAssaultSlotsPerOccupiedCoalitionPosition;
   const next = structuredClone(state);
@@ -59,9 +59,9 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
       const defended=status.defendedBy.some(f=>f!==unit.faction);
       // Capacity/frontage applies to arriving faction, not the sum of opposing combatants.
       const physical=target.zone==='muster'||target.id==='DB';
-      const count=next.units.filter(u=>u.locationId===item.to&&u.faction===unit.faction&&(unit.faction==='coalition'?!isSupportTeam(u):physical||occupiedFrontage(u))&&u.cohesion>0).length;
-      const counts=unit.faction==='coalition'?!isSupportTeam(unit):physical||!single(unit);
-      const cap=target.zone==='muster'||target.id==='DB'?target.capacity:(unit.faction==='host'?frontage:target.capacity);
+      const count=next.units.filter(u=>u.locationId===item.to&&u.faction===unit.faction&&(unit.faction==='coalition'?!isSupportTeam(u):occupiedFrontage(u))&&u.cohesion>0).length;
+      const counts=unit.faction==='coalition'?!isSupportTeam(unit):!single(unit);
+      const cap=physical?target.capacity:(unit.faction==='host'?frontage:target.capacity);
       // Tunnel traffic physically reaches its entrance. Re-evaluate contact
       // on arrival rather than waiting forever on a stale departure flag.
       const tunnelContact=item.route==='tunnel'&&physical;
@@ -87,7 +87,7 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     if(moved.has(a.id)||moved.has(b.id))throw new Error('Swap company already moved');
     if(a.faction!==b.faction)throw new Error('Swap requires allied companies');
     if(isAirborne(a)||isAirborne(b))throw Error('Airborne units cannot swap ground positions');
-    if(single(a)||single(b)||leapFrontageExempt(a)||leapFrontageExempt(b)||a.typeId==='brazier-keeper'||b.typeId==='brazier-keeper')throw new Error('Swap requires regular companies');
+    if(single(a)||single(b)||a.typeId==='brazier-keeper'||b.typeId==='brazier-keeper')throw new Error('Swap requires regular companies');
     if(a.cohesion<=0||b.cohesion<=0)throw new Error('Swap requires surviving companies');
     const pa=positions.get(a.locationId),pb=positions.get(b.locationId);
     if(!pa||!pb||pa.id===pb.id||pa.sectorId!==pb.sectorId)throw new Error('Swap requires distinct positions in same sector');
@@ -163,7 +163,7 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
       if(assault && !defended) throw new Error('Local assault requires an effective enemy defender');
       if(!assault && defended) throw new Error('Defended destination requires assault');
       if(unit.faction==='coalition' && !assault && target.controller==='host') throw new Error('Host-controlled destination requires counterattack');
-      if(unit.faction==='host'&&(target.zone==='muster'||!single(unit))&&next.units.filter(u=>u.faction==='host'&&(target.zone==='muster'||occupiedFrontage(u))&&u.locationId===order.to&&u.cohesion>0).length>= (target.zone==='muster'?target.capacity:frontage)) throw new Error('Host local destination capacity/frontage');
+      if(unit.faction==='host'&&!single(unit)&&next.units.filter(u=>u.faction==='host'&&occupiedFrontage(u)&&u.locationId===order.to&&u.cohesion>0).length>= (target.zone==='muster'?target.capacity:frontage)) throw new Error('Host local destination capacity/frontage');
       if(unit.faction==='coalition'&&!isSupportTeam(unit)&&occupancy(order.to)>=target.capacity&&!rallyEntryAllowed(unit,order.to))throw new Error('Destination at capacity');
       transfer(unit,order.to);
       next.events.push({phase:next.phase,kind:assault?'local-assault-contact':'local-reposition',unitId:unit.id,path});
@@ -192,7 +192,7 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
       const hostDestination = positions.get(order.to);
       if (['outer','inner'].includes(hostDestination?.zone) && !single(unit) && next.units.filter(u => u.faction === 'host' && occupiedFrontage(u) && u.locationId === order.to).length >= frontage) throw new Error(`Host wall-contact frontage limit (${frontage})`);
       const targetNode = hostTopology.nodes.find(n => n.id === order.to);
-      if (targetNode?.capacity != null && next.units.filter(u => u.faction === 'host' && u.cohesion>0 && u.locationId === order.to).length >= targetNode.capacity) throw new Error('Host passage capacity limit');
+      if (targetNode?.capacity != null && !single(unit) && next.units.filter(u => occupiedFrontage(u) && u.locationId === order.to).length >= targetNode.capacity) throw new Error('Host passage capacity limit');
       if (targetNode?.kind === 'climbing' && !single(unit) && next.units.filter(u=>u.faction==='host'&&u.locationId===order.to&&occupiedFrontage(u)).length >= frontage) throw new Error(`Host assault frontage limit (${frontage})`);
       transfer(unit, order.to);
     } else if (order.kind === 'host-assault-contact') {
@@ -223,6 +223,7 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
       const edge = hostTopology.edges.find(e => e.from === unit.locationId && e.to === order.to && e.kind === 'assault-entry');
       if (!edge) throw new Error('Must reach climbing stage before claim');
       if (!canClaimPosition(next, order.to, 'host')) throw new Error('Defenders hold position; combat required');
+      if(!single(unit)&&next.units.filter(u=>occupiedFrontage(u)&&u.locationId===order.to).length>=frontage)throw new Error('Host wall-contact frontage limit');
       position.controller = 'host';
       transfer(unit, order.to);
       next.events.push({phase: next.phase, kind: 'position-claimed', positionId: order.to, faction: 'host'});

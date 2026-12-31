@@ -323,3 +323,13 @@ Cumulative with v0.3C2a (wall completion); may be applied over C2 or C2a.
 - Checkpoints remain compatible; no configuration or save schema change.
 
 Acceptance: select three Coalition formations in Deep Barracks, Reinforce / Fill defensive line / an East Wall inner anchor, with all East inner positions Host-held and Wraiths in EWMP. Advance to departure then arrival. The first two enter and fight at EWMP; the third waits. Inspect phase combat for the muster engagement. No Host-held defensive slot is silently reclaimed. Repeat with Exact position and with Wraiths arriving after the tunnel deployment is already underway.
+
+## v0.3C2c — Embedded specialist frontage
+
+Cumulative with C2a wall completion and C2b muster contact. Wraiths and Shroud Archers join the existing single-entity archetypes as frontage-exempt specialists. "Single entity" is a formation/occupancy abstraction, not a change in creature count, CP, AR or roster size.
+
+- Conventional Host frontage remains three regular formations per defensive position, two per muster, and the configured approach/passage capacity wherever present. Specialists can coexist with those formations without consuming their slots, including after a Wraith leaves its original leap position. This supersedes C2's leap-footprint-only exemption and C2b's all-Host muster count. Existing Black Knight and other single-entity archetypes also use the same capacity rule.
+- Route validity, physical contact, defender denial, faction-specific staging, and the existing Nexus dispatch budget remain separate and unchanged. No automatic Shroud Archer assault order is introduced. Shroud Arrow still requires the current exterior coverage and a valid target. Wraith leap still requires a valid mark and does not leap into tunnels/musters.
+- Autonomous assault load balancing considers all living Host units when selecting a destination, independently of conventional capacity, to avoid specialist dogpiles on a single unclaimed position. Specialists participate only through existing combat eligibility and take independent attrition, never donating or receiving Swarmer replacement cohesion.
+- Wraith leap disruption remains 20% of the marked defender's CP for the arrival exchange only; multiple leapers do not stack the debuff. Example at full cohesion: 45 Swarmer + 50 Black Knight + 20 Wraith = 115 CP against 150 Men-at-Arms x 0.8 = 120 CP. No automatic bonus is granted simply for sharing a node.
+- Checkpoints from the previous rule set are accepted via an exact two-tag fingerprint migration; location, cohesion and standing orders remain unchanged. The next save adopts the current fingerprint. No independent specialist stacking cap is introduced.

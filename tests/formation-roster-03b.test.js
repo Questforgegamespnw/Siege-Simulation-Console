@@ -96,7 +96,7 @@ test('ground roster assaults together; archetype single entities do not consume 
  for(const id of ids.slice(0,3))byId(start,id).locationId='EWOP_1_CLM';
  byId(start,'HO_BKN_01').locationId='EWOP_1_APP';byId(start,'HO_WRA_01').locationId='EWOP_1_APP';
  assert.doesNotThrow(()=>resolveMovementPhase(start,[{kind:'host-step',unitId:'HO_BKN_01',to:'EWOP_1_CLM'}],config));
- assert.throws(()=>resolveMovementPhase(start,[{kind:'host-step',unitId:'HO_WRA_01',to:'EWOP_1_CLM'}],config),/frontage/);
+ assert.doesNotThrow(()=>resolveMovementPhase(start,[{kind:'host-step',unitId:'HO_WRA_01',to:'EWOP_1_CLM'}],config));
 });
 test('Harpy and Shroud Archer stage under actual exterior fire; dragon waits for unresolved AR without crashing',()=>{
  const {state,config}=loadScenario();

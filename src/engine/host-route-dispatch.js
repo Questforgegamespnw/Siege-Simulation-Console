@@ -1,3 +1,4 @@
+import {occupiesConventionalHostSlot} from '../lib/unit-capabilities.js';
 import {securedHostPosition} from '../lib/position-state.js';
 import {localPath,positionOccupancy} from '../lib/local-network.js';
 /** Deterministic, optional East Wall test policy. Produces orders, never moves units.
@@ -8,7 +9,7 @@ export function dispatchEastWallHostOrders(state, {maxSwarmers=11, lanes=[1,2,3]
   const units=state.units.filter(u=>u.faction==='host'&&u.typeId==='swarmer'&&(eligibleIds===null||eligibleIds.includes(u.id))).slice(0,maxSwarmers);
   const orders=[];
   const planned=new Map();
-  const occupancy=id=>state.units.filter(u=>u.faction==='host'&&!u.singleEntity&&u.locationId===id).length+(planned.get(id)??0);
+  const occupancy=id=>state.units.filter(u=>u.locationId===id&&occupiesConventionalHostSlot(u)).length+(planned.get(id)??0);
   const reserve=(id,from)=>{planned.set(id,(planned.get(id)??0)+1);if(from)planned.set(from,(planned.get(from)??0)-1);};
   for(const to of priorNexusDestinations)reserve(to);
   // A company already on an undefended Coalition-owned position must commit

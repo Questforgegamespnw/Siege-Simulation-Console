@@ -1,3 +1,4 @@
+import {defaultHostTypes} from '../config/rules.js';
 import {isShroudArcher,isWraith} from './shroud.js';
 import {isFlier,isAirborne,surfacePosition} from './flight.js';
 // Ordinary command eligibility only. Special actions are deliberately not implied
@@ -5,7 +6,9 @@ import {isFlier,isAirborne,surfacePosition} from './flight.js';
 const groundAssaultTypes=new Set(['swarmer','wraith','black-knight','chevron-commander']);
 export const canGroundAssault=u=>u.faction==='host'&&groundAssaultTypes.has(u.typeId);
 export const isSupportTeam=u=>u.typeId==='brazier-keeper'||u.occupancyClass==='support-team';
-export const isSingleEntity=(u,types)=>!!u.singleEntity||!!types?.unitTypes?.find(t=>t.id===u.typeId)?.tags?.includes('single-entity');
+// Single-entity is an occupancy abstraction, not literal headcount.
+export const isSingleEntity=(u,types=defaultHostTypes)=>!!u?.singleEntity||!!types?.unitTypes?.find(t=>t.id===u?.typeId)?.tags?.includes('single-entity');
+export const occupiesConventionalHostSlot=(u,types)=>u?.faction==='host'&&u.cohesion>0&&!isSingleEntity(u,types);
 export const ordinaryCombatProfile=(u,config)=>{
  if(!u)return false;
  const t=(u.faction==='host'?config.hostTypes:config.coalitionTypes)?.unitTypes?.find(t=>t.id===u.typeId);

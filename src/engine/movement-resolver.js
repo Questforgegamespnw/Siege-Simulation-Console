@@ -1,3 +1,5 @@
+import {isFlier,isAirborne,airAnchor,airLocation,canUseAirAnchor,airborneTarget,surfacePosition} from '../lib/flight.js';
+import {ordinaryCombatProfile} from '../lib/unit-capabilities.js';
 import {defaultRules} from '../config/rules.js';
 import {validateZoneDeparture} from '../lib/macro-network.js';
 import { validateHostStep, validateCoalitionRoute, reachableHostNodes } from '../lib/movement.js';
@@ -9,7 +11,7 @@ import {positionState} from '../lib/position-state.js';
 const reachableInteriorEntry = (state, topology, from) => reachableHostNodes(state,topology).has(from);
 
 /** Resolve only declared movement; does not resolve siege combat, attacks, or attrition. */
-export function resolveMovementPhase(state, orders, { fortress, routes, hostTopology, hostTypes, combatRules = defaultRules.combat }) {
+export function resolveMovementPhase(state, orders, { fortress, routes, hostTopology, hostTypes, coalitionTypes, combatRules = defaultRules.combat }) {
   const single=u=>isSingleEntity(u,hostTypes);
   const frontage = combatRules.conventionalAssaultSlotsPerOccupiedCoalitionPosition;
   const next = structuredClone(state);
@@ -74,6 +76,7 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     if(!a||!b||a.id===b.id)throw new Error('Swap requires two distinct existing companies');
     if(moved.has(a.id)||moved.has(b.id))throw new Error('Swap company already moved');
     if(a.faction!==b.faction)throw new Error('Swap requires allied companies');
+    if(isAirborne(a)||isAirborne(b))throw Error('Airborne units cannot swap ground positions');
     if(single(a)||single(b)||a.typeId==='brazier-keeper'||b.typeId==='brazier-keeper')throw new Error('Swap requires regular companies');
     if(a.cohesion<=0||b.cohesion<=0)throw new Error('Swap requires surviving companies');
     const pa=positions.get(a.locationId),pb=positions.get(b.locationId);
@@ -95,7 +98,29 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     const unit = units.get(order.unitId);
     if (!unit) throw new Error(`Unknown unit ${order.unitId}`);
     if (moved.has(unit.id)) throw new Error(`Duplicate movement for ${unit.id}`);
-    if (order.kind === 'host-capture') {
+    if (unit.cohesion<=0 && (order.kind.startsWith('air-')||isFlier(unit))) throw Error('Flight requires surviving unit');
+    if (isAirborne(unit)&&!['air-fly','air-land'].includes(order.kind)) throw Error('Airborne unit must land before ground action');
+    if (order.kind.startsWith('air-')) {
+      if(!isFlier(unit)||!ordinaryCombatProfile(unit,{hostTypes,coalitionTypes}))throw Error('Flight requires complete flying combat profile');
+      if(next.pendingOrders.some(p=>p.unitId===unit.id))throw Error('Flight unavailable during ground transit');
+      const anchor=airAnchor(unit);
+      let destination;
+      if(order.kind==='air-takeoff'){
+        if(anchor||order.to!==unit.locationId||!canUseAirAnchor(next,unit.locationId))throw Error('Takeoff requires accessible surface');
+        destination=airLocation(unit.locationId);
+      }else if(order.kind==='air-fly'){
+        if(!anchor||!airborneTarget(next,order.to)||anchor===order.to)throw Error('Flight requires a different valid surface target');
+        destination=airLocation(order.to);
+      }else if(order.kind==='air-land'){
+        if(!anchor||order.to!==anchor||!canUseAirAnchor(next,anchor))throw Error('Landing requires current air anchor');
+        const target=positions.get(anchor);
+        if(surfacePosition(target)&&!single(unit)&&next.units.filter(u=>u.faction==='host'&&!single(u)&&u.locationId===anchor&&u.cohesion>0).length>=frontage)throw Error('Host landing frontage limit');
+        destination=anchor;
+      }else throw Error('Unknown flight action');
+      const from=unit.locationId;
+      unit.locationId=destination;
+      next.events.push({phase:next.phase,kind:order.kind,unitId:unit.id,from,to:destination,positionId:order.to});
+    } else if (order.kind === 'host-capture') {
       if (unit.faction !== 'host') throw new Error('Capture requires Host unit');
       const position = positions.get(order.to);
       if (!position || !['outer','inner','single'].includes(position.zone) || position.controller !== 'coalition') throw new Error('Capture requires a Coalition-controlled defensive position');

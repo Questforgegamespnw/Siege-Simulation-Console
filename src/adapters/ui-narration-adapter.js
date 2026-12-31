@@ -35,6 +35,8 @@ export function buildPhaseBriefing({report,before,after,previousFeed=[],memory={
   for(const e of report.feed){
     const f=e.facts??{},p=destination(e),faction=side(e);
     switch(e.kind){
+      case 'air-fly':if(p&&p.sectorId)rank('air-arrival',72,e,{topic:'flight'});break;
+      case 'air-land':if(p&&p.sectorId)rank('air-landing',83,e,{topic:'flight'});break;
       case 'movement': {
         if(contacts.has(f.unitId+'|'+p?.id))break; // the contact is the more useful lens
         const from=positions.get(f.from);
@@ -68,6 +70,7 @@ export function buildPhaseBriefing({report,before,after,previousFeed=[],memory={
       case 'combat-resolved': {
         const both=e.factions.includes('coalition')&&e.factions.includes('host');
         if(!both||!(f.coalitionCP>0&&f.hostCP>0))break;
+        if(f.airborneHostIds?.length){rank('air-engagement',79,e,{p:null,sector:e.sectorIds[0],refs:[],topic:'melee'});break;}
         const prior=previous.find(x=>x.kind==='combat-resolved'&&x.facts.clusterId===f.clusterId&&['coalition','host'].every(side=>x.unitIds.some(id=>units.get(id)?.faction===side&&e.unitIds.includes(id))));
         rank(prior?'melee-sustained':'melee',prior?65:78,e,{p:null,sector:e.sectorIds[0],refs:[],topic:'melee'});
         if(prior){const g=groups.get('melee-sustained:'+(e.sectorIds[0]??'battlefield'));if(g)g.previousEventIds=unique([...(g.previousEventIds??[]),prior.id]);}

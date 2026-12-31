@@ -225,3 +225,46 @@ The version 1 snapshot still stores full runtime state; formation targets are op
 5. Save and restart mid-formation, then confirm reserved slots, active/fulfilled orders and transit all resume. Native Windows and browser checks remain desktop acceptance tasks.
 
 Validation: 194 accepted regression tests (the unknown CP fixture now uses the still-uncalibrated Ballista archetype instead of the calibrated Shroud Archer), plus 12 new tests covering formation allocation, staged overflow, occupancy and contestation, parallel reservation, exact-order conflict, live roster capability projection, mixed ground assault/frontage, staged fire/return, Brazier support movement, legacy/current save support, live HTTP dashboard interaction via DOM stub, and interior-to-exterior return. Total 206 passing.
+
+---
+
+# UI v0.3C1 — Aerial movement and harassment
+
+First incremental patch of v0.3C (specialist orders), overlay on v0.3B. No new dependencies, roster counts, fortress geometry, or ground route edges. Run `npm.cmd test` (215 expected) then restart the actual Node process and refresh.
+
+## Flight rules
+
+- Harpies and the dragon have a derived Flying/Grounded state. Existing units at ordinary locations, including Nexus, begin grounded. Air coordinates are runtime locations `AIR:<anchor>`, not physical positions. No false occupancy, contest, denial, capture, or tunnel access.
+- **Take flight** changes the state in place in one phase. **Fly / harass** is a persistent command aimed at an exact surface position (outer/inner/single) or Nexus; if grounded, the first phase takes off and the next flies. Already-flying units reach a new target in one phase. No ground macro hop or source-condition requirement applies to flight. The selected defensive position defines which local defenders are engaged; no automatic spreading across a sector. **Land here** spends a phase landing on the current anchor, subject to conventional ground frontage (dragon single-entity exception). No automatic capture. Tunnel musters and DB are not airborne targets. Takeoff/landing are possible at an exterior approach, but there is no free air relocation into a ground-only transit node.
+- A successful flight order fulfills on arrival. The air contact remains until the GM issues a different order; Hold retains current posture. Fly to Nexus, then Land to return to grounded reserve. Multiple selected fliers can receive the same order. No new airborne stack cap or Nexus launch quota is imposed yet; test aerial balance separately. Landing into a full conventional Host frontage waits.
+- Airborne Harpy CP is 100% of base × cohesion; grounded Harpy CP is 70% of that value (15 → 10.5 at full cohesion). The rule sits in `data/rules/modifiers.json`, and applies to grounded CP including exterior exposure mass. Coalition archers contacted by fliers use their existing 60% melee CP and ordinary attrition mode, not a harpy penalty. All local air contacts enter the existing unified sector engagement; no duplicate archer exterior fire or independent bonus attrition. Other defenders at the attacked position use normal CP on the assumption that dive harassment allows retaliation; no new aerial retaliation restriction is introduced.
+- **Capture current ground** is available after landing at a defensive position. It invokes existing capture commitment, waits if effective enemy defenders prevent the action, and changes ownership only after the existing post-combat check. Landing can establish physical contact but is not ownership. Landed fliers do not yet gain automated ground Assault sector pathfinding; use these dedicated commands or take off to redeploy.
+- Dragon shares flight machinery, but its canonical CP 50 / AR unresolved profile prevents actual flight deployment and combat. A fixture with explicitly supplied AR verifies the shared flight code; no production AR is invented.
+
+## Dashboard and save behavior
+
+The Host reserve cards show flight state, and each surface position has an independent airborne section if applicable. Airborne cards remain selectable. The ground occupancy and denial facts are unchanged. Phase event feed records takeoff, flight and landing. The read-aloud bank adds air arrivals, landings and air engagement; it does not present mere flight as capture. The exact prior v0.3B configuration fingerprint (without the grounded modifier) is accepted alongside the previously supported Shroud Archer legacy fingerprint. Current airborne coordinates round-trip through checkpoint validation; old saves keep their existing phase and positions.
+
+## Live acceptance
+
+1. Start a fresh test siege or save your existing checkpoint. Pick three Harpies, Fly / harass, East Wall inner position 1. Resolve one phase: flying at Nexus, order remains active. Resolve another: separate air stack at EWIP_1, order fulfilled. Ground ownership and denial remain unchanged.
+2. Deploy an Archer to that inner position and resolve. Check unified engagement and aerial narrative. Full-cohesion Harpies contribute 15 each before losses; the contacted Archer uses 60% CP. If outer melee is present, there should be one sector ratio, not two.
+3. Retarget the Harpies straight to a West Wall or Dawnstone defensive position: one phase, no ground route. Land at an open position: one phase, ground occupancy without capture. Use Capture current ground: another phase, subject to denial. Try landing where three conventional Host formations already occupy the ground; the landing assignment waits. Take flight again and confirm ground occupancy clears.
+4. Save/restart mid-flight and confirm air anchor and standing orders restore. Try the Dragon: unresolved-profile blockage, no phase crash.
+5. Confirm Coalition formation batches and other existing commands still work.
+
+Native Windows/browser interaction still requires the desktop acceptance run. Automated tests include real local HTTP with a DOM stub, not a native browser.
+
+## Remaining v0.3C specialist slices (not implemented in C1)
+
+| Slice | Scope | Known values / open decisions |
+| --- | --- | --- |
+| C2 | Shroud Archer direct ranged pressure and mark; Wraith leap to valid marked positions | Existing 15 aggregate Archer CP, Wraith 20 CP; establish mark lifetime and access/capture distinction; no Ballista suppression inherited by Archer |
+| C3 | Shroud Ballista deployment, target selection, screening and suppression, Black Knight vault access | ~20 planned equipment; confirm roster granularity, CP/AR or independent durability, barrage duration and coverage; screen penalty must align with the previously discussed Archer-only 20% penalty (current generic suppression rule is 0.5, not changed here) |
+| C4 | Siege Beast movement, gate assault, demolition, structural integrity | Existing 35 CP / 35% AR; count and structural damage rate open; gate integrity is independent of defender cohesion |
+| C5 | Thurible Priest support, sigil profanation, Chevron and commander threat effects | Existing 20 CP / 40% AR and configured +10% Host buff; count, stacking/coverage and profanation timing need confirmation; commander-only corruption |
+| C6 | Integrated combined-arms regression and power balance | Test flight, ground frontage, marks, equipment, structural damage, priest modifiers and threat without double-counting |
+
+The specialist archetypes for Ballista, Beast and Priest remain catalog-only until their deployment counts and unit identity granularity are confirmed. No invented counts or unit IDs. Ground macro breakout condition is a separate pending rules alignment, not bypassed by land movement.
+
+Validation: 206 prior regressions (two Harpy fixture expectations updated for 70% grounded CP), plus 9 new automated tests covering flight phase timing, cross-sector air access, unified CP and attrition, ground isolation, landing frontage, capture denial, missing dragon profile, narration and checkpoint compatibility, and live HTTP dashboard command/render. Expected total: 215 passing.

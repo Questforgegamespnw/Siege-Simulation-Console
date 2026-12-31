@@ -35,7 +35,7 @@ test('one sector engagement aggregates outer wall melee and inner Archer support
 test('interior Harpy contact changes Archer to melee and adds Host CP in same sector ratio',()=>{
  const {s,arch,h}=setup({harpy:true});const r=resolveBattlefieldCombat(s,config);
  assert.equal(r.melee.length,1,'Harpy does not create a separate mini-battle');
- assert.equal(r.melee[0].hostCP,150,'three Swarmers plus one Harpy');
+ assert.equal(r.melee[0].hostCP,145.5,'three Swarmers plus one grounded Harpy');
  assert.equal(r.melee[0].coalitionCP,400,'150 MAA + 110 spear + 60 engaged Archer + 80 supporting Archer');
  assert.equal(r.discovered.melee[0].modes[arch[0].id],'archer-melee');
  assert.equal(r.discovered.melee[0].modes[arch[1].id],'inner-support');

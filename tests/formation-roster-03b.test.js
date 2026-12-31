@@ -105,7 +105,7 @@ test('Harpy and Shroud Archer stage under actual exterior fire; dragon waits for
  const r=resolveOrderedSiegePhase(s,config);s=r.state;
  for(const id of ['HO_HAR_01','HO_SHA_01'])assert.ok(byId(s,id).locationId.endsWith('_APP'));
  assert.equal(byId(s,'HO_DRG_01').locationId,'HN');assert.ok(r.commandPlan.blocked.some(b=>b.unitId==='HO_DRG_01'&&b.reason==='combat-profile-incomplete'));
- assert.ok(r.exterior.some(e=>e.targetIds.includes('HO_SHA_01')&&e.exposedMass===30));
+ assert.ok(r.exterior.some(e=>e.targetIds.includes('HO_SHA_01')&&e.exposedMass===25.5));
  s=step(s,config);assert.ok(byId(s,'HO_HAR_01').locationId.endsWith('_APP'));
  s=applyCommand(s,command('host',['HO_HAR_01','HO_SHA_01'],'return-nexus'));
  s=step(s,config);assert.equal(byId(s,'HO_HAR_01').locationId,'HN');assert.equal(byId(s,'HO_SHA_01').locationId,'HN');

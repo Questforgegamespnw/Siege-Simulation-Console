@@ -1,3 +1,4 @@
+import {isFlier,isAirborne,surfacePosition} from './flight.js';
 // Ordinary command eligibility only. Special actions are deliberately not implied
 // by the ability to stage a unit on an existing exterior approach.
 const groundAssaultTypes=new Set(['swarmer','wraith','black-knight','chevron-commander']);
@@ -8,7 +9,9 @@ export const ordinaryCombatProfile=(u,config)=>{
  const t=(u.faction==='host'?config.hostTypes:config.coalitionTypes)?.unitTypes?.find(t=>t.id===u.typeId);
  return !!t&&Number.isFinite(t.baseCP)&&Number.isFinite(t.baseAR);
 };
-export function availableOrders(u){
+export function availableOrders(u,state){
+ if(isAirborne(u))return ['hold-position','fly-to','land'];
+ if(isFlier(u))return ['hold-position','deploy-sector','return-nexus','take-flight','fly-to',...(state?.positions.some(p=>p.id===u.locationId&&surfacePosition(p))?['capture-ground']:[])];
  if(u.faction==='host')return ['hold-position','deploy-sector','return-nexus',...(canGroundAssault(u)?['assault-sector']:[])];
  return ['hold-position','reinforce','withdraw',...(!isSupportTeam(u)?['rotate']:[])];
 }

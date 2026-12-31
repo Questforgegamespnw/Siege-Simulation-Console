@@ -1,3 +1,4 @@
+import {isAirborne,airAnchor,canUseAirAnchor} from '../lib/flight.js';
 // Durable local session boundary. The simulation remains authoritative in memory.
 import {createHash,randomUUID} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync,openSync,fsyncSync,closeSync,renameSync,unlinkSync} from 'node:fs';
@@ -13,14 +14,22 @@ const fingerprint=sc=>digest({config:sc.config,topology:sc.topology,unitTypes:sc
 // v0.3B activates the already documented 15 CP aggregate Shroud Archer.
 // A legacy save stores no archetype stats in runtime state: accept only the
 // fingerprint of the identical configuration with that one CP field unset.
+// v0.3C1 additionally accepts the exact pre-flight modifier configuration.
 function compatibleFingerprint(sc,saved){
  if(saved===fingerprint(sc))return true;
  const legacy=structuredClone({config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes});
+ if(legacy.config.modifierRules?.groundedHarpyCPMultiplier===0.7){
+  delete legacy.config.modifierRules.groundedHarpyCPMultiplier;
+  if(saved===digest(legacy))return true;
+ }
  const a=legacy.config.hostTypes?.unitTypes?.find(t=>t.id==='shroud-archer');
  const b=legacy.unitTypes?.find(t=>t.id==='shroud-archer');
  if(a?.baseCP!==15||b?.baseCP!==15)return false;
  a.baseCP=null;b.baseCP=null;
- return saved===digest(legacy);
+ if(saved===digest(legacy))return true;
+ const oldArcherOnly=structuredClone(legacy);
+ oldArcherOnly.config.modifierRules=structuredClone(sc.config.modifierRules);
+ return saved===digest(oldArcherOnly);
 }
 export function freshSession(sc){
  return {state:createInitialState(sc.config),lastPhase:null,eventFeed:[],briefingSessionId:randomUUID()};
@@ -46,7 +55,7 @@ function validate(payload,sc){
  for(const u of s.units){
   const original=initial.units.find(x=>x.id===u.id);
   requireThat(u.typeId===original.typeId&&u.faction===original.faction&&Number.isFinite(u.cohesion)&&u.cohesion>=0&&u.cohesion<=100,'Invalid saved company '+u.id);
-  requireThat(locations.has(u.locationId)||(u.locationId==='EN_ROUTE:'+u.id&&s.pendingOrders.some(o=>o.unitId===u.id)),'Invalid company location '+u.id);
+  requireThat(locations.has(u.locationId)||(isAirborne(u)&&canUseAirAnchor(s,airAnchor(u)))||(u.locationId==='EN_ROUTE:'+u.id&&s.pendingOrders.some(o=>o.unitId===u.id)),'Invalid company location '+u.id);
  }
  for(const o of s.pendingOrders)requireThat(object(o)&&units.has(o.unitId)&&locations.has(o.from)&&locations.has(o.to)&&Number.isInteger(o.arrivalPhase)&&o.arrivalPhase>s.phase,'Invalid pending movement');
  for(const o of s.standingOrders??[]){

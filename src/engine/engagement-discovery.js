@@ -1,3 +1,4 @@
+import {isAirborne,airAnchor} from '../lib/flight.js';
 import {canFireExterior} from '../lib/coverage.js';
 
 /**
@@ -5,9 +6,8 @@ import {canFireExterior} from '../lib/coverage.js';
  * unilateral exterior fire at approach/climb targets. Physical location gates
  * participation; it does not split the sector into per-position CP ratios.
  *
- * Interior Host participation requires actual occupancy of an interior
- * defensive position. This is a combat-only fixture capability, NOT a Host
- * movement/Harpy flight implementation (interior access remains deferred).
+ * Air contacts share the same sector resolution as ground melee, but never
+ * establish ground occupancy or open routes. An air anchor is an attack location.
  */
 export function discoverEngagements(state, {fortress, fireCoverage, innerSupportClearLanes = {}, suppressedSectors = [], engagementReach = 'frontage', blindVolley = false, archerFireAssignments = {}}) {
   const used=new Set();
@@ -24,13 +24,14 @@ export function discoverEngagements(state, {fortress, fireCoverage, innerSupport
     const outer=new Set(fortress.positions.filter(p=>p.sectorId===sectorId&&p.zone==='outer').map(p=>p.id));
     const inner=new Set(fortress.positions.filter(p=>p.sectorId===sectorId&&['inner','single'].includes(p.zone)).map(p=>p.id));
     const sectorPositions=new Set([...outer,...inner]);
-    const hostInSector=state.units.filter(u=>u.cohesion>0&&u.faction==='host'&&sectorPositions.has(u.locationId));
-    const outerHost=hostInSector.filter(u=>outer.has(u.locationId));
-    const innerHost=hostInSector.filter(u=>inner.has(u.locationId));
+    const contactLocation=u=>isAirborne(u)?airAnchor(u):u.locationId;
+    const hostInSector=state.units.filter(u=>u.cohesion>0&&u.faction==='host'&&sectorPositions.has(contactLocation(u)));
+    const outerHost=hostInSector.filter(u=>outer.has(contactLocation(u)));
+    const innerHost=hostInSector.filter(u=>inner.has(contactLocation(u)));
     const outerCoalition=state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&outer.has(u.locationId));
     const innerCoalition=state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&inner.has(u.locationId));
     // Contact is local for determining Archer mode; CP is aggregated sector-wide.
-    const engaged=new Set(state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&sectorPositions.has(u.locationId)&&hostInSector.some(h=>h.locationId===u.locationId)).map(u=>u.id));
+    const engaged=new Set(state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&sectorPositions.has(u.locationId)&&hostInSector.some(h=>contactLocation(h)===u.locationId)).map(u=>u.id));
     const exposed=state.units.filter(u=>u.cohesion>0&&u.faction==='host'&&zone.targetNodeIds.includes(u.locationId));
     const innerArchers=state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&u.typeId==='archer'&&inner.has(u.locationId));
     const exteriorArchers=state.units.filter(u=>u.cohesion>0&&(
@@ -61,10 +62,10 @@ export function discoverEngagements(state, {fortress, fireCoverage, innerSupport
       }
       for (const u of innerCoalition) {
         if(engaged.has(u.id)) include(u,u.typeId==='archer'?'archer-melee':undefined);
-        else if(u.typeId==='archer'&&(engagementReach !== 'frontage' || outerHost.some(h=>outerCoalition.some(c=>c.locationId===h.locationId)))&&innerSupportClearLanes[sectorId]===true) include(u,'inner-support');
+        else if(u.typeId==='archer'&&(engagementReach !== 'frontage' || outerHost.some(h=>outerCoalition.some(c=>c.locationId===contactLocation(h))))&&innerSupportClearLanes[sectorId]===true) include(u,'inner-support');
       }
       const contactedPositions=new Set([...outerCoalition,...innerCoalition].filter(u=>engaged.has(u.id)).map(u=>u.locationId));
-      const fightingHost=engagementReach === 'frontage' ? hostInSector.filter(u=>contactedPositions.has(u.locationId)) : hostInSector;
+      const fightingHost=engagementReach === 'frontage' ? hostInSector.filter(u=>contactedPositions.has(contactLocation(u))) : hostInSector;
       fightingHost.forEach(u=>{
         if (u.action === 'capture') modes[u.id] = 'capture';
         else if (u.action === 'climb') modes[u.id] = 'climbing';
@@ -73,7 +74,7 @@ export function discoverEngagements(state, {fortress, fireCoverage, innerSupport
       // No opposed attrition without both a frontline attacker and an eligible defender.
       if (engagementReach !== 'frontage' || (fightingHost.length && coalition.length)) melee.push({id:`${sectorId}-sector-combat`,sectorId,coalition,host:fightingHost.map(u=>u.id),modes,
         supportImmune:true,suppressed:suppressed.has(sectorId),
-        outerHostIds:outerHost.map(u=>u.id),interiorHostIds:innerHost.map(u=>u.id)});
+        outerHostIds:outerHost.filter(u=>!isAirborne(u)).map(u=>u.id),interiorHostIds:innerHost.filter(u=>!isAirborne(u)).map(u=>u.id),airborneHostIds:fightingHost.filter(isAirborne).map(u=>u.id)});
     }
   }
   // Tunnel musters and Deep Barracks are physical defensive spaces, not safe logistics counters.

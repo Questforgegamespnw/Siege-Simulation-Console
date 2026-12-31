@@ -57,7 +57,7 @@ export function resolveCombatPhase(state, clusters, {coalitionTypes, hostTypes, 
         changes.push(change);
       }
     }
-    results.push({clusterId: cluster.id, coalitionCP, hostCP, ratio: band.ratio, baseCoalitionLoss: band.coalitionLoss, baseHostLoss: band.hostLoss, changes});
+    results.push({clusterId: cluster.id,...(cluster.airborneHostIds?.length?{airborneHostIds:cluster.airborneHostIds}:{}), coalitionCP, hostCP, ratio: band.ratio, baseCoalitionLoss: band.coalitionLoss, baseHostLoss: band.hostLoss, changes});
   }
   // Commit only after all clusters calculate from unchanged Cohesion.
   for (const result of results) for (const change of result.changes) units.get(change.unitId).cohesion = change.after;

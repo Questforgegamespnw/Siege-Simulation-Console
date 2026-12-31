@@ -1,5 +1,6 @@
 {
   "archerMeleeCPMultiplier": 0.6,
+  "groundedHarpyCPMultiplier": 0.7,
   "shroudSuppressedArcherRangedCPMultiplier": 0.5,
   "innerToOuterMeleeRangedCPMultiplier": 0.8,
   "rangedSupportAR": 0.9,

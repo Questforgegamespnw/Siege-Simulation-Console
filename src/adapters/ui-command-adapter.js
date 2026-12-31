@@ -16,7 +16,7 @@ export function applyCommand(state, command) {
   if (verb === 'assault-east-wall') {
     if (command.targetId !== undefined && command.targetId !== 'east-wall') throw Error('Legacy East Wall order requires East Wall target');
     targetId = 'east-wall';
-  } else if (['assault-sector','deploy-sector'].includes(verb)) {
+  } else if (['assault-sector','deploy-sector','fly-to'].includes(verb)) {
     targetId = command.targetId;
   } else if (verb === 'reinforce' || verb === 'withdraw') {
     if (typeof command.targetId !== 'string') throw Error('Target position required');
@@ -25,6 +25,6 @@ export function applyCommand(state, command) {
     // Initial UI supports one explicit pair; engine supports larger pair sets.
     if (unitIds.length !== 2) throw Error('Select exactly two companies to rotate');
     pairs = [[...unitIds]];
-  } else if (verb !== 'hold-position' && verb !== 'return-nexus') throw Error('Unsupported order');
+  } else if (!['hold-position','return-nexus','take-flight','land','capture-ground'].includes(verb)) throw Error('Unsupported order');
   return issueStandingOrder(state,{id:randomUUID(), faction, unitIds, verb, targetId, pairs,deploymentMode:command.deploymentMode});
 }

@@ -6,9 +6,9 @@ const positive = (n,label) => {if(typeof n!=='number'||!Number.isFinite(n)||n<0)
 export function validateRules(rules) {
   if(!rules?.combat||!rules?.modifiers||!rules?.control||!rules?.movement)throw new Error('Incomplete ruleset');
   for(const key of ['climbingHostCPMultiplier','captureHostCPMultiplier','blindVolleyCPMultiplier','conventionalAssaultSlotsPerOccupiedCoalitionPosition'])positive(rules.combat[key],`combat.${key}`);
-  for(const key of ['archerMeleeCPMultiplier','shroudSuppressedArcherRangedCPMultiplier','innerToOuterMeleeRangedCPMultiplier','rangedSupportAR'])positive(rules.modifiers[key],`modifiers.${key}`);
+  for(const key of ['archerMeleeCPMultiplier','groundedHarpyCPMultiplier','shroudSuppressedArcherRangedCPMultiplier','innerToOuterMeleeRangedCPMultiplier','rangedSupportAR'])positive(rules.modifiers[key],`modifiers.${key}`);
   positive(rules.control.cohesionBreakThresholdPercent,'control.cohesionBreakThresholdPercent');
-  if(rules.control.cohesionBreakThresholdPercent>100||rules.modifiers.rangedSupportAR>1)throw new Error('Invalid ruleset range');
+  if(rules.control.cohesionBreakThresholdPercent>100||rules.modifiers.rangedSupportAR>1||rules.modifiers.groundedHarpyCPMultiplier>1)throw new Error('Invalid ruleset range');
   if(rules.movement.hostAssaultFrontage.conventionalCompaniesPerOuterPosition!==rules.combat.conventionalAssaultSlotsPerOccupiedCoalitionPosition)throw new Error('Conflicting frontage rules');
   return rules;
 }

@@ -1,3 +1,4 @@
+import {isFlier,isAirborne,airAnchor} from '../lib/flight.js';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { createInitialState, defaultRules, canonicalConfig } from '../engine/siege-engine.js';
@@ -19,8 +20,8 @@ export function loadScenario() {
 export function projectState(state, unitTypes, controlRules=defaultRules.control,lastPhase=null,eventFeed=lastPhase?.feed??[]) {
   const positions=[...state.positions,...state.hostNodes.filter(n=>!state.positions.some(p=>p.id===n.id)).map(n=>({...n,zone:n.kind,label:n.id}))];
   return {phase:state.phase,breakThreshold:controlRules.cohesionBreakThresholdPercent,
-    units:state.units.map(u=>{const t=unitTypes.find(t=>t.id===u.typeId);return {...structuredClone(u),availableOrders:availableOrders(u),baseCP:t?.baseCP??null,baseAR:t?.baseAR??null,nominalSize:t?.companySize??t?.teamSize??null};}),
-    positions:positions.map(p=>{const {owner,contested,controlChallenge,effectiveDenial,occupants}=positionState(state,p.id,controlRules);return {...structuredClone(p),owner,contested,controlChallenge,effectiveDenial,occupantUnitIds:occupants.map(u=>u.id)};}),
+    units:state.units.map(u=>{const t=unitTypes.find(t=>t.id===u.typeId);return {...structuredClone(u),availableOrders:availableOrders(u,state),...(isFlier(u)?{flightState:isAirborne(u)?'flying':'grounded',airAnchorId:airAnchor(u)}:{}),baseCP:t?.baseCP??null,baseAR:t?.baseAR??null,nominalSize:t?.companySize??t?.teamSize??null};}),
+    positions:positions.map(p=>{const {owner,contested,controlChallenge,effectiveDenial,occupants}=positionState(state,p.id,controlRules);return {...structuredClone(p),owner,contested,controlChallenge,effectiveDenial,occupantUnitIds:occupants.map(u=>u.id),airborneUnitIds:state.units.filter(u=>u.cohesion>0&&airAnchor(u)===p.id).map(u=>u.id)};}),
     sectors:[...state.sectors,{id:'deep-barracks',label:'Deep Barracks'}].map(s=>{const ps=state.positions.filter(p=>p.sectorId===s.id&&p.countsForSectorCondition);return {...structuredClone(s),held:ps.filter(p=>p.controller==='coalition').length,total:ps.length,condition:s.conditionMapping==='eastWest'?getEastWestSectorCondition(ps,controlRules.eastWestSectorConditionByHeld).condition:null};}),
     pendingOrders:structuredClone(state.pendingOrders??[]),commandBlockages:structuredClone(state.commandBlockages??{}),lastPhase:structuredClone(lastPhase),eventFeed:structuredClone(eventFeed),blockageDetails:projectBlockages(state),standingOrders:structuredClone(state.standingOrders??[]),events:structuredClone(state.events??[])};
 }

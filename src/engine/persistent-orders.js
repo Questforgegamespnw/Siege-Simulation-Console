@@ -1,3 +1,5 @@
+import {airVerbs,isFlier,isAirborne,airborneTarget,surfacePosition} from '../lib/flight.js';
+import {planFlight,flightComplete} from './flight-planner.js';
 import {resolveSiegePhase} from './phase-resolver.js';
 import {ORDER_PLAN_AUTHORIZATION} from './order-plan-authorization.js';
 import {resolveMovementPhase} from './movement-resolver.js';
@@ -8,7 +10,7 @@ import {canGroundAssault,isSupportTeam} from '../lib/unit-capabilities.js';
 import {routeCandidates} from './standing-route-planner.js';
 
 // Commands express intent. Only the movement resolver can authorize an action.
-const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate']);
+const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate',...airVerbs]);
 const company=(s,id)=>s.units.find(u=>u.id===id);
 // Translate authoritative resolver failures into stable, actionable diagnostics.
 function movementRejection(error){
@@ -38,8 +40,12 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
   for(const unitId of unitIds){
     const u=company(next,unitId);
     if(!u||u.faction!==faction)throw Error(`Order company/faction mismatch: ${unitId}`);
+    if(airVerbs.has(verb)&&!isFlier(u))throw Error('Flight commands require flying units');
+    if(verb==='capture-ground'&&(isAirborne(u)||!next.positions.some(p=>p.id===u.locationId&&surfacePosition(p))))throw Error('Ground capture requires a landed unit at a defensive position');
+    if(isAirborne(u)&&!['hold-position','fly-to','land'].includes(verb))throw Error('Airborne unit must land before ground action');
     if(isAssaultVerb(verb)&&!canGroundAssault(u))throw Error('Unit cannot execute ordinary ground assault');
   }
+  if(verb==='fly-to'&&!airborneTarget(next,targetId))throw Error('Valid surface flight target required');
   if(['deploy-sector','return-nexus'].includes(verb)){
     if(faction!=='host')throw Error('Host staging requires Host units');
     if(verb==='deploy-sector'&&!assaultTargets(next).includes(targetId))throw Error('Valid fortress sector required');
@@ -97,6 +103,8 @@ export function planPersistentOrders(state,config){
     const eligible=standing.unitIds.filter(id=>!assigned.has(id)&&!(id in (state.companyOverrides??{}))&&company(state,id)?.cohesion>0);
     if(standing.verb==='hold-position'){
       for(const id of eligible)if(company(state,id).locationId!==standing.anchors[id])blocked.push({unitId:id,reason:'hold-anchor-displaced'});
+    }else if(airVerbs.has(standing.verb)){
+      blocked.push(...planFlight(state,config,standing,eligible,{accept,lastReason:()=>lastRejection}));
     }else if(isAssaultVerb(standing.verb)){
       blocked.push(...planSectorAssault(state,config,standing,eligible,{accepted,accept,lastReason:()=>lastRejection}));
     }else if(['deploy-sector','return-nexus'].includes(standing.verb)){
@@ -174,6 +182,7 @@ export function resolveOrderedSiegePhase(state,config){
       if(!visited.includes(event.fromZone))standing.routeVisited[event.unitId]=[...visited,event.fromZone];
     }
     if(standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0)){standing.status='exhausted';continue;}
+    if(airVerbs.has(standing.verb)&&standing.unitIds.every(id=>{const u=company(result.state,id);return u.cohesion<=0||flightComplete(standing,u)||(standing.verb==='capture-ground'&&result.state.positions.find(p=>p.id===u.locationId)?.controller==='host');}))standing.status='fulfilled';
     if(['reinforce','withdraw'].includes(standing.verb)&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===(isFormation(standing)?standing.formationTargets[id]:standing.targetId)))standing.status='fulfilled';
     if(['deploy-sector','return-nexus'].includes(standing.verb)&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||stagingComplete(result.state,standing,company(result.state,id))))standing.status='fulfilled';
     if(standing.verb==='rotate'&&standing.pairs.every(([a,b])=>company(result.state,a)?.locationId===standing.anchors[b]&&company(result.state,b)?.locationId===standing.anchors[a]))standing.status='fulfilled';

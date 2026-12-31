@@ -31,3 +31,6 @@
 .brief-alt{font-size:11px;padding:3px 6px}.brief-heading{margin:12px 0 4px}
 .brief-context{margin-top:7px;padding:6px 8px;border:1px solid #52616a;color:var(--muted);font-size:11px;border-radius:4px}
 .brief-context p{margin-top:4px;line-height:1.4}
+
+/* Air contact is deliberately separated from physical occupation. */
+.air-stack { border-top: 1px dashed var(--line, #55616a); margin-top: 6px; padding-top: 6px; }

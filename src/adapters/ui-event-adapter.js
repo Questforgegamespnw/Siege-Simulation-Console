@@ -13,6 +13,7 @@ const reasons=Object.freeze({
   'formation-slot-reserved':'The requested slot is reserved by another active formation. The exact order remains active.',
   'formation-line-full':'No free eligible slot on the assigned defensive line. The company will wait or stage at the muster point.',
   'formation-route-wait':'Waiting for a legal, unopposed route or available staging capacity to the reserved formation slot.',
+  'flight-action-unavailable':'The selected formation cannot execute this flight action at its present location.',
   'combat-profile-incomplete':'This unit lacks a calibrated CP or attrition resistance; exposure to combat is deferred until the profile is complete.',
   'exterior-return-unavailable':'No mapped exterior return edge from this location. Interior withdrawal requires a separate route.',
   'no-exterior-access':'The assigned sector has no mapped exterior approach. Reach an interior macro entrance before continuing.',
@@ -30,7 +31,7 @@ const list=value=>Array.isArray(value)?value:value==null?[]:[value];
 const display=value=>String(value??'Unknown');
 const num=n=>typeof n==='number'&&Number.isFinite(n)?String(Number(n.toFixed(2))):'Unknown';
 const factionName=f=>f==='host'?'Host':f==='coalition'?'Coalition':f??'Unassigned';
-const verbName=v=>({'assault-east-wall':'Assault East Wall','assault-sector':'Assault sector','deploy-sector':'Stage at sector','return-nexus':'Return to Nexus','hold-position':'Hold position',reinforce:'Reinforce',withdraw:'Withdraw',rotate:'Rotate'}[v]??display(v));
+const verbName=v=>({'assault-east-wall':'Assault East Wall','assault-sector':'Assault sector','deploy-sector':'Stage at sector','return-nexus':'Return to Nexus','hold-position':'Hold position','take-flight':'Take flight','fly-to':'Fly / harass','land':'Land','capture-ground':'Capture ground',reinforce:'Reinforce',withdraw:'Withdraw',rotate:'Rotate'}[v]??display(v));
 
 export function projectBlockages(state){
   // Old diagnostic entries can survive order replacement/cancellation until the
@@ -51,7 +52,7 @@ export function buildPhaseFeed(report,before,after){
   const orderById=new Map([...before.standingOrders,...after.standingOrders].map(o=>[o.id,o]));
   const entries=[];
   function add({kind,category='other',priority='routine',title,detail='',facts,source='engine',unitIds=[],positionIds=[],sectorIds=[],orderId=null}){
-    const refs=unique(positionIds);
+    const refs=unique(positionIds.map(id=>typeof id==='string'&&id.startsWith('AIR:')?id.slice(4):id));
     const p=refs.filter(id=>positions.has(id));
     const u=unique(unitIds);
     const s=unique([...sectorIds,...p.map(id=>positions.get(id)?.sectorId),...refs.filter(id=>sectorNames.has(id))]);
@@ -68,6 +69,8 @@ export function buildPhaseFeed(report,before,after){
     const path=()=>positionLabel(e.from)+' → '+positionLabel(e.to);
     const target=()=>positionLabel(e.positionId??e.to??list(e.path).at(-1));
     switch(e.kind){
+      case 'air-takeoff':case 'air-fly':case 'air-land':
+        add({...base,category:'movement',title:who+(e.kind==='air-takeoff'?' took flight':e.kind==='air-land'?' landed':' flew to '+target()),detail:target()+(e.kind==='air-land'?' · Ground occupancy, not automatic capture.':' · Airborne; no ground occupancy.')});break;
       case 'movement':
         add({...base,category:'movement',title:who+' moved',detail:path()});break;
       case 'zone-departure':

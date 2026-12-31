@@ -1,3 +1,4 @@
+import {isAirborne} from './flight.js';
 import {defaultRules} from '../config/rules.js';
 /** Pure, explicit combat-power calculations. No movement or ownership changes. */
 export function effectiveCP(unit, archetype, {mode = 'normal', suppressed = false, supportMultiplier, rules = defaultRules} = {}) {
@@ -20,6 +21,7 @@ export function effectiveCP(unit, archetype, {mode = 'normal', suppressed = fals
     if (!archetype.tags?.includes('ranged')) throw new Error('Support requires ranged tag');
     multiplier = support * (suppressed ? rules.modifiers.shroudSuppressedArcherRangedCPMultiplier : 1);
   } else if (mode !== 'normal') throw new Error(`Unsupported combat mode: ${mode}`);
+  if(unit.typeId==='harpy'&&!isAirborne(unit))multiplier*=rules.modifiers.groundedHarpyCPMultiplier;
   return archetype.baseCP * unit.cohesion / 100 * multiplier;
 }
 export function cpRatio(hostCP, coalitionCP) {

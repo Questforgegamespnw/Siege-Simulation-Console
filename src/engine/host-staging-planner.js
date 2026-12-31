@@ -1,3 +1,4 @@
+import {isBallista} from '../lib/ballista.js';
 import {securedHostPosition} from '../lib/position-state.js';
 import {ordinaryCombatProfile} from '../lib/unit-capabilities.js';
 
@@ -15,7 +16,7 @@ export function planHostStaging(state,config,standing,eligible,{accept,accepted,
   const u=units.get(id),from=u.locationId;
   if(state.pendingOrders?.some(p=>p.unitId===id))continue;
   if(returning&&from===nexus||!returning&&approaches.includes(from))continue;
-  if(!returning&&!ordinaryCombatProfile(u,config)){blocked.push({unitId:id,reason:'combat-profile-incomplete'});continue;}
+  if(!returning&&!isBallista(u)&&!ordinaryCombatProfile(u,config)){blocked.push({unitId:id,reason:'combat-profile-incomplete'});continue;}
   let choices=[];
   if(from===nexus&&!returning){
    if(!approaches.length){blocked.push({unitId:id,reason:'no-exterior-access'});continue;}

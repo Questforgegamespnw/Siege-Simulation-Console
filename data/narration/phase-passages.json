@@ -1,6 +1,8 @@
 {
   "version": 1,
   "passages": {
+    "ballista-barrage": ["Massive bolts slam into {positions}. Shroud seeps from their anchors, obscuring the advancing Host.", "The ballistae thunder. Dark haze spills from bolts embedded at {positions}."],
+    "black-knight-vault": ["A Black Knight bounds up the embedded bolts and crests the defenses at {positions}.", "Black-armored figures use the lodged bolts as footholds, vaulting onto {positions}."],
     "shroud-mark": ["A dark arrow finds a defender at {positions}; a clinging patch of Shroud remains where it struck.", "A bolt of shadow strikes at {positions}. The darkness lingers around the wounded formation."],
     "shroud-fire": ["Dark arrows strike the ranks at {positions}.", "A volley of shadowed shafts lashes {positions}."],
     "wraith-leap": ["The Shroud at {positions} twists into moving shapes. Wraiths emerge among the defenders.", "At {positions}, wraiths materialize from the clinging darkness, breaking into the fighting line."],

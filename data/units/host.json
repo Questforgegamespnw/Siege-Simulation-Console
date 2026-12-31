@@ -82,7 +82,10 @@
         "siege-equipment",
         "suppression"
       ],
-      "plannedCountApprox": 20
+      "plannedCountApprox": 20,
+      "batterySize": 5,
+      "plannedBatteryCount": 4,
+      "conditionMode": "gm-only"
     },
     {
       "id": "dragon",

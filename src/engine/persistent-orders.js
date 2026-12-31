@@ -1,3 +1,5 @@
+import {prepareHeroPhase,isHeroSuspended} from '../lib/hero-intervention.js';
+import {ballistaVerbs,isBallista,isBlackKnight,outerTarget,canBarrage,canVault,activeBoltAnchors} from '../lib/ballista.js';
 import {shroudVerbs,isShroudArcher,isWraith,activeMarks,canFireShroudArrow} from '../lib/shroud.js';
 import {airVerbs,isFlier,isAirborne,airborneTarget,surfacePosition} from '../lib/flight.js';
 import {planFlight,flightComplete} from './flight-planner.js';
@@ -12,7 +14,7 @@ import {positionState} from '../lib/position-state.js';
 import {routeCandidates} from './standing-route-planner.js';
 
 // Commands express intent. Only the movement resolver can authorize an action.
-const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate',...airVerbs,...shroudVerbs]);
+const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate',...airVerbs,...shroudVerbs,...ballistaVerbs]);
 const company=(s,id)=>s.units.find(u=>u.id===id);
 // Translate authoritative resolver failures into stable, actionable diagnostics.
 function movementRejection(error){
@@ -42,6 +44,8 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
   for(const unitId of unitIds){
     const u=company(next,unitId);
     if(!u||u.faction!==faction)throw Error(`Order company/faction mismatch: ${unitId}`);
+    if(verb==='ballista-barrage'&&!isBallista(u))throw Error('Barrage requires Ballista battery');
+    if(verb==='black-knight-vault'&&!isBlackKnight(u))throw Error('Vault requires Black Knight');
     if(verb==='shroud-arrow'&&!isShroudArcher(u))throw Error('Shroud arrow requires Shroud Archer');
     if(verb==='wraith-leap'&&!isWraith(u))throw Error('Wraith leap requires Wraith');
     if(airVerbs.has(verb)&&!isFlier(u))throw Error('Flight commands require flying units');
@@ -49,6 +53,7 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
     if(isAirborne(u)&&!['hold-position','fly-to','land'].includes(verb))throw Error('Airborne unit must land before ground action');
     if(isAssaultVerb(verb)&&!canGroundAssault(u))throw Error('Unit cannot execute ordinary ground assault');
   }
+  if(ballistaVerbs.has(verb)&&!outerTarget(next,targetId))throw Error('Barrage/vault requires outer defensive position');
   if(verb==='shroud-arrow'&&!(company(next,targetId)?.faction==='coalition'&&company(next,targetId)?.cohesion>0))throw Error('Living Coalition target required');
   if(verb==='wraith-leap'&&!next.positions.some(p=>p.id===targetId&&surfacePosition(p)))throw Error('Valid surface leap target required');
   if(verb==='fly-to'&&!airborneTarget(next,targetId))throw Error('Valid surface flight target required');
@@ -91,6 +96,7 @@ export function setCompanyOverride(state,unitId,order){
   return next;
 }
 export function planPersistentOrders(state,config){
+  state=prepareHeroPhase(state);
   const accepted=[],blocked=[],assigned=new Set();
   let lastRejection=null;
   const validate=order=>{
@@ -100,15 +106,28 @@ export function planPersistentOrders(state,config){
   const accept=order=>{lastRejection=null;if(!validate(order))return false;accepted.push(order);assigned.add(order.unitId);if(order.withUnitId)assigned.add(order.withUnitId);return true;};
   for(const [unitId,order] of Object.entries(state.companyOverrides??{})){
     if(!company(state,unitId)||company(state,unitId).cohesion<=0)continue;
+    if(isHeroSuspended(company(state,unitId))){blocked.push({unitId,orderId:`override:${order.sequence??0}`,reason:'hero-engaged'});continue;}
     if(!accept(order))blocked.push({unitId,orderId:`override:${order.sequence??0}`,reason:lastRejection??'override-not-legal'});
   }
   const standings=[...(state.standingOrders??[])].sort((a,b)=>(b.sequence??0)-(a.sequence??0));
   const {allocated,slots}=allocateFormationTargets(state,config,standings);
   for(const standing of standings){
     if(standing.status!=='active')continue;
-    const eligible=standing.unitIds.filter(id=>!assigned.has(id)&&!(id in (state.companyOverrides??{}))&&company(state,id)?.cohesion>0);
+    const available=standing.unitIds.filter(id=>!assigned.has(id)&&!(id in (state.companyOverrides??{}))&&company(state,id)?.cohesion>0);
+    for(const id of available.filter(id=>isHeroSuspended(company(state,id))))blocked.push({unitId:id,orderId:standing.id,reason:'hero-engaged'});
+    const eligible=available.filter(id=>!isHeroSuspended(company(state,id)));
     if(standing.verb==='hold-position'){
       for(const id of eligible)if(company(state,id).locationId!==standing.anchors[id])blocked.push({unitId:id,reason:'hold-anchor-displaced'});
+    }else if(ballistaVerbs.has(standing.verb)){
+      for(const id of eligible){
+        const u=company(state,id),to=standing.targetId;
+        if(standing.verb==='black-knight-vault'){
+          if(u.locationId===to)continue;
+          if(!canVault(state,u,to)){blocked.push({unitId:id,reason:'vault-approach-required'});continue;}
+          if(!activeBoltAnchors(state).some(b=>b.positionId===to)){blocked.push({unitId:id,reason:'bolt-anchor-required'});continue;}
+        }else if(!canBarrage(state,u,to)){blocked.push({unitId:id,reason:'ballista-out-of-coverage'});continue;}
+        if(!accept({kind:standing.verb,unitId:id,to}))blocked.push({unitId:id,reason:lastRejection??'movement-rejected'});
+      }
     }else if(shroudVerbs.has(standing.verb)){
       for(const id of eligible){
         const u=company(state,id);
@@ -207,6 +226,7 @@ export function resolveOrderedSiegePhase(state,config){
       if(!visited.includes(event.fromZone))standing.routeVisited[event.unitId]=[...visited,event.fromZone];
     }
     if(standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0)){standing.status='exhausted';continue;}
+    if(standing.verb==='black-knight-vault'&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===standing.targetId))standing.status='fulfilled';
     if(standing.verb==='wraith-leap'&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===standing.targetId))standing.status='fulfilled';
     if(standing.verb==='shroud-arrow'&&company(result.state,standing.targetId)?.cohesion<=0)standing.status='fulfilled';
     if(airVerbs.has(standing.verb)&&standing.unitIds.every(id=>{const u=company(result.state,id);return u.cohesion<=0||flightComplete(standing,u)||(standing.verb==='capture-ground'&&result.state.positions.find(p=>p.id===u.locationId)?.controller==='host');}))standing.status='fulfilled';

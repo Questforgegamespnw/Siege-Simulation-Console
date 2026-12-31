@@ -1,3 +1,5 @@
+import {isHeroSuspended} from '../lib/hero-intervention.js';
+import {isBallista,canBarrage,canVault,activeBoltAnchors} from '../lib/ballista.js';
 import {activeMarks,validMark,isShroudArcher,isWraith,canFireShroudArrow} from '../lib/shroud.js';
 import {isFlier,isAirborne,airAnchor,airLocation,canUseAirAnchor,airborneTarget,surfacePosition} from '../lib/flight.js';
 import {ordinaryCombatProfile} from '../lib/unit-capabilities.js';
@@ -15,7 +17,7 @@ const reachableInteriorEntry = (state, topology, from) => reachableHostNodes(sta
 export function resolveMovementPhase(state, orders, { fortress, routes, hostTopology, hostTypes, coalitionTypes, combatRules = defaultRules.combat }) {
   const single=u=>isSingleEntity(u,hostTypes);
   const occupiedFrontage=u=>occupiesConventionalHostSlot(u,hostTypes);
-  const marks=activeMarks(state);
+  const marks=activeMarks(state),bolts=activeBoltAnchors(state);
   const frontage = combatRules.conventionalAssaultSlotsPerOccupiedCoalitionPosition;
   const next = structuredClone(state);
   next.events ??= [];
@@ -26,7 +28,7 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
   const moved = new Set();
   // The previous phase's marks are the only eligible leap anchors. Fire
   // intentions and arrival disruption never survive a phase boundary.
-  next.shroudMarks=marks.filter(m=>validMark(next,m));next.shroudShots=[];next.wraithArrivals=[];
+  next.shroudMarks=marks.filter(m=>validMark(next,m));next.shroudShots=[];next.wraithArrivals=[];next.boltAnchors=[];next.ballistaShots=[];
   // Capture commitment is phase-scoped; it never carries into the next phase.
   for (const unit of next.units) if (unit.action === 'capture') delete unit.action;
   const occupancy = id => next.units.filter(u => u.locationId === id && u.faction === 'coalition' && !isSupportTeam(u)&&u.cohesion>0).length;
@@ -53,6 +55,8 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     if (item.arrivalPhase !== next.phase) {next.pendingOrders.push(item); continue;}
     const unit = units.get(item.unitId);
     if (!unit || unit.locationId !== (item.kind==='zone' ? `EN_ROUTE:${unit.id}` : item.from)) throw new Error('Pending movement origin mismatch');
+    if(unit.faction==='host'&&unit.cohesion<=0){unit.locationId=item.from;continue;}
+    if(isHeroSuspended(unit)){next.pendingOrders.push({...item,arrivalPhase:next.phase+1});continue;}
     if(item.kind==='zone') {
       const target=positions.get(item.to);
       const status=positionOccupancy(next,item.to);
@@ -87,7 +91,8 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     if(moved.has(a.id)||moved.has(b.id))throw new Error('Swap company already moved');
     if(a.faction!==b.faction)throw new Error('Swap requires allied companies');
     if(isAirborne(a)||isAirborne(b))throw Error('Airborne units cannot swap ground positions');
-    if(single(a)||single(b)||a.typeId==='brazier-keeper'||b.typeId==='brazier-keeper')throw new Error('Swap requires regular companies');
+    if(isHeroSuspended(a)||isHeroSuspended(b))throw Error('Hero-engaged company cannot rotate');
+    if(isBallista(a)||isBallista(b)||single(a)||single(b)||a.typeId==='brazier-keeper'||b.typeId==='brazier-keeper')throw new Error('Swap requires regular companies');
     if(a.cohesion<=0||b.cohesion<=0)throw new Error('Swap requires surviving companies');
     const pa=positions.get(a.locationId),pb=positions.get(b.locationId);
     if(!pa||!pb||pa.id===pb.id||pa.sectorId!==pb.sectorId)throw new Error('Swap requires distinct positions in same sector');
@@ -108,9 +113,20 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     const unit = units.get(order.unitId);
     if (!unit) throw new Error(`Unknown unit ${order.unitId}`);
     if (moved.has(unit.id)) throw new Error(`Duplicate movement for ${unit.id}`);
+    if(unit.faction==='host'&&unit.cohesion<=0)throw Error(isBallista(unit)?'Ballista action requires surviving battery':'Depleted Host unit cannot execute orders');
+    if(isHeroSuspended(unit))throw Error('Hero-engaged Host unit cannot execute orders');
+    if(isBallista(unit)&&(!['ballista-barrage','host-step'].includes(order.kind)||(order.kind==='host-step'&&!next.hostNodes.some(n=>n.id===order.to&&['approach','host-reserve'].includes(n.kind)))))throw Error('Equipment can only stage, return or barrage');
     if (unit.cohesion<=0 && (order.kind.startsWith('air-')||isFlier(unit))) throw Error('Flight requires surviving unit');
     if (isAirborne(unit)&&!['air-fly','air-land'].includes(order.kind)) throw Error('Airborne unit must land before ground action');
-    if(order.kind==='shroud-arrow'){
+    if(order.kind==='ballista-barrage'){
+      if(!canBarrage(next,unit,order.to))throw Error('Ballista barrage requires a surviving battery staged in the target outer position sector');
+      next.ballistaShots.push({unitId:unit.id,positionId:order.to});
+    }else if(order.kind==='black-knight-vault'){
+      if(!canVault(next,unit,order.to))throw Error('Black Knight vault requires approach or climb in target sector');
+      if(!bolts.some(b=>b.positionId===order.to))throw Error('Black Knight vault requires active bolt anchor from preceding phase');
+      const from=unit.locationId;unit.locationId=order.to;
+      next.events.push({phase:next.phase,kind:'black-knight-vault',unitId:unit.id,from,to:order.to,positionId:order.to});
+    }else if(order.kind==='shroud-arrow'){
       const target=units.get(order.to);
       if(!isShroudArcher(unit)||!canFireShroudArrow(next,unit,target))throw Error('Shroud arrow requires living defender in same sector as staged archer');
       if(!ordinaryCombatProfile(unit,{hostTypes,coalitionTypes})||!ordinaryCombatProfile(target,{hostTypes,coalitionTypes}))throw Error('Shroud arrow requires complete combat profile');

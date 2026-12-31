@@ -1,3 +1,4 @@
+import {isHeroSuspended} from '../lib/hero-intervention.js';
 import {defaultRules} from '../config/rules.js';
 import { effectiveCP } from '../lib/combat.js';
 import { baseLosses, applyAttrition } from '../lib/attrition.js';
@@ -21,7 +22,7 @@ export function resolveCombatPhase(state, clusters, {coalitionTypes, hostTypes, 
     const zone = cluster.exteriorTargetNodeId ? exteriorCoverageZone(fireCoverage, cluster.exteriorTargetNodeId) : null;
     if (cluster.exteriorTargetNodeId && !zone) throw new Error(`No exterior coverage zone for ${cluster.exteriorTargetNodeId}`);
     const coal = [...(cluster.coalition ?? [])];
-    const host = [...(cluster.host ?? [])];
+    const host = [...(cluster.host ?? [])].filter(id=>!isHeroSuspended(units.get(id)));
     if (zone) {
       for (const u of next.units) if (canFireExterior(u, zone, {
         engagedInMelee: cluster.engagedUnitIds?.includes(u.id), clearLane: cluster.clearLane !== false
@@ -40,7 +41,7 @@ export function resolveCombatPhase(state, clusters, {coalitionTypes, hostTypes, 
       engagedInMelee: cluster.engagedUnitIds?.includes(id), clearLane: cluster.clearLane !== false
     }) ? 'ranged' : 'normal');
     const cp = id => effectiveCP(units.get(id), definitions.get(units.get(id).typeId), {
-      mode: modeFor(id), suppressed: Boolean(cluster.suppressed), rules:{combat:combatRules,modifiers:modifierRules}
+      mode: modeFor(id), suppressed: Boolean(cluster.suppressed), suppressionMultiplier:cluster.suppressionMultiplier,rules:{combat:combatRules,modifiers:modifierRules}
     })*(cluster.cpMultipliers?.[id]??1);
     const coalitionCP = coal.reduce((sum,id) => sum + cp(id), 0);
     const hostCP = host.reduce((sum,id) => sum + cp(id), 0);
@@ -57,7 +58,7 @@ export function resolveCombatPhase(state, clusters, {coalitionTypes, hostTypes, 
         changes.push(change);
       }
     }
-    results.push({clusterId: cluster.id,...(cluster.airborneHostIds?.length?{airborneHostIds:cluster.airborneHostIds}:{}), ...(cluster.cpMultipliers?{cpMultipliers:cluster.cpMultipliers}:{}), coalitionCP, hostCP, ratio: band.ratio, baseCoalitionLoss: band.coalitionLoss, baseHostLoss: band.hostLoss, changes});
+    results.push({clusterId: cluster.id,...(cluster.suppressionMultiplier!==undefined?{suppressionMultiplier:cluster.suppressionMultiplier}:{}),...(cluster.airborneHostIds?.length?{airborneHostIds:cluster.airborneHostIds}:{}), ...(cluster.cpMultipliers?{cpMultipliers:cluster.cpMultipliers}:{}), coalitionCP, hostCP, ratio: band.ratio, baseCoalitionLoss: band.coalitionLoss, baseHostLoss: band.hostLoss, changes});
   }
   // Commit only after all clusters calculate from unchanged Cohesion.
   for (const result of results) for (const change of result.changes) units.get(change.unitId).cohesion = change.after;

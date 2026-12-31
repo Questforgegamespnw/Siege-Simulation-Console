@@ -1,3 +1,5 @@
+import {isHeroSuspended} from '../lib/hero-intervention.js';
+import {canBarrage,barrageRules} from '../lib/ballista.js';
 import {validMark} from '../lib/shroud.js';
 import {resolveShroudFire,applyWraithDisruption} from './shroud-combat.js';
 import {discoverEngagements} from './engagement-discovery.js';
@@ -7,7 +9,21 @@ import {reinforceSwarmers} from './swarmer-reinforcement.js';
 
 /** All engagement results use the SAME pre-combat snapshot, then commit together. */
 export function resolveBattlefieldCombat(state, config) {
+  // Barrage is a non-damaging order. Compute its coverage before combat from
+  // this phase's resolved positions; multiple batteries do not stack.
+  const batteries=new Map();
+  for(const shot of state.ballistaShots??[]){
+    const unit=state.units.find(u=>u.id===shot.unitId);
+    if(isHeroSuspended(unit)||!canBarrage(state,unit,shot.positionId))continue;
+    const ids=batteries.get(shot.positionId)??[];
+    ids.push(unit.id);batteries.set(shot.positionId,ids);
+  }
+  const barrages=[...batteries].map(([positionId,batteryIds])=>({positionId,batteryIds,sectorId:state.positions.find(p=>p.id===positionId).sectorId}));
+  const barrageSectors=new Set(barrages.map(b=>b.sectorId));
   const discovered=discoverEngagements(state,config);
+  for(const e of [...discovered.exterior,...discovered.melee])if(barrageSectors.has(e.sectorId)){
+    e.suppressed=true;e.suppressionMultiplier=barrageRules().archerRangedCPMultiplier;
+  }
   const ranged=resolveExteriorFire(state,discovered.exterior,config);
   discovered.melee=applyWraithDisruption(state,discovered.melee);
   const melee=resolveCombatPhase(state,discovered.melee,config);
@@ -32,7 +48,10 @@ export function resolveBattlefieldCombat(state, config) {
    next.events.push({phase:next.phase,kind:'shroud-arrow',...attack,marked});
    if(marked){next.shroudMarks=next.shroudMarks.filter(m=>m.targetUnitId!==target.id);next.shroudMarks.push({positionId:attack.positionId,targetUnitId:target.id,markedPhase:next.phase});}
   }
+  next.boltAnchors=barrages.map(b=>({positionId:b.positionId,batteryIds:b.batteryIds,firedPhase:next.phase}));
+  for(const b of barrages)next.events.push({phase:next.phase,kind:'ballista-barrage',...b,unitIds:b.batteryIds,archerRangedCPMultiplier:barrageRules().archerRangedCPMultiplier});
+  delete next.ballistaShots;
   delete next.shroudShots;delete next.wraithArrivals;
   const replacements=reinforceSwarmers(state,next,discovered,config);
-  return {state:next,discovered,exterior:ranged.engagements,melee:melee.engagements,shroud:shroud.attacks,replacements};
+  return {state:next,discovered,exterior:ranged.engagements,melee:melee.engagements,shroud:shroud.attacks,barrages,replacements};
 }

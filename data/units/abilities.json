@@ -15,6 +15,12 @@
       "durationExchanges": 1
     },
     {
+      "id": "ballista-barrage",
+      "archerRangedCPMultiplier": 0.8,
+      "anchorValidPhases": 1,
+      "stacking": false
+    },
+    {
       "id": "thurible-blessing",
       "hostCPBonusFraction": 0.1,
       "stacking": false
@@ -24,5 +30,5 @@
       "nonstacking": true
     }
   ],
-  "status": "Wraith leap implemented in v0.3C2; other listed specialist mechanics pending"
+  "status": "Wraith leap and Ballista barrage implemented in C2/C3; remaining specialist mechanics pending"
 }

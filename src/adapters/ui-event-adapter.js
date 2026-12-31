@@ -13,6 +13,10 @@ const reasons=Object.freeze({
   'formation-slot-reserved':'The requested slot is reserved by another active formation. The exact order remains active.',
   'formation-line-full':'No free Coalition-held slot on the assigned defensive line. The company will wait or stage at the muster, engaging enemies there if necessary.',
   'formation-route-wait':'Waiting for a legal route or available staging capacity to the reserved formation slot.',
+  'hero-engaged':'Company is engaged by heroes; its standing order is paused until the GM releases it.',
+  'bolt-anchor-required':'Black Knight is waiting for a bolt anchor from the previous phase.',
+  'vault-approach-required':'Stage the Black Knight at an approach or climb in the target sector first.',
+  'ballista-out-of-coverage':'Battery must stage at an approach in the selected outer position’s sector.',
   'shroud-mark-required':'Wraiths are waiting for a successful nonfatal Shroud Arrow mark at the assigned position.',
   'shroud-arrow-out-of-coverage':'The Shroud Archer must be staged on the targeted defender’s exterior sector, and the defender must be on a surface position.',
   'flight-action-unavailable':'The selected formation cannot execute this flight action at its present location.',
@@ -33,7 +37,7 @@ const list=value=>Array.isArray(value)?value:value==null?[]:[value];
 const display=value=>String(value??'Unknown');
 const num=n=>typeof n==='number'&&Number.isFinite(n)?String(Number(n.toFixed(2))):'Unknown';
 const factionName=f=>f==='host'?'Host':f==='coalition'?'Coalition':f??'Unassigned';
-const verbName=v=>({'assault-east-wall':'Assault East Wall','assault-sector':'Assault sector','deploy-sector':'Stage at sector','return-nexus':'Return to Nexus','hold-position':'Hold position','take-flight':'Take flight','fly-to':'Fly / harass','land':'Land','capture-ground':'Capture ground','shroud-arrow':'Fire Shroud Arrow','wraith-leap':'Wraith Leap',reinforce:'Reinforce',withdraw:'Withdraw',rotate:'Rotate'}[v]??display(v));
+const verbName=v=>({'assault-east-wall':'Assault East Wall','assault-sector':'Assault sector','deploy-sector':'Stage at sector','return-nexus':'Return to Nexus','hold-position':'Hold position','take-flight':'Take flight','fly-to':'Fly / harass','land':'Land','capture-ground':'Capture ground','shroud-arrow':'Fire Shroud Arrow','wraith-leap':'Wraith Leap','ballista-barrage':'Ballista Barrage','black-knight-vault':'Vault battlements',reinforce:'Reinforce',withdraw:'Withdraw',rotate:'Rotate'}[v]??display(v));
 
 export function projectBlockages(state){
   // Old diagnostic entries can survive order replacement/cancellation until the
@@ -71,6 +75,16 @@ export function buildPhaseFeed(report,before,after){
     const path=()=>positionLabel(e.from)+' → '+positionLabel(e.to);
     const target=()=>positionLabel(e.positionId??e.to??list(e.path).at(-1));
     switch(e.kind){
+      case 'hero-cohesion-adjusted':
+        add({...base,category:'combat',priority:'attention',title:'Heroic intervention · '+who,detail:'GM-adjudicated cohesion '+num(e.before)+'% → '+num(e.after)+'% before siege calculations.'});break;
+      case 'hero-cp-reduced':
+        add({...base,category:'combat',title:who+' disrupted by heroes',detail:'Offensive CP reduced by '+num(e.reductionPercent)+'% this phase; ordinary movement and attrition remain active.'});break;
+      case 'hero-cp-suspended':
+        add({...base,category:'orders',title:who+' engaged by heroes',detail:'Combat contribution and standing execution suspended this phase; physical position retained.'});break;
+      case 'ballista-barrage':
+        add({...base,category:'combat',priority:'attention',title:'Ballista barrage · '+target(),detail:'Archer ranged CP × '+num(e.archerRangedCPMultiplier)+' this phase · bolt anchor usable next phase. No direct damage.'});break;
+      case 'black-knight-vault':
+        add({...base,category:'combat',priority:'attention',title:who+' vaulted '+target(),detail:'Bolt-assisted wall entry · contact, not capture.'});break;
       case 'shroud-arrow':
         add({...base,category:'combat',priority:'attention',title:'Shroud Arrow · '+target(),detail:e.targetUnitId+' · '+num(e.rangedCP)+' ranged CP · '+(e.marked?'Nonfatal mark: leap available next phase':'No surviving mark')});break;
       case 'shroud-arrow-blocked':

@@ -1,3 +1,4 @@
+import {prepareHeroPhase,isHeroSuspended} from '../lib/hero-intervention.js';
 import {canonicalConfig} from '../config/rules.js';
 import {ORDER_PLAN_AUTHORIZATION} from './order-plan-authorization.js';
 import {resolveMovementPhase} from './movement-resolver.js';
@@ -17,14 +18,15 @@ export function resolveSiegePhase(state, orders, config, authorization) {
     throw new Error('Active persistent commands require resolveOrderedSiegePhase');
   if (!state?.units || !state?.positions || !config?.fortress || !config?.hostTopology || !config?.routes || !config?.combatRules || !config?.rangedRules) throw new Error('Integrated phase requires valid state and complete movement/combat configuration');
   config = canonicalConfig(config);
-  const moved = resolveMovementPhase(state, orders, config);
+  const moved = resolveMovementPhase(prepareHeroPhase(state), orders, config);
   const combat = resolveBattlefieldCombat(moved, config);
   const next = combat.state;
+  for(const unit of next.units)if(unit.cohesion<=0){delete unit.heroSuspended;delete unit.heroCPReductionPercent;}
   // Ownership changes only after simultaneous attrition, never on declaration.
   for (const unit of next.units) {
     if (unit.action !== 'capture') continue;
     const position = next.positions.find(p => p.id === unit.locationId);
-    const success = unit.cohesion > 0 && position?.controller === 'coalition' && canClaimPosition(next,unit.locationId,'host');
+    const success = unit.cohesion > 0 && !isHeroSuspended(unit) && position?.controller === 'coalition' && canClaimPosition(next,unit.locationId,'host');
     if (success) {
       position.controller = 'host';
       position.controlChallenge = false;
@@ -34,6 +36,6 @@ export function resolveSiegePhase(state, orders, config, authorization) {
     delete unit.action;
   }
   return {state:next, movementEvents:moved.events.slice((state.events??[]).length), ...{
-    discovered:combat.discovered,exterior:combat.exterior,melee:combat.melee,shroud:combat.shroud
+    discovered:combat.discovered,exterior:combat.exterior,melee:combat.melee,shroud:combat.shroud,barrages:combat.barrages
   }};
 }

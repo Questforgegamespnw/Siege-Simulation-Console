@@ -1,3 +1,4 @@
+import {isBallista,isBlackKnight} from './ballista.js';
 import {defaultHostTypes} from '../config/rules.js';
 import {isShroudArcher,isWraith} from './shroud.js';
 import {isFlier,isAirborne,surfacePosition} from './flight.js';
@@ -17,6 +18,6 @@ export const ordinaryCombatProfile=(u,config)=>{
 export function availableOrders(u,state){
  if(isAirborne(u))return ['hold-position','fly-to','land'];
  if(isFlier(u))return ['hold-position','deploy-sector','return-nexus','take-flight','fly-to',...(state?.positions.some(p=>p.id===u.locationId&&surfacePosition(p))?['capture-ground']:[])];
- if(u.faction==='host')return ['hold-position','deploy-sector','return-nexus',...(canGroundAssault(u)?['assault-sector']:[]),...(isShroudArcher(u)?['shroud-arrow']:[]),...(isWraith(u)?['wraith-leap']:[])];
+ if(u.faction==='host')return ['hold-position','deploy-sector','return-nexus',...(canGroundAssault(u)?['assault-sector']:[]),...(isShroudArcher(u)?['shroud-arrow']:[]),...(isWraith(u)?['wraith-leap']:[]),...(isBallista(u)?['ballista-barrage','equipment-condition']:[]),...(isBlackKnight(u)?['black-knight-vault']:[])];
  return ['hold-position','reinforce','withdraw',...(!isSupportTeam(u)?['rotate']:[])];
 }

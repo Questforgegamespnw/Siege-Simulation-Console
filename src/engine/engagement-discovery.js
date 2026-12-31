@@ -1,3 +1,5 @@
+import {isHeroSuspended} from '../lib/hero-intervention.js';
+import {isBallista} from '../lib/ballista.js';
 import {isAirborne,airAnchor} from '../lib/flight.js';
 import {canFireExterior} from '../lib/coverage.js';
 
@@ -25,14 +27,14 @@ export function discoverEngagements(state, {fortress, fireCoverage, innerSupport
     const inner=new Set(fortress.positions.filter(p=>p.sectorId===sectorId&&['inner','single'].includes(p.zone)).map(p=>p.id));
     const sectorPositions=new Set([...outer,...inner]);
     const contactLocation=u=>isAirborne(u)?airAnchor(u):u.locationId;
-    const hostInSector=state.units.filter(u=>u.cohesion>0&&u.faction==='host'&&sectorPositions.has(contactLocation(u)));
+    const hostInSector=state.units.filter(u=>u.cohesion>0&&u.faction==='host'&&!isHeroSuspended(u)&&sectorPositions.has(contactLocation(u)));
     const outerHost=hostInSector.filter(u=>outer.has(contactLocation(u)));
     const innerHost=hostInSector.filter(u=>inner.has(contactLocation(u)));
     const outerCoalition=state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&outer.has(u.locationId));
     const innerCoalition=state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&inner.has(u.locationId));
     // Contact is local for determining Archer mode; CP is aggregated sector-wide.
     const engaged=new Set(state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&sectorPositions.has(u.locationId)&&hostInSector.some(h=>contactLocation(h)===u.locationId)).map(u=>u.id));
-    const exposed=state.units.filter(u=>u.cohesion>0&&u.faction==='host'&&zone.targetNodeIds.includes(u.locationId));
+    const exposed=state.units.filter(u=>u.cohesion>0&&u.faction==='host'&&!isHeroSuspended(u)&&!isBallista(u)&&zone.targetNodeIds.includes(u.locationId));
     const innerArchers=state.units.filter(u=>u.cohesion>0&&u.faction==='coalition'&&u.typeId==='archer'&&inner.has(u.locationId));
     const exteriorArchers=state.units.filter(u=>u.cohesion>0&&(
       (archerFireAssignments[u.id] !== 'blind-volley' && canFireExterior(u,zone,{engagedInMelee:engaged.has(u.id),clearLane:true})) ||
@@ -81,7 +83,7 @@ export function discoverEngagements(state, {fortress, fireCoverage, innerSupport
   // Fight only companies sharing the actual compartment; do not aggregate across tunnels.
   for(const p of fortress.positions.filter(p=>p.zone==='muster'||p.id==='DB')) {
     const present=state.units.filter(u=>u.cohesion>0&&u.locationId===p.id);
-    const host=present.filter(u=>u.faction==='host'&&!used.has(u.id));
+    const host=present.filter(u=>u.faction==='host'&&!isHeroSuspended(u)&&!used.has(u.id));
     const coalition=present.filter(u=>u.faction==='coalition'&&!used.has(u.id));
     if(!host.length||!coalition.length)continue;
     host.forEach(u=>claim(u,'tunnel-contact'));

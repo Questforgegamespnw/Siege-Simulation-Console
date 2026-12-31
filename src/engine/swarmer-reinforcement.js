@@ -2,6 +2,7 @@
  * Only rear, uncommitted Swarmers on a contiguous directed Host approach chain
  * can donate. All recipients share one proportional allocation per connected pool.
  */
+import {isHeroSuspended} from '../lib/hero-intervention.js';
 export function reinforceSwarmers(preCombat, postCombat, discovered, config) {
   if (config.swarmerReinforcement !== true) return [];
   const before = new Map(preCombat.units.map(u => [u.id,u]));
@@ -10,10 +11,10 @@ export function reinforceSwarmers(preCombat, postCombat, discovered, config) {
   const edges = config.hostTopology.edges.filter(e => e.from && e.to);
   const incoming = new Map();
   for (const e of edges) {if (!incoming.has(e.to)) incoming.set(e.to,[]);incoming.get(e.to).push(e.from);}
-  const donors = postCombat.units.filter(u => u.faction==='host' && u.typeId==='swarmer' && u.cohesion>0 && !engaged.has(u.id) && !u.action && !postCombat.pendingOrders?.some(o=>o.unitId===u.id));
+  const donors = postCombat.units.filter(u => u.faction==='host' && u.typeId==='swarmer' && !isHeroSuspended(u) && u.cohesion>0 && !engaged.has(u.id) && !u.action && !postCombat.pendingOrders?.some(o=>o.unitId===u.id));
   const donorsAt = new Map();
   for (const u of donors) {if(!donorsAt.has(u.locationId))donorsAt.set(u.locationId,[]);donorsAt.get(u.locationId).push(u);}
-  const recipients = postCombat.units.filter(u=>u.faction==='host' && u.typeId==='swarmer' && engaged.has(u.id) && before.get(u.id)?.cohesion>u.cohesion);
+  const recipients = postCombat.units.filter(u=>u.faction==='host' && u.typeId==='swarmer' && !isHeroSuspended(u) && engaged.has(u.id) && before.get(u.id)?.cohesion>u.cohesion);
   // Each recipient sees only contiguous, rearward occupied chain nodes.
   const reach = new Map();
   for(const u of recipients) {

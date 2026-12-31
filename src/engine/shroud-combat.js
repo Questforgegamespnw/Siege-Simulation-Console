@@ -1,3 +1,4 @@
+import {isHeroSuspended} from '../lib/hero-intervention.js';
 import {canFireShroudArrow,targetPosition,leapRules} from '../lib/shroud.js';
 import {effectiveCP} from '../lib/combat.js';
 import {rangedBaseLoss} from '../lib/ranged-fire.js';
@@ -14,7 +15,7 @@ export function resolveShroudFire(state,config,discovered){
   const archer=units.get(shot.archerId),target=units.get(shot.targetUnitId);
   if(archerIds.has(shot.archerId))throw Error('Duplicate Shroud Archer fire');
   archerIds.add(shot.archerId);
-  if(!canFireShroudArrow(state,archer,target)||meleeUnits.has(archer.id)){
+  if(isHeroSuspended(archer)||!canFireShroudArrow(state,archer,target)||meleeUnits.has(archer.id)){
    events.push({phase:state.phase,kind:'shroud-arrow-blocked',unitId:shot.archerId,targetUnitId:shot.targetUnitId});continue;
   }
   const group=groups.get(target.id)??[];group.push(archer);groups.set(target.id,group);

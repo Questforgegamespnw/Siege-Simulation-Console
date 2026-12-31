@@ -1,3 +1,5 @@
+import {canHeroIntervene,canHeroSuspend} from '../lib/hero-intervention.js';
+import {isBallista,validBoltAnchor} from '../lib/ballista.js';
 import {isWraith,validMark} from '../lib/shroud.js';
 import {isAirborne,airAnchor,canUseAirAnchor} from '../lib/flight.js';
 // Durable local session boundary. The simulation remains authoritative in memory.
@@ -16,15 +18,26 @@ const fingerprint=sc=>digest({config:sc.config,topology:sc.topology,unitTypes:sc
 // A legacy save stores no archetype stats in runtime state: accept only the
 // fingerprint of the identical configuration with that one CP field unset.
 // v0.3C1 additionally accepts the exact pre-flight modifier configuration.
-function compatibleFingerprint(sc,saved){
- if(saved===fingerprint(sc))return true;
- const current=structuredClone({config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes});
- const legacy=structuredClone(current);
+function withoutBallistaRoster(value){
+ const legacy=structuredClone(value);
+ legacy.config.deployment.units=legacy.config.deployment.units.filter(u=>!isBallista(u));
+ for(const types of [legacy.config.hostTypes?.unitTypes,legacy.unitTypes])
+  for(const t of types??[])if(t.id==='shroud-ballista'){delete t.batterySize;delete t.plannedBatteryCount;delete t.conditionMode;}
+ return legacy;
+}
+function compatibleVariant(value,saved){
+ if(saved===digest(value))return true;
+ const legacy=structuredClone(value);
  for(const types of [legacy.config.hostTypes?.unitTypes,legacy.unitTypes])
   for(const t of types??[])if(['wraith','shroud-archer'].includes(t.id))t.tags=t.tags.filter(tag=>tag!=='single-entity');
  if(saved===digest(legacy))return true;
- // Also retain both generations of prior CP/flight compatibility.
- return compatibleEarlierFingerprint(current,saved)||compatibleEarlierFingerprint(legacy,saved);
+ return compatibleEarlierFingerprint(structuredClone(value),saved)||compatibleEarlierFingerprint(legacy,saved);
+}
+function compatibleFingerprint(sc,saved){
+ const current={config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes};
+ if(compatibleVariant(current,saved))return 'current';
+ if(current.config.deployment.units.some(isBallista)&&compatibleVariant(withoutBallistaRoster(current),saved))return 'pre-ballista';
+ return null;
 }
 function compatibleEarlierFingerprint(legacy,saved){
  const modifierRules=structuredClone(legacy.config.modifierRules);
@@ -46,7 +59,8 @@ export function freshSession(sc){
 }
 function validate(payload,sc){
  requireThat(object(payload)&&payload.format===format&&payload.version===version,'Unsupported save format/version');
- requireThat(compatibleFingerprint(sc,payload.scenarioFingerprint),'Save belongs to a different scenario/rules configuration');
+ const compatibility=compatibleFingerprint(sc,payload.scenarioFingerprint);
+ requireThat(compatibility,'Save belongs to a different scenario/rules configuration');
  requireThat(typeof payload.savedAt==='string'&&Number.isFinite(Date.parse(payload.savedAt)),'Invalid checkpoint timestamp');
  const {state:s,lastPhase:p,eventFeed:f,briefingSessionId:id}=payload;
  requireThat(object(s)&&Number.isInteger(s.phase)&&s.phase>=0,'Invalid saved phase');
@@ -56,6 +70,12 @@ function validate(payload,sc){
   requireThat(s[k]===undefined||object(s[k]),'Invalid state.'+k);
  requireThat(s.standingOrders===undefined||Array.isArray(s.standingOrders),'Invalid standing orders');
  const initial=createInitialState(sc.config);
+ if(compatibility==='pre-ballista'){
+  const oldIds=new Set(initial.units.filter(u=>!isBallista(u)).map(u=>u.id));
+  requireThat(s.units.length===oldIds.size&&s.units.every(u=>oldIds.delete(u.id)),'Invalid legacy unit identities');
+  s.units.push(...initial.units.filter(isBallista));
+ }
+ requireThat(s.boltAnchors===undefined||(Array.isArray(s.boltAnchors)&&s.boltAnchors.every(a=>object(a)&&validBoltAnchor(s,a))&&new Set(s.boltAnchors.map(a=>a.positionId)).size===s.boltAnchors.length),'Invalid Ballista bolt anchors');
  for(const k of ['units','positions','hostNodes','sectors']){
   const ids=new Set(initial[k].map(x=>x.id));
   requireThat(s[k].length===ids.size&&s[k].every(x=>object(x)&&ids.delete(x.id)),'Invalid saved '+k+' identities');
@@ -65,6 +85,9 @@ function validate(payload,sc){
  for(const u of s.units){
   const original=initial.units.find(x=>x.id===u.id);
   requireThat(u.typeId===original.typeId&&u.faction===original.faction&&Number.isFinite(u.cohesion)&&u.cohesion>=0&&u.cohesion<=100,'Invalid saved company '+u.id);
+  requireThat(u.heroSuspended===undefined||(canHeroSuspend(u)&&u.heroSuspended===true),'Invalid hero suspension');
+  requireThat(u.heroCPReductionPercent===undefined||(canHeroIntervene(u)&&!canHeroSuspend(u)&&Number.isFinite(u.heroCPReductionPercent)&&u.heroCPReductionPercent>0&&u.heroCPReductionPercent<=99),'Invalid heroic CP reduction');
+  requireThat(u.pendingHeroCohesion===undefined||(canHeroIntervene(u)&&Number.isFinite(u.pendingHeroCohesion)&&u.pendingHeroCohesion>=0&&u.pendingHeroCohesion<=100),'Invalid queued heroic cohesion');
   requireThat(u.leapEntryPositionId===undefined||(isWraith(u)&&u.leapEntryPositionId===u.locationId&&s.positions.some(p=>p.id===u.locationId&&['outer','inner','single'].includes(p.zone))),'Invalid Wraith leap footprint');
   requireThat(locations.has(u.locationId)||(isAirborne(u)&&canUseAirAnchor(s,airAnchor(u)))||(u.locationId==='EN_ROUTE:'+u.id&&s.pendingOrders.some(o=>o.unitId===u.id)),'Invalid company location '+u.id);
  }

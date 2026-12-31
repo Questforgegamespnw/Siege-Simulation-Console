@@ -1286,6 +1286,34 @@
       "cohesion": 100,
       "formationClass": "aggregate-contingent",
       "provisional": true
+    },
+    {
+      "id": "HO_BAL_01",
+      "faction": "host",
+      "typeId": "shroud-ballista",
+      "locationId": "HN",
+      "cohesion": 100
+    },
+    {
+      "id": "HO_BAL_02",
+      "faction": "host",
+      "typeId": "shroud-ballista",
+      "locationId": "HN",
+      "cohesion": 100
+    },
+    {
+      "id": "HO_BAL_03",
+      "faction": "host",
+      "typeId": "shroud-ballista",
+      "locationId": "HN",
+      "cohesion": 100
+    },
+    {
+      "id": "HO_BAL_04",
+      "faction": "host",
+      "typeId": "shroud-ballista",
+      "locationId": "HN",
+      "cohesion": 100
     }
   ],
   "status": "known-quantity roster staged in faction reserves; special unit quantities pending",

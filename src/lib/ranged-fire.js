@@ -1,10 +1,11 @@
+import {isHeroSuspended} from './hero-intervention.js';
 import {defaultRules} from '../config/rules.js';
 import {effectiveCP} from './combat.js';
 import {applyAttrition} from './attrition.js';
 
 /** Exposed target mass is formation CP after cohesion, WITHOUT climbing modifiers. */
 export function targetMass(unit, definition,rules=defaultRules) {
-  return effectiveCP(unit, definition, {mode:'normal',rules});
+  return effectiveCP(unit, definition, {mode:'normal',rules,ignoreHeroReduction:true});
 }
 export function rangedBaseLoss(rangedCP, exposedMass, bands) {
   if (rangedCP < 0 || exposedMass < 0) throw new Error('Negative ranged CP or target mass');
@@ -23,18 +24,18 @@ export function resolveExteriorFire(state, engagements, {coalitionTypes, hostTyp
   const results=[];
   for (const e of engagements) {
     const archers=(e.archers??[]).map(id=>byId.get(id));
-    const targets=(e.targets??[]).map(id=>byId.get(id));
+    const targets=(e.targets??[]).map(id=>byId.get(id)).filter(u=>!isHeroSuspended(u));
     for (const [list,faction] of [[archers,'coalition'],[targets,'host']]) for (const u of list) {
       if (!u || u.faction!==faction) throw new Error('Invalid exterior participant');
       if (committed.has(u.id)) throw new Error(`Duplicate exterior participant ${u.id}`);
       committed.add(u.id);
     }
     if (archers.some(u=>u.typeId!=='archer')) throw new Error('Exterior firing unit must be an archer');
-    const rangedCP=archers.reduce((sum,u)=>sum+effectiveCP(u,types.get(u.typeId),{mode:e.archerModes?.[u.id] ?? 'ranged',suppressed:Boolean(e.suppressed),rules:{combat:combatRules,modifiers:modifierRules}}),0);
+    const rangedCP=archers.reduce((sum,u)=>sum+effectiveCP(u,types.get(u.typeId),{mode:e.archerModes?.[u.id] ?? 'ranged',suppressed:Boolean(e.suppressed),suppressionMultiplier:e.suppressionMultiplier,rules:{combat:combatRules,modifiers:modifierRules}}),0);
     const exposedMass=targets.reduce((sum,u)=>sum+targetMass(u,types.get(u.typeId),{combat:combatRules,modifiers:modifierRules}),0);
     const band=rangedBaseLoss(rangedCP,exposedMass,rangedRules.bands);
     const changes=targets.map(u=>applyAttrition(u,band.hostLoss,types.get(u.typeId).baseAR));
-    results.push({sectorId:e.sectorId,kind:'exterior-fire',archerIds:archers.map(u=>u.id),targetIds:targets.map(u=>u.id),rangedCP,exposedMass,ratio:band.ratio,baseHostLoss:band.hostLoss,changes});
+    results.push({sectorId:e.sectorId,kind:'exterior-fire',archerIds:archers.map(u=>u.id),targetIds:targets.map(u=>u.id),rangedCP,exposedMass,...(e.suppressionMultiplier!==undefined?{suppressionMultiplier:e.suppressionMultiplier}:{}),ratio:band.ratio,baseHostLoss:band.hostLoss,changes});
   }
   for (const result of results) for (const c of result.changes) byId.get(c.unitId).cohesion=c.after;
   for (const result of results) next.events.push({phase:next.phase,...result});

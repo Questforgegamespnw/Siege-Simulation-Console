@@ -1,3 +1,4 @@
+import {dawnstoneVerbs,dawnstonePositions,canObjectiveVerb,canWorkObjective,objectiveOrderComplete} from '../lib/dawnstone.js';
 import {defaultGateRules as gateRules} from '../config/rules.js';
 import {gateExists,gateIntegrity,gateSlotOwner,isSiegeBeast} from '../lib/gate.js';
 import {prepareHeroPhase,isHeroSuspended} from '../lib/hero-intervention.js';
@@ -16,7 +17,7 @@ import {positionState} from '../lib/position-state.js';
 import {routeCandidates} from './standing-route-planner.js';
 
 // Commands express intent. Only the movement resolver can authorize an action.
-const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate','batter-gate','stage-gate',...airVerbs,...shroudVerbs,...ballistaVerbs]);
+const verbs=new Set(['hold-position','assault-east-wall','assault-sector','deploy-sector','return-nexus','reinforce','withdraw','rotate','batter-gate','stage-gate',...dawnstoneVerbs,...airVerbs,...shroudVerbs,...ballistaVerbs]);
 const company=(s,id)=>s.units.find(u=>u.id===id);
 // Translate authoritative resolver failures into stable, actionable diagnostics.
 function movementRejection(error){
@@ -47,6 +48,7 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
   for(const unitId of unitIds){
     const u=company(next,unitId);
     if(!u||u.faction!==faction)throw Error(`Order company/faction mismatch: ${unitId}`);
+    if(dawnstoneVerbs.has(verb)&&!canObjectiveVerb(u,verb))throw Error('Selected unit cannot execute this Dawnstone ability');
     if(verb==='batter-gate'&&!isSiegeBeast(u))throw Error('Gate attack requires Siege Beast');
     if(verb==='stage-gate'&&(u.faction!=='host'||isBallista(u)||isFlier(u)))throw Error('Gate staging requires grounded Host combat unit');
     if(verb==='ballista-barrage'&&!isBallista(u))throw Error('Barrage requires Ballista battery');
@@ -58,6 +60,7 @@ export function issueStandingOrder(state,{id,faction,unitIds,verb,targetId,pairs
     if(isAirborne(u)&&!['hold-position','fly-to','land'].includes(verb))throw Error('Airborne unit must land before ground action');
     if(isAssaultVerb(verb)&&!canGroundAssault(u))throw Error('Unit cannot execute ordinary ground assault');
   }
+  if(dawnstoneVerbs.has(verb)&&(!dawnstonePositions(next).some(p=>p.id===targetId)||unitIds.length!==1))throw Error('Dawnstone ability requires one specialist and a defensive position');
   if(['batter-gate','stage-gate'].includes(verb)){if(!gateExists(next))throw Error('Gate approach not mapped');targetId=gateRules.approachId;}
   if(ballistaVerbs.has(verb)&&!outerTarget(next,targetId))throw Error('Barrage/vault requires outer defensive position');
   if(verb==='shroud-arrow'&&!(company(next,targetId)?.faction==='coalition'&&company(next,targetId)?.cohesion>0))throw Error('Living Coalition target required');
@@ -124,6 +127,13 @@ export function planPersistentOrders(state,config){
     const eligible=available.filter(id=>!isHeroSuspended(company(state,id)));
     if(standing.verb==='hold-position'){
       for(const id of eligible)if(company(state,id).locationId!==standing.anchors[id])blocked.push({unitId:id,reason:'hold-anchor-displaced'});
+    }else if(dawnstoneVerbs.has(standing.verb)){
+      for(const id of eligible){
+        if(objectiveOrderComplete(state,standing))continue;
+        const u=company(state,id);
+        if(!canWorkObjective(state,u,standing.verb,standing.targetId)){blocked.push({unitId:id,reason:'dawnstone-access-required'});continue;}
+        if(!accept({kind:standing.verb,unitId:id,to:standing.targetId}))blocked.push({unitId:id,reason:lastRejection??'movement-rejected'});
+      }
     }else if(['batter-gate','stage-gate'].includes(standing.verb)){
       for(const id of eligible){
         const u=company(state,id),nexus=config.hostTopology.nexusId;
@@ -248,6 +258,7 @@ export function resolveOrderedSiegePhase(state,config){
       if(!visited.includes(event.fromZone))standing.routeVisited[event.unitId]=[...visited,event.fromZone];
     }
     if(standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0)){standing.status='exhausted';continue;}
+    if(dawnstoneVerbs.has(standing.verb)&&objectiveOrderComplete(result.state,standing))standing.status='fulfilled';
     if(standing.verb==='batter-gate'&&gateIntegrity(result.state)===0)standing.status='fulfilled';
     if(standing.verb==='stage-gate'&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===gateRules.approachId))standing.status='fulfilled';
     if(standing.verb==='black-knight-vault'&&standing.unitIds.every(id=>company(result.state,id)?.cohesion<=0||company(result.state,id)?.locationId===standing.targetId))standing.status='fulfilled';

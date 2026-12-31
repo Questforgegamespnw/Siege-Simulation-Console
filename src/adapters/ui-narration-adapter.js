@@ -35,6 +35,13 @@ export function buildPhaseBriefing({report,before,after,previousFeed=[],memory={
   for(const e of report.feed){
     const f=e.facts??{},p=destination(e),faction=side(e);
     switch(e.kind){
+      case 'dawnstone-ward-profaned':rank('dawnstone-ward-profaned',96,e,{topic:'dawnstone'});break;
+      case 'dawnstone-corruption-progress':rank('dawnstone-corruption-progress',105,e,{topic:'dawnstone'});break;
+      case 'dawnstone-base-damaged':rank('dawnstone-base-damaged',105,e,{topic:'dawnstone'});break;
+      case 'dawnstone-activated':rank('dawnstone-activated',125,e,{p:null,sector:'dawnstone',refs:[],topic:'dawnstone'});break;
+      case 'dawnstone-failed':rank('dawnstone-failed',125,e,{p:null,sector:'dawnstone',refs:[],topic:'dawnstone'});break;
+      case 'chevron-crushing-assault':rank('chevron-crushing-assault',99,e,{topic:'chevron'});break;
+      case 'thurible-blessing':rank('thurible-blessing',72,e,{p:null,sector:f.sectorId,refs:[],topic:'thurible'});break;
       case 'gate-battered':rank('gate-battered',87,e,{p:null,sector:'gatehouse',refs:[],topic:'gate'});break;
       case 'gate-breached':rank('gate-breached',110,e,{p:null,sector:'gatehouse',refs:[],topic:'gate'});break;
       case 'shroud-arrow':if(f.marked)rank('shroud-mark',77,e,{topic:'shroud'});else rank('shroud-fire',65,e,{topic:'shroud'});break;

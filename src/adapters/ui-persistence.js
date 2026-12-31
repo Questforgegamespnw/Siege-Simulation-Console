@@ -1,3 +1,5 @@
+import {freshDawnstone,hasDawnstone,dawnstonePositions,canObjectiveVerb} from '../lib/dawnstone.js';
+import {isThuriblePriest} from '../lib/thurible.js';
 import {isSiegeBeast,gateSlotOwner} from '../lib/gate.js';
 import {canHeroIntervene,canHeroSuspend} from '../lib/hero-intervention.js';
 import {isBallista,validBoltAnchor} from '../lib/ballista.js';
@@ -36,13 +38,17 @@ function compatibleVariant(value,saved){
 }
 function compatibleFingerprint(sc,saved){
  const current={config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes};
- if(compatibleVariant(current,saved))return 'current';
- if(current.config.deployment.units.some(isBallista)&&compatibleVariant(withoutBallistaRoster(current),saved))return 'pre-ballista';
- const legacy=structuredClone(current);
- legacy.config.deployment.units=legacy.config.deployment.units.filter(u=>!isSiegeBeast(u));
- for(const topology of [legacy.config.hostTopology,legacy.topology.host])topology.edges=topology.edges.filter(e=>e.kind!=='gate-breach');
- if(compatibleVariant(legacy,saved))return 'pre-gate';
- if(compatibleVariant(withoutBallistaRoster(legacy),saved))return 'pre-gate-ballista';
+ // Exact combinations, not a general bypass of configuration identity.
+ for(const priests of [false,true])for(const gate of [false,true])for(const ballista of [false,true]){
+  let variant=structuredClone(current);
+  if(priests)variant.config.deployment.units=variant.config.deployment.units.filter(u=>!isThuriblePriest(u));
+  if(gate){
+   variant.config.deployment.units=variant.config.deployment.units.filter(u=>!isSiegeBeast(u));
+   for(const topology of [variant.config.hostTopology,variant.topology.host])topology.edges=topology.edges.filter(e=>e.kind!=='gate-breach');
+  }
+  if(ballista)variant=withoutBallistaRoster(variant);
+  if(compatibleVariant(variant,saved))return {priests,gate,ballista};
+ }
  return null;
 }
 function compatibleEarlierFingerprint(legacy,saved){
@@ -76,8 +82,8 @@ function validate(payload,sc){
   requireThat(s[k]===undefined||object(s[k]),'Invalid state.'+k);
  requireThat(s.standingOrders===undefined||Array.isArray(s.standingOrders),'Invalid standing orders');
  const initial=createInitialState(sc.config);
- const missing=u=>(['pre-ballista','pre-gate-ballista'].includes(compatibility)&&isBallista(u))||(['pre-gate','pre-gate-ballista'].includes(compatibility)&&isSiegeBeast(u));
- if(compatibility!=='current'){
+ const missing=u=>(compatibility.ballista&&isBallista(u))||(compatibility.gate&&isSiegeBeast(u))||(compatibility.priests&&isThuriblePriest(u));
+ if(compatibility.ballista||compatibility.gate||compatibility.priests){
   const oldIds=new Set(initial.units.filter(u=>!missing(u)).map(u=>u.id));
   requireThat(s.units.length===oldIds.size&&s.units.every(u=>oldIds.delete(u.id)),'Invalid legacy unit identities');
   s.units.push(...initial.units.filter(missing));
@@ -89,6 +95,20 @@ function validate(payload,sc){
  for(const k of ['units','positions','hostNodes','sectors']){
   const ids=new Set(initial[k].map(x=>x.id));
   requireThat(s[k].length===ids.size&&s[k].every(x=>object(x)&&ids.delete(x.id)),'Invalid saved '+k+' identities');
+ }
+ if(hasDawnstone(s)){
+  s.dawnstone??=freshDawnstone();
+  const d=s.dawnstone,ids=new Set(dawnstonePositions(s).map(p=>p.id));
+  requireThat(object(d)&&Array.isArray(d.wardProfanedIds)&&new Set(d.wardProfanedIds).size===d.wardProfanedIds.length&&d.wardProfanedIds.every(id=>ids.has(id)),'Invalid Dawnstone wards');
+  for(const flag of ['baseDamaged','baseDisabled','networkDisrupted','corrupted'])requireThat(typeof d[flag]==='boolean','Invalid Dawnstone '+flag);
+  for(const [key,verb] of [['corruption','corrupt-dawnstone'],['demolition','damage-dawnstone']]){
+   const t=d[key];
+   requireThat(t===null||(object(t)&&Number.isInteger(t.progress)&&t.progress>0&&ids.has(t.positionId)&&canObjectiveVerb(s.units.find(u=>u.id===t.unitId),verb)),'Invalid Dawnstone work tracker');
+  }
+  requireThat(Array.isArray(d.history)&&d.history.every(e=>object(e)&&Number.isInteger(e.phase)&&e.phase>=0&&e.phase<=s.phase&&typeof e.kind==='string'&&e.kind.startsWith('dawnstone-')),'Invalid Dawnstone history');
+  requireThat(d.outcome===null||(object(d.outcome)&&Number.isInteger(d.outcome.phase)&&d.outcome.phase>=0&&d.outcome.phase<=s.phase&&((d.outcome.winner==='coalition'&&d.outcome.reason==='golden-barrier'&&!d.corrupted&&!d.baseDisabled&&!d.networkDisrupted)||(d.outcome.winner==='host'&&((d.outcome.reason==='corrupted'&&d.corrupted)||(d.outcome.reason==='base-disabled'&&d.baseDisabled)||(d.outcome.reason==='network-disrupted'&&d.networkDisrupted))))),'Invalid Dawnstone outcome');
+  requireThat(!d.baseDisabled||d.baseDamaged,'Invalid Dawnstone structural state');
+  requireThat(!(d.corrupted||d.baseDisabled||d.networkDisrupted)||d.outcome?.winner==='host','Invalid Dawnstone failure state');
  }
  const locations=new Set([...s.positions,...s.hostNodes].map(x=>x.id));
  const units=new Map(s.units.map(u=>[u.id,u]));

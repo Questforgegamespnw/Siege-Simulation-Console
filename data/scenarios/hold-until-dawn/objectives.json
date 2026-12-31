@@ -2,12 +2,12 @@
   "scenario": "hold-until-dawn",
   "coalitionVictory": "Protect consecrated Dawnstone until first sunlight triggers Golden Barrier",
   "hostVictoryConditions": [
-    "Siege Beasts reach and damage Dawnstone base",
+    "Dawnstone base disabled by Siege Beast attack (GM adjudicated when no fixed demolition duration is configured)",
     "Dawnstone network disrupted",
     "Designated corruption-capable Host commander reaches and corrupts Dawnstone sigils"
   ],
   "notes": [
     "Ordinary Thurible Priests cannot corrupt Dawnstone.",
-    "Objective triggers are scenario data; resolution remains unimplemented."
+    "Objective state and resolution implemented in C7. Local ward profanation does not alone corrupt the Dawnstone. Sunrise is a GM declaration unless a phase clock is configured."
   ]
 }

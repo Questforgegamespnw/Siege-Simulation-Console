@@ -1328,6 +1328,38 @@
       "typeId": "siege-beast",
       "locationId": "HN",
       "cohesion": 100
+    },
+    {
+      "id": "HO_THP_01",
+      "faction": "host",
+      "typeId": "thurible-priest",
+      "locationId": "HN",
+      "cohesion": 100,
+      "provisional": true
+    },
+    {
+      "id": "HO_THP_02",
+      "faction": "host",
+      "typeId": "thurible-priest",
+      "locationId": "HN",
+      "cohesion": 100,
+      "provisional": true
+    },
+    {
+      "id": "HO_THP_03",
+      "faction": "host",
+      "typeId": "thurible-priest",
+      "locationId": "HN",
+      "cohesion": 100,
+      "provisional": true
+    },
+    {
+      "id": "HO_THP_04",
+      "faction": "host",
+      "typeId": "thurible-priest",
+      "locationId": "HN",
+      "cohesion": 100,
+      "provisional": true
     }
   ],
   "status": "known-quantity roster staged in faction reserves; special unit quantities pending",

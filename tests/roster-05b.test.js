@@ -7,9 +7,9 @@ const co=JSON.parse(readFileSync(new URL('../data/units/coalition.json',import.m
 const ho=JSON.parse(readFileSync(new URL('../data/units/host.json',import.meta.url),'utf8'));
 const count=(prefix)=>d.units.filter(u=>u.id.startsWith(prefix+'_')).length;
 test('known roster counts and identifiers are unique',()=>{
- assert.equal(d.units.length,160);
+ assert.equal(d.units.length,164);
  assert.equal(new Set(d.units.map(u=>u.id)).size,d.units.length);
- for(const [prefix,n] of Object.entries({CO_ARC:9,CO_MAA:6,CO_SPR:5,CO_BRZ:10,HO_SWM:30,HO_HAR:56,HO_WRA:30,HO_BKN:5,HO_CHV:1,HO_DRG:1,HO_SHA:1,HO_BAL:4,HO_SBE:2})) assert.equal(count(prefix),n,prefix);
+ for(const [prefix,n] of Object.entries({CO_ARC:9,CO_MAA:6,CO_SPR:5,CO_BRZ:10,HO_SWM:30,HO_HAR:56,HO_WRA:30,HO_BKN:5,HO_CHV:1,HO_DRG:1,HO_SHA:1,HO_BAL:4,HO_SBE:2,HO_THP:4})) assert.equal(count(prefix),n,prefix);
  const types=new Set([...co.unitTypes,...ho.unitTypes].map(t=>t.id));
  for(const u of d.units){assert.ok(types.has(u.typeId),u.id);assert.equal(u.locationId,u.faction==='host'?'HN':'DB');}
 });

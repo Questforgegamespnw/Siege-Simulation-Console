@@ -23,12 +23,13 @@
     {
       "id": "thurible-blessing",
       "hostCPBonusFraction": 0.1,
-      "stacking": false
+      "stacking": false,
+      "commanderProvidesBlessing": false
     },
     {
       "id": "consecrated-light",
       "nonstacking": true
     }
   ],
-  "status": "Wraith leap and Ballista barrage implemented in C2/C3; remaining specialist mechanics pending"
+  "status": "Wraith leap, Ballista barrage, Thurible blessing and local Chevron threat implemented; other specialist mechanics pending."
 }

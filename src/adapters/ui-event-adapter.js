@@ -13,6 +13,7 @@ const reasons=Object.freeze({
   'formation-slot-reserved':'The requested slot is reserved by another active formation. The exact order remains active.',
   'formation-line-full':'No free Coalition-held slot on the assigned defensive line. The company will wait or stage at the muster, engaging enemies there if necessary.',
   'formation-route-wait':'Waiting for a legal route or available staging capacity to the reserved formation slot.',
+  'dawnstone-access-required':'Specialist must occupy the assigned secured Dawnstone defensive position; use assault and capture first.',
   'gate-frontage-occupied':'The single gate demolition slot remains occupied; the reserve beast waits.',
   'hero-engaged':'Company is engaged by heroes; its standing order is paused until the GM releases it.',
   'bolt-anchor-required':'Black Knight is waiting for a bolt anchor from the previous phase.',
@@ -76,6 +77,20 @@ export function buildPhaseFeed(report,before,after){
     const path=()=>positionLabel(e.from)+' → '+positionLabel(e.to);
     const target=()=>positionLabel(e.positionId??e.to??list(e.path).at(-1));
     switch(e.kind){
+      case 'dawnstone-ward-profaned':
+        add({...base,category:'control',priority:'attention',title:'Dawnstone ward profaned',detail:target()+' · local consecration compromised; not tower corruption.'});break;
+      case 'dawnstone-corruption-progress':
+        add({...base,category:'combat',priority:'attention',title:'Dawnstone corruption underway',detail:'Ritual '+num(e.progress)+' / '+num(e.required)+' phases at '+target()});break;
+      case 'dawnstone-base-damaged':
+        add({...base,category:'combat',priority:'attention',title:'Siege Beast damages Dawnstone base',detail:e.required==null?'GM adjudicates structural objective failure.':'Demolition '+num(e.progress)+' / '+num(e.required)+' phases.'});break;
+      case 'dawnstone-work-reset':
+        add({...base,category:'control',title:'Dawnstone objective work interrupted',detail:'Position lost, actor gone, or order withdrawn; progress reset.'});break;
+      case 'dawnstone-activated':case 'dawnstone-failed':
+        add({...base,category:'control',priority:'attention',title:e.kind==='dawnstone-activated'?'Golden Barrier awakens · Coalition victory':'Dawnstone objective lost · Host victory',detail:e.reason});break;
+      case 'chevron-crushing-assault':
+        add({...base,category:'combat',priority:'attention',title:'Black Chevron · crushing assault',detail:target()+' · Position threat '+num(e.before)+' → '+num(e.after)+'/4; ownership still follows physical control.'});break;
+      case 'thurible-blessing':
+        add({...base,category:'combat',title:'Thurible blessing · '+sectorLabel(e.sectorId),detail:'Host offensive CP × '+num(e.multiplier)+'; sources '+e.sourceIds.join(', ')+'. Non-stacking.'});break;
       case 'gate-battered':case 'gate-breached':
         add({...base,category:'combat',priority:'attention',title:e.kind==='gate-breached'?'Gatehouse gate breached':'Siege Beast batters gate',detail:'Gate integrity '+num(e.before)+'% → '+num(e.after)+'%'+(e.kind==='gate-breached'?' · Mapped inner entry opens next phase; no automatic capture.':'')});break;
       case 'hero-cohesion-adjusted':

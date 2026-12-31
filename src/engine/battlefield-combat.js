@@ -1,3 +1,5 @@
+import {resolveChevronThreat} from './chevron.js';
+import {blessingSectors,applyThuribleBlessing} from '../lib/thurible.js';
 import {isHeroSuspended} from '../lib/hero-intervention.js';
 import {canBarrage,barrageRules} from '../lib/ballista.js';
 import {validMark} from '../lib/shroud.js';
@@ -25,9 +27,10 @@ export function resolveBattlefieldCombat(state, config) {
     e.suppressed=true;e.suppressionMultiplier=barrageRules().archerRangedCPMultiplier;
   }
   const ranged=resolveExteriorFire(state,discovered.exterior,config);
-  discovered.melee=applyWraithDisruption(state,discovered.melee);
+  const blessings=blessingSectors(state);
+  discovered.melee=applyThuribleBlessing(state,applyWraithDisruption(state,discovered.melee),blessings);
   const melee=resolveCombatPhase(state,discovered.melee,config);
-  const shroud=resolveShroudFire(state,config,discovered);
+  const shroud=resolveShroudFire(state,config,discovered,blessings);
   const next=structuredClone(state);
   const before=new Map(state.units.map(u=>[u.id,u.cohesion]));
   const lossById=new Map();
@@ -42,6 +45,10 @@ export function resolveBattlefieldCombat(state, config) {
   next.events=[...(state.events??[]),...ranged.state.events.slice((state.events??[]).length),...melee.state.events.slice((state.events??[]).length)];
   next.shroudMarks=(state.shroudMarks??[]).filter(m=>validMark(next,m));
   next.events.push(...shroud.events);
+  for(const b of blessings){
+   const targets=[...new Set([...discovered.melee.filter(c=>c.sectorId===b.sectorId).flatMap(c=>c.host),...shroud.attacks.filter(a=>a.sectorId===b.sectorId).flatMap(a=>a.archerIds)])];
+   if(targets.length)next.events.push({phase:next.phase,kind:'thurible-blessing',...b,unitIds:[...new Set([...b.sourceIds,...targets])],targetIds:targets});
+  }
   for(const attack of shroud.attacks){
    const target=next.units.find(u=>u.id===attack.targetUnitId);
    const marked=attack.changes[0].loss>0&&target.cohesion>0;
@@ -52,6 +59,7 @@ export function resolveBattlefieldCombat(state, config) {
   for(const b of barrages)next.events.push({phase:next.phase,kind:'ballista-barrage',...b,unitIds:b.batteryIds,archerRangedCPMultiplier:barrageRules().archerRangedCPMultiplier});
   delete next.ballistaShots;
   delete next.shroudShots;delete next.wraithArrivals;
+  resolveChevronThreat(state,next,discovered.melee,config);
   const replacements=reinforceSwarmers(state,next,discovered,config);
   return {state:next,discovered,exterior:ranged.engagements,melee:melee.engagements,shroud:shroud.attacks,barrages,replacements};
 }

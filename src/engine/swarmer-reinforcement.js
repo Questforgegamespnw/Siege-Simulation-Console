@@ -2,13 +2,14 @@
  * Only rear, uncommitted Swarmers on a contiguous directed Host approach chain
  * can donate. All recipients share one proportional allocation per connected pool.
  */
+import {gateBreached} from '../lib/gate.js';
 import {isHeroSuspended} from '../lib/hero-intervention.js';
 export function reinforceSwarmers(preCombat, postCombat, discovered, config) {
   if (config.swarmerReinforcement !== true) return [];
   const before = new Map(preCombat.units.map(u => [u.id,u]));
   const after = new Map(postCombat.units.map(u => [u.id,u]));
   const engaged = new Set(discovered.melee.flatMap(e => [...e.host,...e.coalition]));
-  const edges = config.hostTopology.edges.filter(e => e.from && e.to);
+  const edges = config.hostTopology.edges.filter(e => e.from && e.to && (e.kind!=='gate-breach'||gateBreached(preCombat)));
   const incoming = new Map();
   for (const e of edges) {if (!incoming.has(e.to)) incoming.set(e.to,[]);incoming.get(e.to).push(e.from);}
   const donors = postCombat.units.filter(u => u.faction==='host' && u.typeId==='swarmer' && !isHeroSuspended(u) && u.cohesion>0 && !engaged.has(u.id) && !u.action && !postCombat.pendingOrders?.some(o=>o.unitId===u.id));

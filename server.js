@@ -1,3 +1,4 @@
+import {objectiveFinished} from './src/lib/dawnstone.js';
 import { randomUUID } from 'node:crypto';
 import { createSessionStore,freshSession } from './src/adapters/ui-persistence.js';
 import { createServer } from 'node:http';
@@ -47,6 +48,7 @@ export function createDashboardServer(scenario=loadScenario(),{logger=console,st
         if(path==='/api/phase/resolve'){
           if(!Number.isInteger(command?.expectedPhase))return json(400,{error:'Expected phase required'});
           if(command.expectedPhase!==scenario.state.phase)return json(409,{error:'Phase already advanced. Refresh state before resolving again.'});
+          if(objectiveFinished(scenario.state))return json(409,{error:'Siege objective resolved. Restore a checkpoint or start a fresh siege.'});
           try{
             const {next,report,view}=resolveDashboardPhase(scenario);
             // Serialize before publishing state; no await between guard and commit.

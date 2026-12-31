@@ -2,7 +2,7 @@ import {defaultGateRules as rules} from '../config/rules.js';
 import {isHeroSuspended} from './hero-intervention.js';
 export const isSiegeBeast=u=>u?.faction==='host'&&u.typeId==='siege-beast';
 export const gateIntegrity=s=>s.gateIntegrity??rules.initialIntegrity;
-export const gateExists=s=>s.positions.some(p=>p.id===rules.entryId&&p.sectorId===rules.sectorId)&&s.hostNodes.some(n=>n.id===rules.approachId);
+export const gateExists=s=>(s.positions??[]).some(p=>p.id===rules.entryId&&p.sectorId===rules.sectorId)&&(s.hostNodes??[]).some(n=>n.id===rules.approachId);
 export const gateBreached=s=>gateExists(s)&&gateIntegrity(s)===0;
 export const gateCondition=n=>n===0?'Breached':n<=25?'Critical':n<=50?'Compromised':n<=75?'Damaged':n<100?'Battered':'Intact';
 export const gateSlotOwner=s=>s.units.find(u=>u.id===s.gateAttackerId&&isSiegeBeast(u)&&u.cohesion>0&&u.locationId===rules.approachId&&(s.standingOrders??[]).some(o=>o.status==='active'&&o.verb==='batter-gate'&&o.unitIds.includes(u.id)));

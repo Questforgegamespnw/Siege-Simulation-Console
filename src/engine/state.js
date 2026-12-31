@@ -1,3 +1,4 @@
+import {freshDawnstone} from '../lib/dawnstone.js';
 import {defaultGateRules} from '../config/rules.js';
 /** Runtime state is separate from immutable topology and deployment definitions. */
 export function createInitialState({ fortress, deployment, hostTopology }) {
@@ -5,6 +6,7 @@ export function createInitialState({ fortress, deployment, hostTopology }) {
   return {
     phase: 0,
     gateIntegrity: defaultGateRules.initialIntegrity,
+    ...(fortress.positions.some(p=>p.sectorId==='dawnstone'&&p.zone==='single')?{dawnstone:freshDawnstone()}:{}),
     sectors: structuredClone(fortress.sectors),
     positions: fortress.positions.map(position => ({
       ...structuredClone(position),

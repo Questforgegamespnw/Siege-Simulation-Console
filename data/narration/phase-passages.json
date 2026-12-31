@@ -1,6 +1,13 @@
 {
   "version": 1,
   "passages": {
+    "dawnstone-ward-profaned": ["Dark incense settles over {positions}. The local consecration flickers beneath the priest's rite.", "The ward at {positions} dims as blackened vapors gather around its inscriptions."],
+    "dawnstone-corruption-progress": ["The Thurible Commander's chant rises near the Dawnstone. Shadows crawl across its sacred inscriptions.", "The Commander bends his will against the Dawnstone's consecration, and the inscriptions tremble as the rite continues."],
+    "dawnstone-base-damaged": ["A Siege Beast slams into the Dawnstone's base. Stone shudders beneath the tower.", "A heavy impact shakes the Dawnstone's foundation. Its fate is now in the balance."],
+    "dawnstone-activated": ["The first light touches the Dawnstone. Gold blazes across its inscriptions, and the Golden Barrier awakens against the Shroud.", "A spear of sunlight finds the tower. Its light surges outward, joining the Wall of Light."],
+    "dawnstone-failed": ["The Dawnstone's consecrated purpose has been broken. The promised protection cannot rise.", "The fortress has lost its strategic objective. The Dawnstone will not join the Wall of Light."],
+    "chevron-crushing-assault": ["Five Black Knights close around the Thurible Commander and drive into the line at {positions}, forcing the defense to buckle.", "The Black Chevron presses as one terrible formation against {positions}. The defenders struggle to keep their footing."],
+    "thurible-blessing": ["The thuribles swing at {sector}, their dark incense emboldening the attacking Host.", "A rasping chant rises over {sector}. The Host presses forward under the thuribles’ influence."],
     "gate-battered": ["A tremendous impact shakes the Gatehouse as a Siege Beast pounds against the gate. The structure groans under the assault.", "The Siege Beast hammers the gate again. The sound of straining timber and stone carries across the defenses."],
     "gate-breached": ["The gate gives way under the Siege Beast's assault. The passage into the Gatehouse stands open, and the fight for the inner defenses remains.", "With a resounding crash, the gate collapses. The Host now has a path into the Gatehouse's inner defenses."],
     "ballista-barrage": ["Massive bolts slam into {positions}. Shroud seeps from their anchors, obscuring the advancing Host.", "The ballistae thunder. Dark haze spills from bolts embedded at {positions}."],

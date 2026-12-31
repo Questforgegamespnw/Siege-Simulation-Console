@@ -5,7 +5,7 @@ import {rangedBaseLoss} from '../lib/ranged-fire.js';
 import {applyAttrition} from '../lib/attrition.js';
 import {defaultRules} from '../config/rules.js';
 
-export function resolveShroudFire(state,config,discovered){
+export function resolveShroudFire(state,config,discovered,blessings=[]){
  const units=new Map(state.units.map(u=>[u.id,u]));
  const defs=new Map([...config.coalitionTypes.unitTypes,...config.hostTypes.unitTypes].map(t=>[t.id,t]));
  const rules={combat:config.combatRules??defaultRules.combat,modifiers:config.modifierRules??defaultRules.modifiers};
@@ -23,7 +23,8 @@ export function resolveShroudFire(state,config,discovered){
  const attacks=[];
  for(const [id,archers] of groups){
   const target=units.get(id),def=defs.get(target.typeId);
-  const rangedCP=archers.reduce((n,u)=>n+effectiveCP(u,defs.get(u.typeId),{rules}),0);
+  const blessing=blessings.find(b=>b.sectorId===targetPosition(state,target)?.sectorId);
+  const rangedCP=archers.reduce((n,u)=>n+effectiveCP(u,defs.get(u.typeId),{rules}),0)*(blessing?.multiplier??1);
   const mass=effectiveCP(target,def,{rules});
   const band=rangedBaseLoss(rangedCP,mass,config.rangedRules.bands);
   const change=applyAttrition(target,band.hostLoss,def.baseAR);

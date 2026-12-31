@@ -1,3 +1,4 @@
+import {objectiveFinished,resolveDawnstonePhase} from '../lib/dawnstone.js';
 import {resolveGateDamage} from '../lib/gate.js';
 import {prepareHeroPhase,isHeroSuspended} from '../lib/hero-intervention.js';
 import {canonicalConfig} from '../config/rules.js';
@@ -18,11 +19,13 @@ export function resolveSiegePhase(state, orders, config, authorization) {
   if((activeOrders||activeOverrides)&&authorization!==ORDER_PLAN_AUTHORIZATION)
     throw new Error('Active persistent commands require resolveOrderedSiegePhase');
   if (!state?.units || !state?.positions || !config?.fortress || !config?.hostTopology || !config?.routes || !config?.combatRules || !config?.rangedRules) throw new Error('Integrated phase requires valid state and complete movement/combat configuration');
+  if(objectiveFinished(state))throw Error('Siege objective resolved; restore a checkpoint or start a fresh siege');
   config = canonicalConfig(config);
   const moved = resolveMovementPhase(prepareHeroPhase(state), orders, config);
   const combat = resolveBattlefieldCombat(moved, config);
   const next = combat.state;
   resolveGateDamage(moved,next);
+  resolveDawnstonePhase(moved,next);
   for(const unit of next.units)if(unit.cohesion<=0){delete unit.heroSuspended;delete unit.heroCPReductionPercent;}
   // Ownership changes only after simultaneous attrition, never on declaration.
   for (const unit of next.units) {

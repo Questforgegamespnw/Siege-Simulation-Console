@@ -1,3 +1,4 @@
+import {dawnstoneVerbs,canWorkObjective,dawnstoneState} from '../lib/dawnstone.js';
 import {defaultGateRules as gateRules} from '../config/rules.js';
 import {gateBreached,gateSlotOwner,gateIntegrity,isSiegeBeast} from '../lib/gate.js';
 import {isHeroSuspended} from '../lib/hero-intervention.js';
@@ -26,6 +27,7 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
   next.pendingOrders ??= [];
   next.phase += 1;
   delete next.gateStrikeId;
+  next.dawnstoneActions=[];
   if(!gateSlotOwner(next))delete next.gateAttackerId;
   const positions = new Map(next.positions.map(p => [p.id, p]));
   const units = new Map(next.units.map(u => [u.id, u]));
@@ -122,7 +124,13 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     if(isBallista(unit)&&(!['ballista-barrage','host-step'].includes(order.kind)||(order.kind==='host-step'&&!next.hostNodes.some(n=>n.id===order.to&&['approach','host-reserve'].includes(n.kind)))))throw Error('Equipment can only stage, return or barrage');
     if (unit.cohesion<=0 && (order.kind.startsWith('air-')||isFlier(unit))) throw Error('Flight requires surviving unit');
     if (isAirborne(unit)&&!['air-fly','air-land'].includes(order.kind)) throw Error('Airborne unit must land before ground action');
-    if(order.kind==='batter-gate'){
+    if(dawnstoneVerbs.has(order.kind)){
+      if(!canWorkObjective(next,unit,order.kind,order.to))throw Error('Dawnstone action requires eligible specialist at secured objective position');
+      if(order.kind!=='profane-ward'&&next.dawnstoneActions.some(a=>a.kind===order.kind))throw Error('Dawnstone objective work slot occupied');
+      const track=order.kind==='corrupt-dawnstone'?dawnstoneState(next).corruption:order.kind==='damage-dawnstone'?dawnstoneState(next).demolition:null;
+      if(track&&track.unitId!==unit.id&&next.units.some(u=>u.id===track.unitId&&u.cohesion>0&&u.locationId===track.positionId)&&next.standingOrders?.some(o=>o.status==='active'&&o.verb===order.kind&&o.unitIds.includes(track.unitId)))throw Error('Dawnstone objective work slot occupied');
+      next.dawnstoneActions.push({kind:order.kind,unitId:unit.id,to:order.to});
+    }else if(order.kind==='batter-gate'){
       if(!isSiegeBeast(unit)||unit.locationId!==gateRules.approachId||order.to!==gateRules.approachId||gateIntegrity(next)<=0||!positions.has(gateRules.entryId))throw Error('Gate attack requires surviving Siege Beast at gate approach and intact gate');
       if(next.gateStrikeId||next.gateAttackerId&&next.gateAttackerId!==unit.id)throw Error('Gate attack frontage occupied');
       next.gateAttackerId=unit.id;next.gateStrikeId=unit.id;

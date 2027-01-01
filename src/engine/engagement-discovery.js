@@ -59,7 +59,7 @@ export function discoverEngagements(state, {fortress, fireCoverage, innerSupport
       };
       for (const u of outerCoalition) {
         // Uncontacted outer defenders do not project melee CP across other positions.
-        if (engagementReach === 'frontage' && !engaged.has(u.id)) continue;
+        if ((engagementReach === 'frontage'||u.typeId==='brazier-keeper') && !engaged.has(u.id)) continue;
         include(u,u.typeId==='archer'?'archer-melee':undefined);
       }
       for (const u of innerCoalition) {

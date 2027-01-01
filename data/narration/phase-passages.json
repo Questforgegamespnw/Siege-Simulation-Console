@@ -1,6 +1,9 @@
 {
   "version": 1,
   "passages": {
+    "brazier-lit": ["Consecrated flames shine at {positions}, pushing back the gathering darkness.", "A warm golden glow rises at {positions} as the Keepers bring their light into place."],
+    "brazier-extinguished": ["The Keepers' light is lost from {positions}. The Shroud gathers at the edge of the remaining glow.", "The brazier light no longer shines from {positions}, leaving the defenders without that source of protection."],
+    "light-cleared": ["The consecrated glow at {positions} fades.", "The magical light at {positions} dwindles and vanishes."],
     "dawnstone-ward-profaned": ["Dark incense settles over {positions}. The local consecration flickers beneath the priest's rite.", "The ward at {positions} dims as blackened vapors gather around its inscriptions."],
     "dawnstone-corruption-progress": ["The Thurible Commander's chant rises near the Dawnstone. Shadows crawl across its sacred inscriptions.", "The Commander bends his will against the Dawnstone's consecration, and the inscriptions tremble as the rite continues."],
     "dawnstone-base-damaged": ["A Siege Beast slams into the Dawnstone's base. Stone shudders beneath the tower.", "A heavy impact shakes the Dawnstone's foundation. Its fate is now in the balance."],

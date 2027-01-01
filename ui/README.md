@@ -387,9 +387,49 @@ Acceptance: stage a Priest and a Swarmer in the same sector, engage a defender w
 The Dawnstone has its own objective panel in the Dawnstone sector and a result indicator in the sector overview. State persists in checkpoints; existing saves initialize a pristine objective. It never derives objective victory from sector condition or mere capture of defensive spaces.
 
 - **Profane ward:** ordinary Thurible Priests or the unique Commander can profane one local ward in a phase from its secured Host-owned DSP_1–5 position. This records local compromise only, not automatic tower corruption, CP alteration, or a network-failure trigger. Five ward markers correspond provisionally to the five existing defensive nodes, not a new physical map.
-- **Corrupt Dawnstone:** only HO_CHV_01 can channel from a secured, physically uncontested Host-held Dawnstone position. Issue Assault Dawnstone, allow legal travel and capture, then select the exact current position for the special order. Three successful work phases provisionally complete corruption and resolve Host victory. Hero suspension pauses the ritual; losing secure access, death, leaving or replacing its order resets unfinished progress at the next resolution. No teleport, bonus CP, or simultaneous movement/corruption.
-- **Damage Dawnstone base:** Siege Beast uses one phase at a secured Dawnstone defensive position, recording base damage. As requested earlier, no separate structural HP track is invented. In the provisional manual-demolition mode, the order completes after one damage event, and GM adjudicates whether the damage disables the tower. A positive configured demolition duration can alternatively require repeated work phases.
+- **Corrupt Dawnstone:** only HO_CHV_01 can channel from a secured, physically uncontested Host-held Dawnstone position. Issue Assault Dawnstone, allow legal travel and capture, then select the exact current position for the special order. Two successful work phases complete corruption and resolve Host victory. Hero suspension pauses the ritual; losing secure access, death, leaving or replacing its order resets unfinished progress at the next resolution. No teleport, bonus CP, or simultaneous movement/corruption.
+- **Damage Dawnstone base:** Siege Beast uses one phase at a secured Dawnstone defensive position, recording base damage. As requested earlier, no separate structural HP track is invented. Three consecutive eligible demolition phases by the same beast disable the base and resolve Host victory. Hero suspension, skipped work, loss of access, reassignment, or departure resets unfinished demolition progress. Previously recorded base damage remains as a narrative fact, not a separate HP track. GM may still explicitly adjudicate an exceptional disabling outcome.
 - **Declare first light** is an explicit GM action by default. It immediately awakens the Golden Barrier and records Coalition victory if the objective has not already failed, without spending another movement/combat phase. No automatic casualties are invented on activation. GM can also declare the base disabled or network disrupted; these immediately resolve Host victory. Those GM actions have a confirmation dialog and persistent objective history; phase-driven outcomes also appear in the phase log and narrative briefing. Immediate manual outcomes have read-aloud in the objective panel, not a fabricated extra phase.
-- Restoring a prior checkpoint or starting anew is the undo path after terminal outcome; further automated phase resolution is blocked. A network of local wards is not automatically inferred to be the entire Dawnstone network. Sunrise timing, ritual duration and damage-to-disable calibration are in data/rules/dawnstone.json, pending GM confirmation. Consecrated light numerical interactions are the next milestone.
+- Restoring a prior checkpoint or starting anew is the undo path after terminal outcome; further automated phase resolution is blocked. A network of local wards is not automatically inferred to be the entire Dawnstone network. Sunrise timing, ritual duration and damage-to-disable calibration are in data/rules/dawnstone.json, confirmed by the GM. Consecrated light numerical interactions are the next milestone.
 
-Acceptance: move a Commander into a secured DSP position and set Corrupt Dawnstone; check progress 1/3. Suspend it through a phase and verify unchanged progress. Release and advance two eligible phases; verify Host victory. Fresh siege: use the Dawnstone panel to declare first light and verify Coalition victory without phase advancement. A Priest can profane but not corrupt; beast damage never alters gate integrity. Checkpoint/load preserves pending and final objective state.
+Acceptance: move a Commander into a secured DSP position and set Corrupt Dawnstone; check progress 1/2. Suspend it through a phase and verify unchanged progress. Release and advance one eligible phase; verify Host victory. Fresh siege: use the Dawnstone panel to declare first light and verify Coalition victory without phase advancement. A Priest can profane but not corrupt; beast damage never alters gate integrity. Checkpoint/load preserves pending and final objective state.
+
+## v0.3C7a — Confirmed objective timings
+
+Manual first light; corruption two phases with suspension pausing; demolition three uninterrupted phases with interruption resetting the counter. Objective panel now shows both progress tracks. Existing C7 saves retain their objective history; revised thresholds apply at the next eligible action.
+
+### v0.3C8 — Brazier Keepers and consecrated light
+
+- Deploy a Brazier Keeper using the normal exact Reinforce command. Living,
+  lit teams illuminate their occupied defensive position and its immediately
+  preceding/following positions on the same sector/line. They do not illuminate
+  transit, the reserve, or the opposite wall line. Coverage follows the team;
+  depletion removes it. The same position can have multiple sources but only
+  one light penalty.
+- The **Light** button on each defensive position allows GM relighting or
+  extinguishing a present living Keeper, or setting/clearing a separate
+  qualifying magical (e.g. Daylight) source for 1–100 upcoming siege phases.
+  Extinguishing a team's brazier follows that team until explicitly relit.
+- Existing light CP penalties: Swarmers and Harpies −10%, Black Knights −15%,
+  Wraiths −30%, Shroud Archers −20%. Only offensive contribution is reduced;
+  no reduction in exposed mass, structural damage, or unrelated units.
+  Light and the existing Thurible blessing combine multiplicatively, with
+  neither effect stacking with itself. Ballista smoke suppression remains
+  separate.
+- Shroud arrows still inflict ordinary ranged attrition with the light penalty
+  at their target, but cannot create a mark in light. Existing covered marks
+  are unusable, and a Keeper arriving in the same movement phase blocks a
+  leap into its new coverage. No new light-derived auto-capture or damage.
+- Keeper teams retain 10 CP only on direct contact. 10% AR is a provisional
+  calibration to allow ordinary attrition and avoid the earlier null AR.
+  Broken-but-living teams still provide light until extinguished or depleted.
+- Checkpoints preserve temporary lights and extinguished team flags; the
+  prior exact scenario fingerprint is accepted. The sector overview reports
+  light separately from territorial ownership; manual edits are immediately
+  visible in the raw log, normal changes appear in the phase briefing.
+
+### v0.3C8a — Physical roster alignment
+
+The Coalition starts with six Men-at-Arms, six Spearmen, nine Archers and ten
+Brazier Keepers. Existing five-Spearman saves gain exactly one full-cohesion
+reserve formation (CO_SPR_06) in Deep Barracks, with all earlier state retained.

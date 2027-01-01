@@ -35,6 +35,9 @@ export function buildPhaseBriefing({report,before,after,previousFeed=[],memory={
   for(const e of report.feed){
     const f=e.facts??{},p=destination(e),faction=side(e);
     switch(e.kind){
+      case 'brazier-lit':rank('brazier-lit',80,e,{topic:'light'});break;
+      case 'brazier-extinguished':rank('brazier-extinguished',87,e,{topic:'light'});break;
+      case 'light-cleared':rank('light-cleared',75,e,{topic:'light'});break;
       case 'dawnstone-ward-profaned':rank('dawnstone-ward-profaned',96,e,{topic:'dawnstone'});break;
       case 'dawnstone-corruption-progress':rank('dawnstone-corruption-progress',105,e,{topic:'dawnstone'});break;
       case 'dawnstone-base-damaged':rank('dawnstone-base-damaged',105,e,{topic:'dawnstone'});break;

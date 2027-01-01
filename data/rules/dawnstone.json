@@ -1,7 +1,7 @@
 {
   "sectorId": "dawnstone",
-  "corruptionPhases": 3,
+  "corruptionPhases": 2,
   "sunrisePhase": null,
-  "baseDemolitionPhases": null,
-  "notes": "Null sunrise phase uses explicit GM first-light declaration; null base demolition duration uses GM adjudication. No tower HP track. Local profanation records compromised wards, not automatic corruption of the objective."
+  "baseDemolitionPhases": 3,
+  "notes": "Null sunrise phase uses explicit GM first-light declaration; base demolition requires three consecutive successful phases by the same beast. No tower HP track. Local profanation records compromised wards, not automatic corruption of the objective."
 }

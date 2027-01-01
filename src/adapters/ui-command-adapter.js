@@ -1,3 +1,4 @@
+import {adjudicateLight} from "../lib/light.js";
 import {adjudicateDawnstone} from '../lib/dawnstone.js';
 import {registerHeroIntervention} from '../lib/hero-intervention.js';
 import {isBallista} from '../lib/ballista.js';
@@ -11,6 +12,7 @@ export function applyCommand(state, command) {
     if (typeof command.id !== 'string' || !state.standingOrders?.some(o => o.id === command.id)) throw Error('Unknown assignment');
     return cancelStandingOrder(state, command.id);
   }
+  if(command.action==='light-control')return adjudicateLight(state,command);
   if(command.action==='dawnstone-control')return adjudicateDawnstone(state,command);
   if(command.action==='hero-intervention')return registerHeroIntervention(state,command);
   if(command.action==='equipment-condition'){

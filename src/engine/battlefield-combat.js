@@ -1,3 +1,4 @@
+import {applyLight,lightCoverage} from "../lib/light.js";
 import {resolveChevronThreat} from './chevron.js';
 import {blessingSectors,applyThuribleBlessing} from '../lib/thurible.js';
 import {isHeroSuspended} from '../lib/hero-intervention.js';
@@ -27,10 +28,10 @@ export function resolveBattlefieldCombat(state, config) {
     e.suppressed=true;e.suppressionMultiplier=barrageRules().archerRangedCPMultiplier;
   }
   const ranged=resolveExteriorFire(state,discovered.exterior,config);
-  const blessings=blessingSectors(state);
-  discovered.melee=applyThuribleBlessing(state,applyWraithDisruption(state,discovered.melee),blessings);
+  const blessings=blessingSectors(state),covered=lightCoverage(state,config.routes);
+  discovered.melee=applyLight(state,applyThuribleBlessing(state,applyWraithDisruption(state,discovered.melee,covered),blessings),config,covered);
   const melee=resolveCombatPhase(state,discovered.melee,config);
-  const shroud=resolveShroudFire(state,config,discovered,blessings);
+  const shroud=resolveShroudFire(state,config,discovered,blessings,covered);
   const next=structuredClone(state);
   const before=new Map(state.units.map(u=>[u.id,u.cohesion]));
   const lossById=new Map();
@@ -43,15 +44,16 @@ export function resolveBattlefieldCombat(state, config) {
   for(const attack of shroud.attacks)for(const change of attack.changes)lossById.set(change.unitId,(lossById.get(change.unitId)??0)+change.loss);
   for(const u of next.units) u.cohesion=Math.max(0,before.get(u.id)-(lossById.get(u.id)??0));
   next.events=[...(state.events??[]),...ranged.state.events.slice((state.events??[]).length),...melee.state.events.slice((state.events??[]).length)];
-  next.shroudMarks=(state.shroudMarks??[]).filter(m=>validMark(next,m));
+  next.shroudMarks=(state.shroudMarks??[]).filter(m=>validMark(next,m)&&!covered.has(m.positionId));
   next.events.push(...shroud.events);
+  for(const c of discovered.melee)if(c.lightAffectedIds?.length)next.events.push({phase:next.phase,kind:"consecrated-light",sectorId:c.sectorId,unitIds:c.lightAffectedIds});
   for(const b of blessings){
    const targets=[...new Set([...discovered.melee.filter(c=>c.sectorId===b.sectorId).flatMap(c=>c.host),...shroud.attacks.filter(a=>a.sectorId===b.sectorId).flatMap(a=>a.archerIds)])];
    if(targets.length)next.events.push({phase:next.phase,kind:'thurible-blessing',...b,unitIds:[...new Set([...b.sourceIds,...targets])],targetIds:targets});
   }
   for(const attack of shroud.attacks){
    const target=next.units.find(u=>u.id===attack.targetUnitId);
-   const marked=attack.changes[0].loss>0&&target.cohesion>0;
+   const marked=attack.changes[0].loss>0&&target.cohesion>0&&!covered.has(attack.positionId);
    next.events.push({phase:next.phase,kind:'shroud-arrow',...attack,marked});
    if(marked){next.shroudMarks=next.shroudMarks.filter(m=>m.targetUnitId!==target.id);next.shroudMarks.push({positionId:attack.positionId,targetUnitId:target.id,markedPhase:next.phase});}
   }

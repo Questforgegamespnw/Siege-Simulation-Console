@@ -1,3 +1,4 @@
+import {lightPosition,isKeeper} from "../lib/light.js";
 import {freshDawnstone,hasDawnstone,dawnstonePositions,canObjectiveVerb} from '../lib/dawnstone.js';
 import {isThuriblePriest} from '../lib/thurible.js';
 import {isSiegeBeast,gateSlotOwner} from '../lib/gate.js';
@@ -29,6 +30,12 @@ function withoutBallistaRoster(value){
  return legacy;
 }
 function compatibleVariant(value,saved){
+ if(compatibleVariantBase(value,saved))return true;
+ const old=structuredClone(value);
+ for(const types of [old.config.coalitionTypes?.unitTypes,old.unitTypes])for(const t of types??[])if(t.id==="brazier-keeper"){t.baseAR=null;t.notes="10 CP only if directly attacked; AR TBD";}
+ return compatibleVariantBase(old,saved);
+}
+function compatibleVariantBase(value,saved){
  if(saved===digest(value))return true;
  const legacy=structuredClone(value);
  for(const types of [legacy.config.hostTypes?.unitTypes,legacy.unitTypes])
@@ -39,15 +46,20 @@ function compatibleVariant(value,saved){
 function compatibleFingerprint(sc,saved){
  const current={config:sc.config,topology:sc.topology,unitTypes:sc.unitTypes};
  // Exact combinations, not a general bypass of configuration identity.
- for(const priests of [false,true])for(const gate of [false,true])for(const ballista of [false,true]){
+ for(const spear of [false,true])for(const priests of [false,true])for(const gate of [false,true])for(const ballista of [false,true]){
   let variant=structuredClone(current);
+  if(spear){
+   variant.config.deployment.units=variant.config.deployment.units.filter(u=>u.id!=='CO_SPR_06');
+   for(const types of [variant.config.coalitionTypes?.unitTypes,variant.unitTypes])
+    for(const t of types??[])if(t.id==='spearman')t.plannedCount=5;
+  }
   if(priests)variant.config.deployment.units=variant.config.deployment.units.filter(u=>!isThuriblePriest(u));
   if(gate){
    variant.config.deployment.units=variant.config.deployment.units.filter(u=>!isSiegeBeast(u));
    for(const topology of [variant.config.hostTopology,variant.topology.host])topology.edges=topology.edges.filter(e=>e.kind!=='gate-breach');
   }
   if(ballista)variant=withoutBallistaRoster(variant);
-  if(compatibleVariant(variant,saved))return {priests,gate,ballista};
+  if(compatibleVariant(variant,saved))return {priests,gate,ballista,spear};
  }
  return null;
 }
@@ -82,8 +94,8 @@ function validate(payload,sc){
   requireThat(s[k]===undefined||object(s[k]),'Invalid state.'+k);
  requireThat(s.standingOrders===undefined||Array.isArray(s.standingOrders),'Invalid standing orders');
  const initial=createInitialState(sc.config);
- const missing=u=>(compatibility.ballista&&isBallista(u))||(compatibility.gate&&isSiegeBeast(u))||(compatibility.priests&&isThuriblePriest(u));
- if(compatibility.ballista||compatibility.gate||compatibility.priests){
+ const missing=u=>(compatibility.spear&&u.id==="CO_SPR_06")||(compatibility.ballista&&isBallista(u))||(compatibility.gate&&isSiegeBeast(u))||(compatibility.priests&&isThuriblePriest(u));
+ if(compatibility.ballista||compatibility.gate||compatibility.priests||compatibility.spear){
   const oldIds=new Set(initial.units.filter(u=>!missing(u)).map(u=>u.id));
   requireThat(s.units.length===oldIds.size&&s.units.every(u=>oldIds.delete(u.id)),'Invalid legacy unit identities');
   s.units.push(...initial.units.filter(missing));
@@ -110,11 +122,14 @@ function validate(payload,sc){
   requireThat(!d.baseDisabled||d.baseDamaged,'Invalid Dawnstone structural state');
   requireThat(!(d.corrupted||d.baseDisabled||d.networkDisrupted)||d.outcome?.winner==='host','Invalid Dawnstone failure state');
  }
+ s.consecratedLights??=[];
+ requireThat(Array.isArray(s.consecratedLights)&&s.consecratedLights.every(b=>object(b)&&lightPosition(s,b.positionId)&&Number.isInteger(b.expiresPhase)&&b.expiresPhase>=s.phase&&b.expiresPhase<=s.phase+100)&&new Set(s.consecratedLights.map(b=>b.positionId)).size===s.consecratedLights.length,"Invalid saved consecrated lights");
  const locations=new Set([...s.positions,...s.hostNodes].map(x=>x.id));
  const units=new Map(s.units.map(u=>[u.id,u]));
  for(const u of s.units){
   const original=initial.units.find(x=>x.id===u.id);
   requireThat(u.typeId===original.typeId&&u.faction===original.faction&&Number.isFinite(u.cohesion)&&u.cohesion>=0&&u.cohesion<=100,'Invalid saved company '+u.id);
+  requireThat(u.brazierExtinguished===undefined||(isKeeper(u)&&u.brazierExtinguished===true),'Invalid brazier condition');
   requireThat(u.heroSuspended===undefined||(canHeroSuspend(u)&&u.heroSuspended===true),'Invalid hero suspension');
   requireThat(u.heroCPReductionPercent===undefined||(canHeroIntervene(u)&&!canHeroSuspend(u)&&Number.isFinite(u.heroCPReductionPercent)&&u.heroCPReductionPercent>0&&u.heroCPReductionPercent<=99),'Invalid heroic CP reduction');
   requireThat(u.pendingHeroCohesion===undefined||(canHeroIntervene(u)&&Number.isFinite(u.pendingHeroCohesion)&&u.pendingHeroCohesion>=0&&u.pendingHeroCohesion<=100),'Invalid queued heroic cohesion');

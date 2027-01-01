@@ -35,12 +35,12 @@ test('objective access requires same secured position, not reserve, muster, airb
  assert.equal(planPersistentOrders(s,c).orders.length,1);
  u(s,C).locationId='DSMP';assert.throws(()=>resolveMovementPhase(s,[{kind:'corrupt-dawnstone',unitId:C,to:D}],c),/secured objective/);
 });
-test('Commander corruption progresses over three phases; hero suspension pauses without losing progress',()=>{
+test('Commander corruption progresses over two phases; hero suspension pauses without losing progress',()=>{
  let {state:s,config:c}=loadScenario();occupy(s,C);s=issue(s,C,'corrupt-dawnstone');
  s=step(s,c);assert.equal(s.dawnstone.corruption.progress,1);
  s=hero(s,C,true);s=step(s,c);s=step(s,c);assert.equal(s.dawnstone.corruption.progress,1);
  s=hero(s,C,false);s=step(s,c);assert.equal(s.dawnstone.corruption.progress,2);
- s=step(s,c);assert.equal(s.dawnstone.corrupted,true);assert.equal(s.dawnstone.outcome.winner,'host');
+ assert.equal(s.dawnstone.corrupted,true);assert.equal(s.dawnstone.outcome.winner,'host');
  assert.equal(s.dawnstone.outcome.reason,'corrupted');assert.throws(()=>step(s,c),/objective resolved/);
 });
 test('loss of secure access or new order resets incomplete corruption, queued heroic death prevents it',()=>{
@@ -50,11 +50,12 @@ test('loss of secure access or new order resets incomplete corruption, queued he
  s=issue(s,C,'hold-position',undefined);s=step(s,c);assert.equal(s.dawnstone.corruption,null);
  s=issue(s,C,'corrupt-dawnstone');s=hero(s,C,false,0);s=step(s,c);assert.equal(s.dawnstone.corruption,null);
 });
-test('Siege Beast damage is separate from gate integrity, GM adjudication can disable base',()=>{
+test('Siege Beast damage is separate from gate integrity; three uninterrupted phases disable base',()=>{
  let {state:s,config:c}=loadScenario();occupy(s,B);s.gateIntegrity=44;s=issue(s,B,'damage-dawnstone');
  s=step(s,c);assert.equal(s.gateIntegrity,44);assert.equal(s.dawnstone.baseDamaged,true);assert.equal(s.dawnstone.baseDisabled,false);
- assert.equal(s.standingOrders[0].status,'fulfilled');assert.equal(s.dawnstone.outcome,null);
- s=gm(s,'base-disabled');assert.equal(s.dawnstone.outcome.winner,'host');assert.equal(s.dawnstone.outcome.reason,'base-disabled');
+ assert.equal(s.standingOrders[0].status,'active');assert.equal(s.dawnstone.outcome,null);
+ s=step(s,c);assert.equal(s.dawnstone.demolition.progress,2);assert.equal(s.dawnstone.baseDisabled,false);
+ s=step(s,c);assert.equal(s.dawnstone.demolition.progress,3);assert.equal(s.dawnstone.baseDisabled,true);assert.equal(s.standingOrders[0].status,'fulfilled');assert.equal(s.dawnstone.outcome.winner,'host');assert.equal(s.dawnstone.outcome.reason,'base-disabled');
 });
 test('GM sunrise is immediate and can succeed despite lost local wards or ordinary sector losses',()=>{
  let {state:s}=loadScenario();s.dawnstone.wardProfanedIds=[D];pos(s).controller='host';
@@ -91,4 +92,12 @@ test('Commander can travel through real macro route, capture, then channel witho
  if(pos(s,dest).controller!=='host')s=step(s,c);
  assert.equal(pos(s,dest).controller,'host');s=issue(s,C,'corrupt-dawnstone',dest);s=step(s,c);
  assert.equal(s.dawnstone.corruption.progress,1);
+});
+
+test('hero interruption resets demolition progress but corruption follows its separate pause rule',()=>{
+ let {state:s,config:c}=loadScenario();occupy(s,B);s=issue(s,B,'damage-dawnstone');
+ s=step(s,c);s=step(s,c);assert.equal(s.dawnstone.demolition.progress,2);
+ s=hero(s,B,true);s=step(s,c);assert.equal(s.dawnstone.demolition,null);assert.equal(s.dawnstone.baseDamaged,true);assert.equal(s.dawnstone.outcome,null);
+ s=hero(s,B,false);s=step(s,c);assert.equal(s.dawnstone.demolition.progress,1);
+ s=step(s,c);assert.equal(s.dawnstone.demolition.progress,2);s=step(s,c);assert.equal(s.dawnstone.outcome.reason,'base-disabled');
 });

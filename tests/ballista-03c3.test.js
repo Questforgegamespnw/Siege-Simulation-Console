@@ -74,7 +74,7 @@ test('old C2c checkpoint adds exactly four reserve batteries; anchors and condit
  for(const types of [old.config.hostTypes.unitTypes,old.unitTypes])for(const x of types.filter(u=>u.id==='shroud-ballista')){delete x.batterySize;delete x.plannedBatteryCount;delete x.conditionMode;}
  u(old.state,K).locationId='EWOP_1_APP';createSessionStore(dir,old).checkpoint(old);
  const sc=loadScenario(),store=createSessionStore(dir,sc);Object.assign(sc,store.recover().session);
- assert.equal(sc.state.units.length,164);assert.equal(u(sc.state,K).locationId,'EWOP_1_APP');assert.equal(u(sc.state,B).locationId,'HN');
+ assert.equal(sc.state.units.length,165);assert.equal(u(sc.state,K).locationId,'EWOP_1_APP');assert.equal(u(sc.state,B).locationId,'HN');
  set(sc.state,[B],'EWOP_1_APP');sc.state=order(sc.state,[B],'ballista-barrage',P);
  const r=resolveDashboardPhase(sc);Object.assign(sc,{state:r.next,lastPhase:r.report,eventFeed:r.view.eventFeed});
  assert.ok(r.report.briefing.entries.some(x=>x.templateId==='ballista-barrage'));

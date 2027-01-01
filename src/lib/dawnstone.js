@@ -60,11 +60,13 @@ export function resolveDawnstonePhase(moved,next){
  if(d.outcome)return;
  const standing=(s,track,verb)=>(s.standingOrders??[]).some(o=>o.status==='active'&&o.verb===verb&&o.targetId===track.positionId&&o.unitIds.includes(track.unitId));
  // Keep interrupted progress only while the same actor maintains the secured
- // assigned position. Hero suspension pauses, but withdrawal/reassignment resets.
+ // assigned position. Hero suspension pauses corruption. Demolition needs
+ // consecutive eligible work phases by the same beast; interruption resets it.
  for(const [key,verb] of [['corruption','corrupt-dawnstone'],['demolition','damage-dawnstone']]){
   const t=d[key];if(!t)continue;
   const actor=moved.units.find(u=>u.id===t.unitId);
-  if(!actor||actor.cohesion<=0||actor.locationId!==t.positionId||!securedHostPosition(moved,t.positionId)||(!standing(moved,t,verb)&&!actions.some(a=>a.unitId===t.unitId&&a.kind===verb&&a.to===t.positionId))){
+  const works=actions.some(a=>a.unitId===t.unitId&&a.kind===verb&&a.to===t.positionId&&canWorkObjective(moved,actor,verb,t.positionId));
+  if(!actor||actor.cohesion<=0||actor.locationId!==t.positionId||!securedHostPosition(moved,t.positionId)||(!standing(moved,t,verb)&&!works)||(key==='demolition'&&rules.baseDemolitionPhases!==null&&!works)){
    d[key]=null;log(next,'dawnstone-work-reset',{unitId:t.unitId,positionId:t.positionId,verb});
   }
  }
@@ -76,7 +78,7 @@ export function resolveDawnstonePhase(moved,next){
   }else if(a.kind==='corrupt-dawnstone'&&!d.corrupted){
    const t=d.corruption??={unitId:u.id,positionId:a.to,progress:0};
    if(t.unitId!==u.id||t.positionId!==a.to)continue;
-   t.progress++;log(next,'dawnstone-corruption-progress',{unitId:u.id,positionId:a.to,progress:t.progress,required:rules.corruptionPhases});
+   t.progress=Math.min(rules.corruptionPhases,t.progress+1);log(next,'dawnstone-corruption-progress',{unitId:u.id,positionId:a.to,progress:t.progress,required:rules.corruptionPhases});
    if(t.progress>=rules.corruptionPhases){d.corrupted=true;finish(next,'host','corrupted');}
   }else if(a.kind==='damage-dawnstone'&&!d.baseDisabled){
    const t=d.demolition??={unitId:u.id,positionId:a.to,progress:0};

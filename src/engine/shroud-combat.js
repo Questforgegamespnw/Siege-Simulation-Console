@@ -1,3 +1,4 @@
+import {lightMultiplier,lightCoverage} from "../lib/light.js";
 import {isHeroSuspended} from '../lib/hero-intervention.js';
 import {canFireShroudArrow,targetPosition,leapRules} from '../lib/shroud.js';
 import {effectiveCP} from '../lib/combat.js';
@@ -5,7 +6,7 @@ import {rangedBaseLoss} from '../lib/ranged-fire.js';
 import {applyAttrition} from '../lib/attrition.js';
 import {defaultRules} from '../config/rules.js';
 
-export function resolveShroudFire(state,config,discovered,blessings=[]){
+export function resolveShroudFire(state,config,discovered,blessings=[],covered=lightCoverage(state,config.routes)){
  const units=new Map(state.units.map(u=>[u.id,u]));
  const defs=new Map([...config.coalitionTypes.unitTypes,...config.hostTypes.unitTypes].map(t=>[t.id,t]));
  const rules={combat:config.combatRules??defaultRules.combat,modifiers:config.modifierRules??defaultRules.modifiers};
@@ -24,7 +25,7 @@ export function resolveShroudFire(state,config,discovered,blessings=[]){
  for(const [id,archers] of groups){
   const target=units.get(id),def=defs.get(target.typeId);
   const blessing=blessings.find(b=>b.sectorId===targetPosition(state,target)?.sectorId);
-  const rangedCP=archers.reduce((n,u)=>n+effectiveCP(u,defs.get(u.typeId),{rules}),0)*(blessing?.multiplier??1);
+  const rangedCP=archers.reduce((n,u)=>n+effectiveCP(u,defs.get(u.typeId),{rules}),0)*(blessing?.multiplier??1)*(covered.has(target.locationId)?lightMultiplier("shroud-archer",rules.modifiers):1);
   const mass=effectiveCP(target,def,{rules});
   const band=rangedBaseLoss(rangedCP,mass,config.rangedRules.bands);
   const change=applyAttrition(target,band.hostLoss,def.baseAR);
@@ -33,12 +34,12 @@ export function resolveShroudFire(state,config,discovered,blessings=[]){
  }
  return {attacks,events};
 }
-export function applyWraithDisruption(state,clusters){
+export function applyWraithDisruption(state,clusters,covered=lightCoverage(state)){
  const fraction=leapRules().arrivalCPDisruptionFraction;
  return clusters.map(c=>{
   const affected=new Set();
   for(const a of state.wraithArrivals??[]){
-   if(!c.host.includes(a.unitId))continue;
+   if(!c.host.includes(a.unitId)||covered.has(a.positionId))continue;
    for(const id of a.markedUnitIds)if(c.coalition.includes(id)&&state.units.some(u=>u.id===id&&u.locationId===a.positionId))affected.add(id);
   }
   return affected.size?{...c,cpMultipliers:Object.fromEntries([...affected].map(id=>[id,1-fraction]))}:c;

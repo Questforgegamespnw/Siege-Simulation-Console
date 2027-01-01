@@ -1,3 +1,4 @@
+import {lightCoverage} from "./light.js";
 import {surfacePosition} from './flight.js';
 import {defaultAbilities} from '../config/rules.js';
 
@@ -10,7 +11,7 @@ export function validMark(state,mark,phase=state.phase){
  const u=state.units.find(u=>u.id===mark.targetUnitId);
  return phase>=mark.markedPhase&&phase-mark.markedPhase<leapRules().markValidPhases&&u?.faction==='coalition'&&u.cohesion>0&&u.locationId===mark.positionId&&!!targetPosition(state,u);
 }
-export const activeMarks=state=>(state.shroudMarks??[]).filter(m=>validMark(state,m));
+export const activeMarks=state=>{const covered=lightCoverage(state);return (state.shroudMarks??[]).filter(m=>validMark(state,m)&&!covered.has(m.positionId));};
 export function canFireShroudArrow(state,archer,target){
  const position=targetPosition(state,target);
  const origin=state.hostNodes.find(n=>n.id===archer?.locationId&&n.kind==='approach');

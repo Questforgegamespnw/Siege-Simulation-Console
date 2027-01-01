@@ -1,3 +1,4 @@
+import {lightCoverage} from "../lib/light.js";
 import {dawnstoneVerbs,canWorkObjective,dawnstoneState} from '../lib/dawnstone.js';
 import {defaultGateRules as gateRules} from '../config/rules.js';
 import {gateBreached,gateSlotOwner,gateIntegrity,isSiegeBeast} from '../lib/gate.js';
@@ -114,7 +115,9 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     moved.add(a.id);moved.add(b.id);swappedOrders.add(index);
     next.events.push({phase:next.phase,kind:'local-swap',unitIds:[a.id,b.id],from:[fromA,fromB],to:[fromB,fromA],paths:[pathA,pathB]});
   }
-  for (const [orderIndex,order] of orders.entries()) {
+  // Resolve ordinary moves before Wraith leaps so a newly arrived Keeper can deny the destination.
+  const orderedEntries=[...orders.entries()].sort((a,b)=>Number(a[1].kind==="wraith-leap")-Number(b[1].kind==="wraith-leap"));
+  for (const [orderIndex,order] of orderedEntries) {
     if(swappedOrders.has(orderIndex))continue;
     const unit = units.get(order.unitId);
     if (!unit) throw new Error(`Unknown unit ${order.unitId}`);
@@ -156,6 +159,7 @@ export function resolveMovementPhase(state, orders, { fortress, routes, hostTopo
     }else if(order.kind==='wraith-leap'){
       if(!isWraith(unit)||unit.cohesion<=0||next.pendingOrders.some(p=>p.unitId===unit.id))throw Error('Wraith leap requires surviving Wraith outside transit');
       if(!marks.some(m=>m.positionId===order.to))throw Error('Wraith leap requires active Shroud Arrow mark');
+      if(lightCoverage(next).has(order.to)){next.events.push({phase:next.phase,kind:'wraith-leap-blocked',unitId:unit.id,positionId:order.to,reason:'consecrated-light'});continue;}
       if(unit.locationId===order.to)throw Error('Wraith already at leap destination');
       const origin=positions.get(unit.locationId),node=hostTopology.nodes.find(n=>n.id===unit.locationId);
       if(!surfacePosition(origin)&&!['host-reserve','approach','climbing'].includes(node?.kind))throw Error('Wraith leap requires surface or exterior origin');

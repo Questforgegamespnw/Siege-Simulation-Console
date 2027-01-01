@@ -84,6 +84,6 @@ test('exact pre-gate checkpoint migrates two reserve beasts without changing old
  // Produce a real legacy envelope without using new initial-state validation.
  const storeOld=createSessionStore(dir,old);storeOld.checkpoint(old);
  const sc=loadScenario(),rec=createSessionStore(dir,sc).recover().session;
- assert.equal(rec.state.gateIntegrity,100);assert.equal(rec.state.units.length,164);
+ assert.equal(rec.state.gateIntegrity,100);assert.equal(rec.state.units.length,165);
  assert.equal(u(rec.state,A).locationId,'HN');assert.equal(u(rec.state,K).locationId,P);
 });

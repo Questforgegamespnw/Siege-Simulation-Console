@@ -5,6 +5,7 @@ export function createInitialState({ fortress, deployment, hostTopology }) {
   const initialControl = new Map((deployment.initialControl ?? []).map(item => [item.positionId, item]));
   return {
     phase: 0,
+    consecratedLights: [],
     gateIntegrity: defaultGateRules.initialIntegrity,
     ...(fortress.positions.some(p=>p.sectorId==='dawnstone'&&p.zone==='single')?{dawnstone:freshDawnstone()}:{}),
     sectors: structuredClone(fortress.sectors),

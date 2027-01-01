@@ -77,6 +77,12 @@ export function buildPhaseFeed(report,before,after){
     const path=()=>positionLabel(e.from)+' → '+positionLabel(e.to);
     const target=()=>positionLabel(e.positionId??e.to??list(e.path).at(-1));
     switch(e.kind){
+      case 'brazier-lit':case 'brazier-extinguished':case 'light-cleared':case 'light-consecrated':
+        add({...base,category:'control',title:e.kind==='brazier-lit'?'Brazier light arrives':e.kind==='brazier-extinguished'?'Keeper light lost':e.kind==='light-cleared'?'Magical light ends':'Magical light consecrated',detail:target()+' · '+(e.reason??'GM adjudication')});break;
+      case 'wraith-leap-blocked':
+        add({...base,category:'combat',priority:'attention',title:'Wraith leap repelled by consecrated light',detail:target()});break;
+      case 'consecrated-light':
+        add({...base,category:'combat',title:'Consecrated light weakens Host',detail:who+' · Local offensive CP reduced; overlapping light does not stack.'});break;
       case 'dawnstone-ward-profaned':
         add({...base,category:'control',priority:'attention',title:'Dawnstone ward profaned',detail:target()+' · local consecration compromised; not tower corruption.'});break;
       case 'dawnstone-corruption-progress':

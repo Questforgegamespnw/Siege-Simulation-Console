@@ -1,3 +1,4 @@
+import {prepareLightPhase,resolveLightProfanation} from "../lib/light.js";
 import {objectiveFinished,resolveDawnstonePhase} from '../lib/dawnstone.js';
 import {resolveGateDamage} from '../lib/gate.js';
 import {prepareHeroPhase,isHeroSuspended} from '../lib/hero-intervention.js';
@@ -22,10 +23,12 @@ export function resolveSiegePhase(state, orders, config, authorization) {
   if(objectiveFinished(state))throw Error('Siege objective resolved; restore a checkpoint or start a fresh siege');
   config = canonicalConfig(config);
   const moved = resolveMovementPhase(prepareHeroPhase(state), orders, config);
+  prepareLightPhase(state,moved,config);
   const combat = resolveBattlefieldCombat(moved, config);
   const next = combat.state;
   resolveGateDamage(moved,next);
   resolveDawnstonePhase(moved,next);
+  resolveLightProfanation(moved,next);
   for(const unit of next.units)if(unit.cohesion<=0){delete unit.heroSuspended;delete unit.heroCPReductionPercent;}
   // Ownership changes only after simultaneous attrition, never on declaration.
   for (const unit of next.units) {

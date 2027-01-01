@@ -24,19 +24,19 @@
       "baseAR": 0.5,
       "tags": [],
       "companySize": 100,
-      "plannedCount": 5
+      "plannedCount": 6
     },
     {
       "id": "brazier-keeper",
       "baseCP": 10,
-      "baseAR": null,
+      "baseAR": 0.1,
       "tags": [
         "support",
         "light"
       ],
       "teamSize": 3,
       "plannedCount": 10,
-      "notes": "10 CP only if directly attacked; AR TBD"
+      "notes": "10 CP only if directly attacked; provisional 10% AR"
     }
   ],
   "supportPersonnelApprox": 270

@@ -2,7 +2,7 @@
   "scenario": "hold-until-dawn",
   "coalitionVictory": "Protect consecrated Dawnstone until first sunlight triggers Golden Barrier",
   "hostVictoryConditions": [
-    "Dawnstone base disabled by Siege Beast attack (GM adjudicated when no fixed demolition duration is configured)",
+    "Dawnstone base disabled by three uninterrupted Siege Beast demolition phases",
     "Dawnstone network disrupted",
     "Designated corruption-capable Host commander reaches and corrupts Dawnstone sigils"
   ],

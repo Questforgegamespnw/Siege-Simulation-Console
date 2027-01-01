@@ -336,6 +336,13 @@
       "cohesion": 100
     },
     {
+      "id": "CO_SPR_06",
+      "faction": "coalition",
+      "typeId": "spearman",
+      "locationId": "DB",
+      "cohesion": 100
+    },
+    {
       "id": "CO_BRZ_01",
       "faction": "coalition",
       "typeId": "brazier-keeper",
